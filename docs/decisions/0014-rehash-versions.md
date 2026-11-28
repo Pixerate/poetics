@@ -1,6 +1,6 @@
 # 0014. The rehash is an appended version
 
-- Status: Proposed
+- Status: Accepted (2026-11-28)
 - Date: 2026-11-03
 
 ## Context

@@ -19,8 +19,8 @@ new record here.
 | [0010](0010-removed-versions.md) | Removal is a version; unit files are never deleted | Accepted |
 | [0011](0011-backfill.md) | Backfill: capture the current state, then the history behind it | Accepted |
 | [0012](0012-open-items-as-notes.md) | Assumptions, considerations and planned work are notes | Proposed |
-| [0013](0013-compiler-api-without-ts-morph.md) | The TypeScript compiler API directly, without ts-morph | Proposed |
-| [0014](0014-rehash-versions.md) | The rehash is an appended version | Proposed |
+| [0013](0013-compiler-api-without-ts-morph.md) | The TypeScript compiler API directly, without ts-morph | Accepted |
+| [0014](0014-rehash-versions.md) | The rehash is an appended version | Accepted |
 | [0015](0015-contradictions-in-intent.md) | Contradictions in intent are found by reading recorded intent together | Proposed |
 | [0016](0016-context-units.md) | React contexts are units of their own kind | Accepted |
 | [0017](0017-drafting-through-a-command.md) | Rationale is drafted by a command the repository configures | Accepted |

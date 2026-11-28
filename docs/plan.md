@@ -82,7 +82,7 @@ Both adapters feed the same TypeScript type checker, so a Svelte component calli
 
 ### React (`.ts`, `.tsx`)
 
-- **Parsing:** the TypeScript compiler API, used directly rather than through ts-morph ([ADR 0013](decisions/0013-compiler-api-without-ts-morph.md), proposed), so types and symbol references resolve exactly as `tsc` sees them.
+- **Parsing:** the TypeScript compiler API, used directly rather than through ts-morph ([ADR 0013](decisions/0013-compiler-api-without-ts-morph.md)), so types and symbol references resolve exactly as `tsc` sees them.
 - **Component detection:** a PascalCase function or arrow function that returns JSX, or says it renders (a React element return type, an `FC` annotation, a cast to an element type, `createElement`); anything wrapped in `memo`, `forwardRef` or `lazy`; classes extending `Component`. Hooks are functions named `use` + capital letter.
 - **Interface:** the resolved props type from the first parameter, plus the ref type for `forwardRef`. Default prop values count as interface, since changing one changes behaviour for callers that omit it.
 - **Edges:** JSX elements resolve to component units; calls resolve to function and hook units; context providers and consumers are recorded as `uses-context` edges to the context object, a unit of kind `context` whose interface is its value type and default ([ADR 0016](decisions/0016-context-units.md)).
@@ -407,7 +407,7 @@ The first deliverable is the schema, not the indexer. Once the formats are fixed
 | Job | Day one, by hand | Taken over by | Phase |
 | --- | --- | --- | --- |
 | Assign identity | Agent mints a ULID and creates the unit file | Indexer | 1 |
-| Version hashes | Provisional git blob hash | Normalised syntax-tree hash, with a rehash migration, repeated when adapter rules change ([ADR 0014](decisions/0014-rehash-versions.md), [ADR 0024](decisions/0024-rehash-after-rule-changes.md), proposed) | 1 |
+| Version hashes | Provisional git blob hash | Normalised syntax-tree hash, with a rehash migration, repeated when adapter rules change ([ADR 0014](decisions/0014-rehash-versions.md), [ADR 0024](decisions/0024-rehash-after-rule-changes.md)) | 1 |
 | Gather context | Agent reads unit files and the linked plan sections | `poetics_context_pack` | 1 |
 | Check the store | JSON Schema validation in CI | `poetics verify` | 1 |
 | Record gotchas | Agent writes a note file, per `poetics-gotcha`; `GOTCHAS.md` generated | `poetics_record_note`; failure hook surfaces matching notes | 2 |
