@@ -45,6 +45,29 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:448a40adda18b5c99d8519d204241e97e7695e938eac72d49c511cc2c41614a1",
+      "interfaceHash": "b3:d3dcd94c333d35a6892bcad19cf091ed2975b3c0d29884cada9b7063e2e3412f",
+      "parent": "b3:d997a8b6160dd2b81defba0089ed96d9681992bbfec25f9a8e7d695cd64ae84c",
+      "change": "behaviour",
+      "rationale": "Looks for symptoms only on problem notes, since open items have none; they still match by command, dependency or title (ADR 0012).",
+      "deps": {
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M5Z1YW028SCQPA2Z7X7BJKWT": "b3:a070acabae6db134cae4b25ca83a681e3e61fa380e4540d8954da1f86b55a43c"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "docs": "Notes matching pasted error text: a sketch of the planned poetics_notes tool. Verbatim symptoms score highest, then commands and dependencies the text mentions, then title words.",

@@ -37,7 +37,8 @@ export function matchNotes(notes: readonly Note[], text: string): NoteMatch[] {
   const matches: NoteMatch[] = [];
   for (const note of notes) {
     if (note.status !== "active") continue;
-    const symptom = note.symptoms.find((s) => {
+    // Only problems met have symptoms; open items match by command, dependency or title.
+    const symptom = ("symptoms" in note ? note.symptoms : []).find((s) => {
       const needle = s.toLowerCase();
       return haystack.includes(needle) || (haystack.length >= 8 && needle.includes(haystack));
     });

@@ -1,4 +1,5 @@
-import type { Link, Note } from "@poetics/core";
+import { isProblemNote } from "@poetics/core";
+import type { Link, Note, ProblemNote } from "@poetics/core";
 import { parseNote, parseUnit, readNoteFiles, readUnitFiles } from "./json-store.ts";
 import { storePaths } from "./paths.ts";
 
@@ -12,7 +13,7 @@ export const AREA_TITLES: ReadonlyArray<readonly [string, string]> = [
   ["releases", "Releases"],
 ];
 
-const KIND_LABELS: Record<Note["kind"], string> = {
+const KIND_LABELS: Record<ProblemNote["kind"], string> = {
   gotcha: "Gotcha",
   workaround: "Workaround",
   invariant: "Invariant",
@@ -25,11 +26,14 @@ export interface RenderOptions {
 
 /**
  * Renders notes as GOTCHAS.md. Deterministic: the same notes always give the
- * same bytes, so CI can check the committed file is up to date.
+ * same bytes, so CI can check the committed file is up to date. Only gotchas,
+ * workarounds and invariants appear: open items would dilute the list read
+ * before starting work (ADR 0012).
  */
 export function renderGotchas(notes: readonly Note[], options: RenderOptions = {}): string {
-  const active = notes.filter((note) => note.status === "active");
-  const retired = notes.filter((note) => note.status !== "active");
+  const problems = notes.filter(isProblemNote);
+  const active = problems.filter((note) => note.status === "active");
+  const retired = problems.filter((note) => note.status !== "active");
   const lines: string[] = [
     "# GOTCHAS",
     "",
@@ -57,7 +61,7 @@ export function renderGotchas(notes: readonly Note[], options: RenderOptions = {
   return `${lines.join("\n")}\n`;
 }
 
-function renderNote(note: Note, options: RenderOptions): string[] {
+function renderNote(note: ProblemNote, options: RenderOptions): string[] {
   const lines = [`### ${note.title}`, ""];
   if (note.kind !== "gotcha") lines.push(`*${KIND_LABELS[note.kind]}.*`, "");
   if (note.symptoms.length > 0) lines.push(`- **Symptom:** ${note.symptoms.map(code).join("; ")}`);

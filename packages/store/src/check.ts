@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { isProvisional, isRemoved } from "@poetics/core";
+import { isOpenItem, isProvisional, isRemoved } from "@poetics/core";
 import type { Note, Unit } from "@poetics/core";
 import { readNoteFiles, readUnitFiles } from "./json-store.ts";
 import type { StorePaths } from "./paths.ts";
@@ -139,6 +139,10 @@ async function checkNotes(
   }
 
   for (const { note, file } of notes.values()) {
+    // An open item that is about no unit, path, dependency or command belongs in an issue, not the store (ADR 0012).
+    const anchors = note.anchors;
+    const anchored = [anchors.units, anchors.paths, anchors.dependencies, anchors.commands].some((list) => (list?.length ?? 0) > 0);
+    if (isOpenItem(note) && !anchored) error(file, `a ${note.kind} note needs at least one anchor; one about nothing in the code belongs in an issue`);
     for (const anchor of note.anchors.units ?? []) {
       const unit = units.get(anchor.uid)?.unit;
       if (!unit) {

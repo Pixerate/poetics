@@ -62,6 +62,22 @@ does, and what to do by hand.
    `poetics_record_note` with `confirm` and its id, or retire it
    (`poetics-gotcha`). If the change hit
    a pitfall that cost you time, record it with `poetics-gotcha`.
+   **Open items** are notes too (ADR 0012), anchored to the narrowest unit,
+   path, dependency or command; one about nothing in the code belongs in an
+   issue. Record one with `poetics_record_note` and a `statement` when:
+   - the code now relies on something nobody has checked: an `assumption`,
+     with its `consequence` (what breaks if it is false) and, when you can,
+     a `check` that would confirm or refute it;
+   - something should be weighed later (a size limit, the next major version
+     of a dependency): a `consideration`, with its `trigger`, or a
+     `dependencies` anchor with a range when the trigger is a version;
+   - you leave work undone on this code: a `planned` note linking its issue.
+     The issue keeps the status; don't copy its description.
+
+   A `TODO`, `FIXME` or `HACK` comment you add references what tracks it:
+   `TODO(#123)` or `TODO(note:<id>)`. When an assumption is checked, resolve
+   its note with `outcome` `confirmed` or `refuted` and `resolvedBy` the
+   change; never delete it.
 9. **Check**: `poetics_verify` with the paths you changed as `scope` (`ok`
    false means code with no version, an export with no unit, or a unit whose
    code is gone), then `pnpm validate`, `pnpm poetics:check` and `pnpm test`.

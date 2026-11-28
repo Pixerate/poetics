@@ -326,7 +326,7 @@ Quirks and workarounds are recorded as notes rather than appended to a document,
 
 `GOTCHAS.md` remains for humans and agents without MCP, generated from the notes and checked in CI.
 
-Proposed in [ADR 0012](decisions/0012-open-items-as-notes.md): notes also record unvalidated assumptions, considerations for future development and anchors for planned work, so open items surface the same way. Planned work keeps its status in the issue tracker.
+Notes also record unvalidated assumptions, considerations for future development and anchors for planned work, so open items surface the same way ([ADR 0012](decisions/0012-open-items-as-notes.md)). Planned work keeps its status in the issue tracker. `GOTCHAS.md` leaves them out, `poetics:check` warns on an unreferenced `TODO` and on an assumption with no check, and `poetics:coverage` counts stubs and `TODO` comments.
 
 Proposed in [ADR 0015](decisions/0015-contradictions-in-intent.md): Poetics pairs a unit's newest rationale with its earlier versions, its dependencies' rationale, the notes anchored to its closure and the decisions it cites. A `poetics_contradictions` tool hands those pairs to the calling agent to judge, so a reversal of earlier intent is flagged unless the new rationale acknowledges it. Only the deterministic findings, such as citing a superseded decision, reach `poetics verify`.
 
@@ -361,7 +361,7 @@ The integrations worth building first connect Poetics to where the reason for a 
 
 Uchiage is the second adapter. Tasks orchestrated in Uchiage carry their task ID into agent sessions, so provenance links task, agent session and unit versions in both directions. The adapter interface stays small: parse references, resolve a reference to its title, body and status, and post a comment.
 
-Agent task trackers such as [dex](https://github.com/dcramer/dex) and [beads](https://github.com/gastownhall/beads) get adapters on the same interface. They handle planning and coordination between agents (ready work, claims, blocker graphs), which Poetics leaves to trackers; Poetics ties their tasks to code through `planned` notes ([ADR 0012](decisions/0012-open-items-as-notes.md), proposed). Both keep tasks in the repository, so references resolve locally.
+Agent task trackers such as [dex](https://github.com/dcramer/dex) and [beads](https://github.com/gastownhall/beads) get adapters on the same interface. They handle planning and coordination between agents (ready work, claims, blocker graphs), which Poetics leaves to trackers; Poetics ties their tasks to code through `planned` notes ([ADR 0012](decisions/0012-open-items-as-notes.md)). Both keep tasks in the repository, so references resolve locally.
 
 ### Pull requests and reviews
 
@@ -483,6 +483,6 @@ Open questions, each tracked as an issue labelled `question`:
 - Should type-only changes count as a new version, or only as `cosmetic` metadata? ([#5](https://github.com/Pixerate/poetics/issues/5))
 - Is `poetics.lock` pinning worth building before a team asks for it? ([#6](https://github.com/Pixerate/poetics/issues/6))
 - ~~When to build the Swift adapter, and what the out-of-process adapter contract looks like?~~ Resolved: now, as a command per batch speaking JSON ([ADR 0008](decisions/0008-out-of-process-adapters.md), [ADR 0025](decisions/0025-out-of-process-adapter-contract.md)), with Swift's units in [ADR 0026](decisions/0026-swift-units.md). ([#11](https://github.com/Pixerate/poetics/issues/11))
-- Should assumptions, considerations and planned work be note kinds, with `TODO` comments required to reference one or a tracker item? See [ADR 0012](decisions/0012-open-items-as-notes.md) (proposed).
+- ~~Should assumptions, considerations and planned work be note kinds, with `TODO` comments required to reference one or a tracker item?~~ Resolved: they are note kinds with a `statement`, anchored to the code, and a new unreferenced `TODO` is a warning. See [ADR 0012](decisions/0012-open-items-as-notes.md).
 - Should Poetics find contradictions between recorded intents, with the calling agent judging pairs chosen from the graph? See [ADR 0015](decisions/0015-contradictions-in-intent.md) (proposed).
 - ~~Which agent runtimes to target first for skills and evals, and whether to ship skills in one format or generate per-runtime variants?~~ Resolved: one copy in the Agent Skills format at `.agents/skills/`, mirrored for runtimes that read only their own directory, and evals that run whatever agent command is configured. See [ADR 0023](decisions/0023-agent-runtimes.md). ([#7](https://github.com/Pixerate/poetics/issues/7))

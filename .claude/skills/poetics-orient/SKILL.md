@@ -38,7 +38,10 @@ not available, use the fallback at the end.
    start so you know the baseline: `pnpm vitest run <file>`.
 6. **Check notes** before using unfamiliar tooling: `poetics_notes` with the
    `unit`, `path` or `command`, or the `error` text when something fails.
-   Active notes are known pitfalls; read their `fix` first.
+   Active notes are known pitfalls; read their `fix` first. Notes also hold
+   what is assumed about the code, what to weigh and what is planned for it
+   (`assumption`, `consideration`, `planned`, with a `statement`): don't
+   break an assumption or duplicate planned work without saying so.
 7. **Check flags.** `provisional: true` marks a `git:` hash recorded before the
    indexer; a `rehash` version after it re-records the same code under a `b3:`
    hash, so it is bookkeeping, not a change. A `rehash` with the same

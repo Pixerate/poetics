@@ -1,12 +1,15 @@
 // How well Poetics covers a codebase: tracked and fresh units, and the quality
 // of what is recorded about them.
-import { isRemoved } from "@poetics/core";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { isOpenItem, isRemoved } from "@poetics/core";
 import type { Note, Unit } from "@poetics/core";
 import { filesInScope, parseNote, parseUnit, readConfig, readNoteFiles, readUnitFiles, storePaths } from "@poetics/store";
 import type { CoverageThresholds } from "@poetics/store";
 import { discoverDeclarations } from "./declarations.ts";
 import type { Declaration } from "./declarations.ts";
 import { compareCodeWithStore } from "./drift.ts";
+import { countStubs, todoComments } from "./open-items.ts";
 
 export interface Ratio {
   covered: number;
@@ -28,7 +31,10 @@ export interface CoverageReport {
   overall: CoverageMetrics;
   /** Keyed by area: `packages/<name>` or the top-level folder. */
   byArea: Record<string, CoverageMetrics>;
-  notes: { active: number; withCheck: number; retired: number };
+  /** `openItems` counts active assumptions, considerations and planned work (ADR 0012). */
+  notes: { active: number; withCheck: number; retired: number; openItems: number; uncheckedAssumptions: number };
+  /** Open items written in the code in scope: `notImplemented()` stubs, and TODO, FIXME and HACK comments. */
+  inCode: { stubs: number; todos: number; unreferencedTodos: number };
   unsupportedFiles: string[];
   failures: Array<{ metric: keyof CoverageMetrics; ratio: number; threshold: number }>;
 }
@@ -71,6 +77,7 @@ export function computeCoverage(
   scanned: ReadonlySet<string>,
   unsupportedFiles: readonly string[],
   thresholds: CoverageThresholds = {},
+  sources: ReadonlyArray<{ path: string; text: string }> = [],
 ): CoverageReport {
   const covers = (file: string) => scanned.has(file);
   const overall = metricsFor(declarations, units, covers);
@@ -84,6 +91,7 @@ export function computeCoverage(
       inArea,
     );
   }
+  const todos = sources.flatMap((file) => todoComments(file.text));
   const failures = METRICS.flatMap(([metric]) => {
     const threshold = thresholds[metric];
     const value = overall[metric].ratio;
@@ -96,6 +104,13 @@ export function computeCoverage(
       active: notes.filter((n) => n.status === "active").length,
       withCheck: notes.filter((n) => n.status === "active" && n.check !== undefined).length,
       retired: notes.filter((n) => n.status !== "active").length,
+      openItems: notes.filter((n) => n.status === "active" && isOpenItem(n)).length,
+      uncheckedAssumptions: notes.filter((n) => n.status === "active" && n.kind === "assumption" && n.check === undefined).length,
+    },
+    inCode: {
+      stubs: sources.reduce((sum, file) => sum + countStubs(file.text), 0),
+      todos: todos.length,
+      unreferencedTodos: todos.filter((todo) => todo.reference === undefined).length,
     },
     unsupportedFiles: [...unsupportedFiles],
     failures,
@@ -115,7 +130,14 @@ export function formatCoverage(report: CoverageReport): string {
       ...areas.map((a) => pct(report.byArea[a]![metric]).padStart(Math.max(a.length, 8))),
     ].join("  ");
   });
-  const lines = [header, ...rows, "", `Notes: ${report.notes.active} active (${report.notes.withCheck} with a check), ${report.notes.retired} retired.`];
+  const { notes, inCode } = report;
+  const lines = [
+    header,
+    ...rows,
+    "",
+    `Notes: ${notes.active} active (${notes.withCheck} with a check), ${notes.retired} retired; ${notes.openItems} open item(s), ${notes.uncheckedAssumptions} assumption(s) with no check.`,
+    `In code: ${inCode.stubs} stub(s), ${inCode.todos} TODO comment(s), ${inCode.unreferencedTodos} with no reference.`,
+  ];
   if (report.unsupportedFiles.length > 0) lines.push(`Not yet indexable: ${report.unsupportedFiles.length} file(s) (e.g. ${report.unsupportedFiles[0]}).`);
   for (const f of report.failures) lines.push(`Below threshold: ${f.metric} ${(f.ratio * 100).toFixed(1)}% < ${(f.threshold * 100).toFixed(1)}%`);
   return lines.join("\n");
@@ -128,5 +150,6 @@ export async function coverageFor(root: string): Promise<CoverageReport> {
   const { parseable } = await filesInScope(root, config);
   const units = (await readUnitFiles(paths)).map(parseUnit);
   const notes = (await readNoteFiles(paths)).map(parseNote);
-  return computeCoverage(declarations, units, notes, new Set(parseable), unsupported, config.policy?.coverage);
+  const sources = await Promise.all(parseable.map(async (path) => ({ path, text: await readFile(join(root, path), "utf8") })));
+  return computeCoverage(declarations, units, notes, new Set(parseable), unsupported, config.policy?.coverage, sources);
 }

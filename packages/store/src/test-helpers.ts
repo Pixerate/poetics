@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Note, Unit } from "@poetics/core";
+import type { OpenItemNote, ProblemNote, Unit } from "@poetics/core";
 
 export const REPO_SCHEMAS = join(dirname(fileURLToPath(import.meta.url)), "../../../schemas");
 
@@ -56,7 +56,7 @@ export function defaultConfig(): object {
   return { version: 1, adapters: ["typescript"], include: ["src/**"], policy: { allowProvisionalHashes: true } };
 }
 
-export function makeNote(overrides: Partial<Note> = {}): Note {
+export function makeNote(overrides: Partial<ProblemNote> = {}): ProblemNote {
   return {
     id: NOTE_ID,
     kind: "gotcha",
@@ -72,7 +72,24 @@ export function makeNote(overrides: Partial<Note> = {}): Note {
   };
 }
 
-export async function writeNote(root: string, note: Note, path = join(".poetics", "notes", `${note.id}.json`)): Promise<void> {
+/** An open item anchored to `src/lib.ts`, unless overridden: an assumption, with its consequence, by default. */
+export function makeOpenItem(overrides: Partial<OpenItemNote> = {}): OpenItemNote {
+  const kind = overrides.kind ?? "assumption";
+  return {
+    id: NOTE_ID,
+    kind,
+    area: "store",
+    title: "Unit files stay small",
+    statement: "No unit file exceeds 1 MB.",
+    ...(kind === "assumption" ? { consequence: "Reading every unit file at startup becomes slow." } : {}),
+    anchors: { paths: ["src/lib.ts"] },
+    status: "active",
+    actor: { kind: "human" },
+    ...overrides,
+  };
+}
+
+export async function writeNote(root: string, note: ProblemNote | OpenItemNote, path = join(".poetics", "notes", `${note.id}.json`)): Promise<void> {
   await mkdir(dirname(join(root, path)), { recursive: true });
   await writeFile(join(root, path), `${JSON.stringify(note, null, 2)}\n`);
 }

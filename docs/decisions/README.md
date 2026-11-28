@@ -18,7 +18,7 @@ new record here.
 | [0009](0009-changes-between-refs.md) | "What changed, and why" between two refs | Accepted |
 | [0010](0010-removed-versions.md) | Removal is a version; unit files are never deleted | Accepted |
 | [0011](0011-backfill.md) | Backfill: capture the current state, then the history behind it | Accepted |
-| [0012](0012-open-items-as-notes.md) | Assumptions, considerations and planned work are notes | Proposed |
+| [0012](0012-open-items-as-notes.md) | Assumptions, considerations and planned work are notes | Accepted |
 | [0013](0013-compiler-api-without-ts-morph.md) | The TypeScript compiler API directly, without ts-morph | Accepted |
 | [0014](0014-rehash-versions.md) | The rehash is an appended version | Accepted |
 | [0015](0015-contradictions-in-intent.md) | Contradictions in intent are found by reading recorded intent together | Proposed |

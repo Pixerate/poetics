@@ -1,0 +1,37 @@
+{
+  "uid": "01M8J7M85KJ6R31GSPQHKV1H10",
+  "kind": "function",
+  "framework": "none",
+  "name": "countStubs",
+  "location": {
+    "file": "packages/cli/src/open-items.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2f7c568f858481adb43939d90423e0dfea10c716ce8f5ffd7449a82200aac846",
+      "interfaceHash": "b3:45eb273823a7cd7130007f9102f77fc5f7e024737a2a5682d9b1bc07ce49ad68",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Counts notImplemented() calls, the planned work already encoded in code that ADR 0012 asks coverage to report.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "How many `notImplemented()` calls the source text has: each is a planned-but-unbuilt API.",
+  "tests": [
+    {
+      "file": "packages/cli/src/open-items.test.ts",
+      "via": "static"
+    }
+  ]
+}

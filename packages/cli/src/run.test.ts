@@ -174,7 +174,7 @@ describe("poetics CLI", () => {
 
     it("reports coverage and exits 1 below a policy threshold", async () => {
       const root = await makeGitRepo(UID);
-      await write(root, "src/b.ts", "export function b() {}\n");
+      await write(root, "src/b.ts", "// TODO: name this\nexport function b() {}\n");
       await write(root, ".poetics/config.json", JSON.stringify({ ...config, policy: { coverage: { tracked: 1 } } }));
       const result = await execIn(root, "coverage", "--json");
       expect(result.code).toBe(1);
@@ -182,6 +182,7 @@ describe("poetics CLI", () => {
       expect(report.overall.tracked).toEqual({ covered: 1, total: 2, ratio: 0.5 });
       expect(report.overall.fresh.ratio).toBe(1);
       expect(report.failures.map((f) => f.metric)).toEqual(["tracked"]);
+      expect((JSON.parse(result.out) as { inCode: unknown }).inCode).toEqual({ stubs: 0, todos: 1, unreferencedTodos: 1 });
       expect((await execIn(root, "coverage")).out).toContain("tracked");
     });
 

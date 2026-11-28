@@ -2,9 +2,9 @@
 // through the SQLite index, and from the code through the TypeScript indexer
 // when the context offers it.
 import type { DatabaseSync } from "node:sqlite";
-import { impactOf, isRemoved, notImplemented } from "@poetics/core";
+import { NOTE_KINDS, impactOf, isProblemNote, isRemoved, notImplemented } from "@poetics/core";
 import type { TrackedIssue } from "@poetics/core";
-import type { Hash, ImpactEntry, Note, Uid, Unit, Version } from "@poetics/core";
+import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
 import { changesBetween, dependentsOf, getUnit, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
 import type { ChangeSet, StorePaths, UnitRow } from "@poetics/store";
 import type { CodeView } from "./code.ts";
@@ -34,6 +34,8 @@ export interface NoteQuery {
   unit?: Uid;
   path?: string;
   command?: string;
+  /** Only notes of this kind. On its own, every note of the kind. */
+  kind?: NoteKind;
   includeRetired?: boolean;
 }
 
@@ -45,23 +47,35 @@ export interface NoteMatch {
   needsRecheck: Uid[];
 }
 
-/** Notes matching any of the criteria, ranked by how many matched, then by id. */
+/** Notes matching any of the criteria, or every note of `kind` when it is the only one, ranked by how many matched, then by id. */
 export function matchNotes(notes: readonly Note[], query: NoteQuery, latest: ReadonlyMap<Uid, Hash>): NoteMatch[] {
   const matches: NoteMatch[] = [];
+  const anyCriterion = query.error !== undefined || query.unit !== undefined || query.path !== undefined || query.command !== undefined;
   for (const note of notes) {
     if (note.status !== "active" && !query.includeRetired) continue;
+    if (query.kind !== undefined && note.kind !== query.kind) continue;
     const matched: NoteMatch["matched"] = [];
-    if (query.error && note.symptoms.some((symptom) => overlaps(query.error!, symptom))) matched.push("error");
+    // Only problems met have symptoms; an open item is found by what it is anchored to.
+    if (query.error && isProblemNote(note) && note.symptoms.some((symptom) => overlaps(query.error!, symptom))) matched.push("error");
     if (query.unit && note.anchors.units?.some((anchor) => anchor.uid === query.unit)) matched.push("unit");
     if (query.path && note.anchors.paths?.some((anchor) => samePathOrInside(query.path!, anchor))) matched.push("path");
     if (query.command && note.anchors.commands?.some((command) => overlaps(query.command!, command))) matched.push("command");
-    if (matched.length === 0) continue;
+    if (matched.length === 0 && anyCriterion) continue;
     const needsRecheck = (note.anchors.units ?? [])
       .filter((anchor) => anchor.observedAt !== undefined && latest.has(anchor.uid) && latest.get(anchor.uid) !== anchor.observedAt)
       .map((anchor) => anchor.uid);
     matches.push({ note, matched, needsRecheck });
   }
   return matches.sort((a, b) => b.matched.length - a.matched.length || a.note.id.localeCompare(b.note.id));
+}
+
+/** A note as a context pack shows it: a problem with its fix, or an open item with its statement. */
+export type NoteBrief = Pick<ProblemNote, "id" | "kind" | "title" | "symptoms" | "cause" | "fix"> | Pick<OpenItemNote, "id" | "kind" | "title" | "statement" | "consequence" | "trigger">;
+
+function noteBrief(note: Note): NoteBrief {
+  const { id, kind, title } = note;
+  if (isProblemNote(note)) return { id, kind: note.kind, title, symptoms: note.symptoms, cause: note.cause, fix: note.fix };
+  return { id, kind: note.kind, title, statement: note.statement, ...(note.consequence ? { consequence: note.consequence } : {}), ...(note.trigger ? { trigger: note.trigger } : {}) };
 }
 
 /** Either text contains the other, ignoring case and runs of whitespace. */
@@ -97,7 +111,8 @@ export interface ContextPack {
   issue?: { ref: string; url?: string; title?: string; state?: TrackedIssue["state"]; labels?: string[]; body?: string; unitMatched: IssueMatch[] };
   /** Other issues linked from the pack's units: past work on the same code. */
   relatedIssues?: Array<{ ref: string; units: string[] }>;
-  notes: Array<Pick<Note, "id" | "kind" | "title" | "symptoms" | "cause" | "fix">>;
+  /** Problems met with their fix, and open items (ADR 0012): what is assumed, to weigh or planned for this code. */
+  notes: NoteBrief[];
   tests: Unit["tests"];
   /** The unit's source text, as written. */
   code?: string;
@@ -225,7 +240,7 @@ export async function contextPack(ctx: ReadContext, request: ContextPackRequest)
   }
 
   const sections: Array<[keyof ContextPack & string, unknown[]]> = [
-    ["notes", notes.map(({ note }) => ({ id: note.id, kind: note.kind, title: note.title, symptoms: note.symptoms, cause: note.cause, fix: note.fix }))],
+    ["notes", notes.map(({ note }) => noteBrief(note))],
     ["tests", unit.tests ?? []],
     ...(fromIssue ? [["relatedIssues", fromIssue.related] as [keyof ContextPack & string, unknown[]]] : []),
     ["dependencies", deps.map((uid) => withSignature(brief(ctx.db, uid)))],
@@ -497,12 +512,17 @@ export async function callReadTool(ctx: ReadContext, name: string, args: Record<
     case "poetics_notes": {
       const ref = optionalString(args, "unit");
       const query: NoteQuery = { includeRetired: args["includeRetired"] === true };
+      const kind = optionalString(args, "kind");
+      if (kind !== undefined) {
+        if (!(NOTE_KINDS as readonly string[]).includes(kind)) throw new Error(`kind must be one of ${NOTE_KINDS.join(", ")}`);
+        query.kind = kind as NoteKind;
+      }
       for (const key of ["error", "path", "command"] as const) {
         const value = optionalString(args, key);
         if (value !== undefined) query[key] = value;
       }
       if (ref !== undefined) query.unit = (await resolveUnit(ctx, ref)).uid;
-      if (!query.error && !query.unit && !query.path && !query.command) throw new Error("Pass an error, unit, path or command");
+      if (!query.error && !query.unit && !query.path && !query.command && !query.kind) throw new Error("Pass an error, unit, path, command or kind");
       const notes = await readNotes(ctx.paths);
       return { notes: matchNotes(notes, query, latestHashes(ctx.db, notes)) };
     }

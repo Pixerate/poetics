@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Note } from "@poetics/core";
+import type { ProblemNote } from "@poetics/core";
 import { filterUnits, inlineCode, isStaleFor, linkHref, linkLabel, matchNotes, notesForUnit, percent, sourceUrl } from "./query.ts";
 import type { SiteUnit } from "./types.ts";
 
@@ -14,7 +14,7 @@ const unit = (uid: string, name: string, extra: Partial<SiteUnit> = {}): SiteUni
   versions: [{ contentHash: h("1"), provisional: true, parent: null, change: "created", actor: { kind: "human" }, rationale: "Seed stub" }],
   ...extra,
 });
-const note = (id: string, extra: Partial<Note> = {}): Note => ({
+const note = (id: string, extra: Partial<ProblemNote> = {}): ProblemNote => ({
   id,
   kind: "gotcha",
   area: "tooling",

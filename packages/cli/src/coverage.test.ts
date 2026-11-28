@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH } from "@poetics/core";
-import type { Note, Unit } from "@poetics/core";
+import type { Note, ProblemNote, Unit } from "@poetics/core";
 import type { Declaration } from "./declarations.ts";
 import { areaOf, computeCoverage, formatCoverage } from "./coverage.ts";
 
@@ -25,7 +25,7 @@ const unit = (uid: string, file: string, name: string, extra: Partial<Unit> = {}
   ],
   ...extra,
 });
-const note = (status: Note["status"], check?: Note["check"]): Note => ({
+const note = (status: Note["status"], check?: Note["check"]): ProblemNote => ({
   id: "01JB8N0000000000000000000N",
   kind: "gotcha",
   area: "tooling",
@@ -86,8 +86,22 @@ describe("computeCoverage", () => {
   });
 
   it("summarises notes and fails only the thresholds that are missed", () => {
-    expect(report.notes).toEqual({ active: 2, withCheck: 1, retired: 1 });
+    expect(report.notes).toEqual({ active: 2, withCheck: 1, retired: 1, openItems: 0, uncheckedAssumptions: 0 });
     expect(report.failures).toEqual([{ metric: "tracked", ratio: 2 / 3, threshold: 0.9 }]);
+  });
+
+  it("counts active open items, assumptions with no check, and stubs and TODO comments in the code (ADR 0012)", () => {
+    const assumption = { ...note("active"), kind: "assumption", statement: "Totals fit.", consequence: "Precision is lost." } as unknown as Note;
+    const { symptoms: _s, cause: _c, fix: _f, ...base } = note("active");
+    const planned = { ...base, id: "01JB8N0000000000000000000P", kind: "planned", statement: "Round once." } as Note;
+    const sources = [
+      { path: A, text: 'export const a = () => notImplemented("a");\n// TODO: tidy\n// FIXME(#4): fix\n' },
+      { path: S, text: "<!-- HACK: until fixed -->\n" },
+    ];
+    const counted = computeCoverage(declarations, units, [assumption, planned, note("active")], new Set([A, S]), [], {}, sources);
+    expect(counted.notes).toMatchObject({ active: 3, openItems: 2, uncheckedAssumptions: 1 });
+    expect(counted.inCode).toEqual({ stubs: 1, todos: 3, unreferencedTodos: 2 });
+    expect(formatCoverage(counted)).toContain("In code: 1 stub(s), 3 TODO comment(s), 2 with no reference.");
   });
 
   it("formats a table with a dash for empty metrics", () => {

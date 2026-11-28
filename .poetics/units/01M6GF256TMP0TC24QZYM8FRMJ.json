@@ -105,6 +105,33 @@
           "ref": "docs/plan.md#issue-trackers"
         }
       ]
+    },
+    {
+      "contentHash": "b3:bbb07e4b7b73b10210f3d53bc4edd0c3e001a7990e70e5eb04a00cdf817b2a4f",
+      "interfaceHash": "b3:e8927e7c5ccbf1b40b6f4d08739e8f9d483096008893b48b6b4f0e81348b6a2e",
+      "parent": "b3:b756376de23030dbb3a2b2eda898286e3be2447af059b08039fa12c67907d3d9",
+      "change": "interface",
+      "rationale": "Notes in a pack are NoteBriefs: a problem with its fix, or an open item with its statement, consequence and trigger, so an agent sees what is assumed or planned for the unit (ADR 0012).",
+      "deps": {
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M73GMZSE6FXYRB3BEND7E9S9": "b3:aacad2e2dca5925286d5ead791c4117b266da80ebbc5f7c044f178becca42ea0",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+        "01M5XDBC75MMR8696T4BHXT1FB": "b3:7d88d88c102f9f2563d74adff4670da467c8661e028d838eca4298e5d1387a6b",
+        "01M73GMZSFV71CJPJK2AKJ2W2R": "b3:61c406f8e970dde4af6cd70a2f49e0c6874faf6c267735f020a8f37279ebc66e",
+        "01M8J7M85K9BK2N3A0RHHF0725": "b3:23f5255124835fe7ec6cf00a802d931fdc4ecbb92a6a61a346c950dc8be3cf70"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "docs": "A unit's summary, notes, tests, dependencies, callers and earlier rationale, with what was cut or is missing.",

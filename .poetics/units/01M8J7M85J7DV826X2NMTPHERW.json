@@ -1,0 +1,41 @@
+{
+  "uid": "01M8J7M85J7DV826X2NMTPHERW",
+  "kind": "function",
+  "framework": "none",
+  "name": "addedUnreferencedTodos",
+  "location": {
+    "file": "packages/cli/src/open-items.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:610e93756bdb1df27ed31bb565f6458567924a86793824d71f8452ef09b49b8e",
+      "interfaceHash": "b3:a7972b7959f3ff73c4e82c0512c18c98bf43e06577449f8ace6f478295afbabf",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Compares unreferenced TODOs before and after a change by their text, counting repeats, so poetics:check warns only about the ones a change adds (ADR 0012).",
+      "deps": {
+        "01M8J7M85JV3J5SC5RT0HBM1AN": "b3:d5b4e3be57843460d72363582836797ebfe0bce1fc26347b0a704ceb3ed69a41",
+        "01M8J7M85JDHH37ZTYCWAP3SV8": "b3:d6b47a3ece05de51e4744b6938af349b873611ef590973505621f502a02a35d5"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The unreferenced TODO comments in `after` that `before` did not already have, matched by their text.",
+  "tests": [
+    {
+      "file": "packages/cli/src/open-items.test.ts",
+      "via": "static"
+    }
+  ]
+}

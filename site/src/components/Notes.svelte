@@ -45,7 +45,11 @@
               <strong><Text text={match.note.title} /></strong>
               <span class={`chip ${match.score === 3 ? "good" : match.score === 2 ? "accent" : ""}`}>matched {match.reason}</span>
             </div>
-            <p><span class="muted">Fix:</span> <Text text={match.note.fix} /></p>
+            {#if "fix" in match.note}
+              <p><span class="muted">Fix:</span> <Text text={match.note.fix} /></p>
+            {:else}
+              <p><span class="muted">{match.note.kind}:</span> <Text text={match.note.statement} /></p>
+            {/if}
           </li>
         {/each}
       </ol>
@@ -65,6 +69,9 @@
     <option value="gotcha">Gotchas</option>
     <option value="workaround">Workarounds</option>
     <option value="invariant">Invariants</option>
+    <option value="assumption">Assumptions</option>
+    <option value="consideration">Considerations</option>
+    <option value="planned">Planned work</option>
   </select>
 </div>
 
@@ -78,15 +85,25 @@
             <h4><Text text={note.title} /></h4>
             {#if note.kind !== "gotcha"}<span class="chip warn">{note.kind}</span>{/if}
           </div>
-          {#if note.symptoms.length}
-            <p class="symptoms">{#each note.symptoms as s (s)}<code>{s}</code>{/each}</p>
+          {#if "symptoms" in note}
+            {#if note.symptoms.length}
+              <p class="symptoms">{#each note.symptoms as s (s)}<code>{s}</code>{/each}</p>
+            {/if}
+            <dl>
+              <dt>Cause</dt>
+              <dd><Text text={note.cause} /></dd>
+              <dt>Fix</dt>
+              <dd><Text text={note.fix} /></dd>
+            </dl>
+          {:else}
+            <p><Text text={note.statement} /></p>
+            {#if note.consequence || note.trigger}
+              <dl>
+                {#if note.consequence}<dt>If false</dt><dd><Text text={note.consequence} /></dd>{/if}
+                {#if note.trigger}<dt>When</dt><dd><Text text={note.trigger} /></dd>{/if}
+              </dl>
+            {/if}
           {/if}
-          <dl>
-            <dt>Cause</dt>
-            <dd><Text text={note.cause} /></dd>
-            <dt>Fix</dt>
-            <dd><Text text={note.fix} /></dd>
-          </dl>
           <div class="anchors">
             {#each note.anchors.commands ?? [] as c (c)}<span class="chip">$ {c}</span>{/each}
             {#each note.anchors.dependencies ?? [] as d (d.name)}<span class="chip">{d.name}{d.range ? `@${d.range}` : ""}</span>{/each}

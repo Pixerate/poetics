@@ -1,0 +1,40 @@
+{
+  "uid": "01M8J7M85KK6SST0DHAS5STCR2",
+  "kind": "type",
+  "framework": "none",
+  "name": "OpenItemNote",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:1fdabb806c99e432144de97fddeff0d0189cb39787f665ff9f2849530686cb3a",
+      "interfaceHash": "b3:a7a6cb5c584cc7f403170b0389628a3d952d794baf3e8609154eec191f3f81bb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "An assumption, consideration or planned work: a statement, with an assumption's consequence and outcome and a consideration's trigger (ADR 0012).",
+      "deps": {
+        "01M8J7M85KY1ZT1WSFSR3E6H2Z": "b3:aa3bdac82efbdfcc8dd584a9be006febcbeb3dc78b7473ead9c5751b5520fb2e"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "An assumption, consideration or planned work, stated in one or two sentences (ADR 0012).",
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
+}

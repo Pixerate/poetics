@@ -45,7 +45,35 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:ce37eaad1840d68dd93e409e3bbe6b3fc2b35964628baa78ee4ff5187ff51838",
+      "interfaceHash": "b3:c73de91b448de7f1b964dd693e277ba2dc1dc5e41b74dd13a252fd3d96291300",
+      "parent": "b3:1d0d5ea7c5a27e8a970a0be6c1ec5c0fe51663e5809f1a79f36dd12a912b6bb8",
+      "change": "interface",
+      "rationale": "Gains assumption, consideration and planned, so notes can hold what is not yet verified or done, anchored to the code (ADR 0012).",
+      "deps": {
+        "01M8J7M85KY1ZT1WSFSR3E6H2Z": "b3:aa3bdac82efbdfcc8dd584a9be006febcbeb3dc78b7473ead9c5751b5520fb2e",
+        "01M8J7M85KFFTV4WD2DFM07M5J": "b3:1d0d5ea7c5a27e8a970a0be6c1ec5c0fe51663e5809f1a79f36dd12a912b6bb8"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
 }

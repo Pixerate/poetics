@@ -20,6 +20,7 @@ export type {
 } from "./identity.ts";
 export { matchIdentities, similarity, trackedUnits } from "./identity.ts";
 export { closureHash, contentHash, gitBlobHash, interfaceHash, isHash, isProvisional } from "./hash.ts";
+export { NOTE_KINDS, OPEN_ITEM_KINDS, isOpenItem, isProblemNote } from "./notes.ts";
 export { REMOVED_CONTENT_HASH, isRemoved } from "./removal.ts";
 export type { IssueTracker, TrackedIssue, TrackedPullRequest, TrackedReviewComment } from "./tracker.ts";
 export type * from "./types.ts";

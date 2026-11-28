@@ -49,6 +49,33 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7129115c7b3c3be38d2e36eb7f445d7b1c161c19cb4e4274871ef8827958df72",
+      "interfaceHash": "b3:3a2fae7bf3f8ec6192ce3ea0d804603e8c998282692310b1c1dcdd850b68a1eb",
+      "parent": "b3:5d71dfb81d02d88a4667a2145a6e004675a153a7c0472dc94b4dc391b6c1a2c2",
+      "change": "behaviour",
+      "rationale": "Filters by kind, lists a kind on its own, and matches error text only against problem notes' symptoms, since open items have none (ADR 0012).",
+      "deps": {
+        "01M8J7M85KNDZPWFZZGG0WKPFF": "b3:2eb37e6199a7105ad34fb4a21a8df7fdc3af83763232c53dd49d1a972a27b813",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M6GF24XJKD8PTKVSN19PHJRP": "b3:b2fadcc15d6d580cc8cf180a99c11eacc277e0bf915acd28c54faf53691f4eda",
+        "01M6GF24T3PVHY4QCQ7JRVDXMR": "b3:437274c19013ddaadb299988a8c13c997cbb7142b0469c95db710df9bedb7753"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "docs": "Notes matching any criterion, ranked by criteria matched, with stale unit anchors flagged.",

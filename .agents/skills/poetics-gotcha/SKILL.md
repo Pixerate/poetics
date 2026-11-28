@@ -5,6 +5,9 @@ description: Use when something in a Poetics repo cost you real time and is like
 
 # Record a gotcha as a note
 
+This skill is for problems met: gotchas, workarounds and invariants. For
+assumptions, considerations and planned work, see `poetics-change` step 8.
+
 `GOTCHAS.md` is generated. Never edit it by hand: write a note file, then
 regenerate. With an MCP server, steps 4 and 5 are one call to
 `poetics_record_note` (kind, area, title, symptoms, cause, fix, anchors with

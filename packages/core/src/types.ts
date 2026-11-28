@@ -136,7 +136,13 @@ export interface UnresolvedEdge {
   reason: string;
 }
 
-export type NoteKind = "gotcha" | "workaround" | "invariant";
+/** Kinds that record a problem met: what you see, why, and how to get past it. */
+export type ProblemNoteKind = "gotcha" | "workaround" | "invariant";
+
+/** Kinds that record something not yet verified or done, anchored to the code it is about (ADR 0012). */
+export type OpenItemKind = "assumption" | "consideration" | "planned";
+
+export type NoteKind = ProblemNoteKind | OpenItemKind;
 
 export type NoteStatus = "active" | "resolved" | "superseded";
 
@@ -153,19 +159,10 @@ export interface NoteCheck {
   name?: string;
 }
 
-/**
- * A gotcha, workaround or invariant, anchored to what it is about. The shape
- * of one `.poetics/notes/<id>.json` file; GOTCHAS.md is generated from these.
- */
-export interface Note {
+interface NoteBase {
   id: Uid;
-  kind: NoteKind;
   area: string;
   title: string;
-  /** What you see, copied exactly, so an error can be matched to the note. */
-  symptoms: string[];
-  cause: string;
-  fix: string;
   anchors: NoteAnchors;
   check?: NoteCheck;
   status: NoteStatus;
@@ -174,3 +171,31 @@ export interface Note {
   actor: Actor;
   links?: Link[];
 }
+
+/** A gotcha, workaround or invariant: a problem met, with what you see, its cause and its fix. */
+export interface ProblemNote extends NoteBase {
+  kind: ProblemNoteKind;
+  /** What you see, copied exactly, so an error can be matched to the note. */
+  symptoms: string[];
+  cause: string;
+  fix: string;
+}
+
+/** An assumption, consideration or planned work, stated in one or two sentences (ADR 0012). */
+export interface OpenItemNote extends NoteBase {
+  kind: OpenItemKind;
+  /** The assumption, the consideration or the work. */
+  statement: string;
+  /** For an assumption: what breaks if it is false. */
+  consequence?: string;
+  /** For a consideration: the condition that makes it relevant. */
+  trigger?: string;
+  /** For a resolved assumption: whether it held. */
+  outcome?: "confirmed" | "refuted";
+}
+
+/**
+ * A note anchored to what it is about: the shape of one `.poetics/notes/<id>.json` file.
+ * GOTCHAS.md is generated from the problem notes.
+ */
+export type Note = ProblemNote | OpenItemNote;
