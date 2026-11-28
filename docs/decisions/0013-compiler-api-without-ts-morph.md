@@ -1,6 +1,6 @@
 # 0013. The TypeScript compiler API directly, without ts-morph
 
-- Status: Proposed
+- Status: Accepted (2026-11-28)
 - Date: 2026-11-03
 
 ## Context
