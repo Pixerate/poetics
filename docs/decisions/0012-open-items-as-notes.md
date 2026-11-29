@@ -1,6 +1,6 @@
 # 0012. Assumptions, considerations and planned work are notes
 
-- Status: Proposed
+- Status: Accepted (2026-11-28)
 - Date: 2026-10-29
 
 ## Context
@@ -161,3 +161,16 @@ A `notImplemented()` stub is planned work already encoded in code.
     there be a quick capture, `poetics note "…"`, that saves a draft with
     inferred anchors for an agent or human to complete later, or does a draft
     state invite notes that never get finished?
+
+## Implementation notes
+
+Recorded on acceptance, where the implementation reads the decision
+narrowly:
+
+- There is no `poetics notes` command yet, so `poetics_notes` takes the
+  `kind` filter, and with `kind` alone lists every note of that kind.
+- `poetics verify` (`pnpm poetics:check`) checks a change, so it warns
+  (`unchecked-assumption`) when the change records or edits an active
+  assumption with no check. `poetics:coverage` counts all of them.
+- `TODO(owner/repo#23)` and a URL count as references too.
+- The open questions above are not filed as issues yet.

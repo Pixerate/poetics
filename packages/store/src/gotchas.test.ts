@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderGotchas } from "./gotchas.ts";
-import { NOTE_ID, UID_A, UID_B, makeNote } from "./test-helpers.ts";
+import { NOTE_ID, UID_A, UID_B, makeNote, makeOpenItem } from "./test-helpers.ts";
 
 describe("renderGotchas", () => {
   it("renders a header even with no notes", () => {
@@ -69,6 +69,15 @@ describe("renderGotchas", () => {
     expect(out).not.toContain("### Old");
     expect(out).toContain(`| Old \\| thing (\`${UID_A}\`) | Resolved by commit \`abc1234\` |`);
     expect(out).toContain(`| Older (\`${UID_B}\`) | Superseded by \`${UID_A}\` |`);
+  });
+
+  it("leaves out assumptions, considerations and planned work, active or retired (ADR 0012)", () => {
+    const open = [
+      makeOpenItem({ id: UID_A, title: "Assumed thing" }),
+      makeOpenItem({ id: UID_B, title: "Refuted thing", status: "resolved", resolvedBy: { kind: "commit", ref: "abc1234" }, outcome: "refuted" }),
+    ];
+    expect(renderGotchas(open)).toBe(renderGotchas([]));
+    expect(renderGotchas([makeNote(), ...open])).toBe(renderGotchas([makeNote()]));
   });
 
   it("is deterministic regardless of input order", () => {

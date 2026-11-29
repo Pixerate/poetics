@@ -1,0 +1,37 @@
+{
+  "uid": "01M8J7M85KFFTV4WD2DFM07M5J",
+  "kind": "type",
+  "framework": "none",
+  "name": "ProblemNoteKind",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:1d0d5ea7c5a27e8a970a0be6c1ec5c0fe51663e5809f1a79f36dd12a912b6bb8",
+      "interfaceHash": "b3:e862089a696410baf7a8b22a1066291f98c64e8dd18054f560794306affc15de",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Names the note kinds for problems met, the ones GOTCHAS.md lists: gotcha, workaround and invariant (ADR 0012).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Kinds that record a problem met: what you see, why, and how to get past it.",
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
+}

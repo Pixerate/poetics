@@ -1,0 +1,41 @@
+{
+  "uid": "01M8J7M85K5W112F5Q4D1RSWHY",
+  "kind": "function",
+  "framework": "none",
+  "name": "isOpenItem",
+  "location": {
+    "file": "packages/core/src/notes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:065d973756af28f6cea51d0be6fe552939c91845e24a4fe83d652ccf37f22a8b",
+      "interfaceHash": "b3:7ceaab11fc50cfe8accd86211e2003bad19bb7654bd25d81b81915ed5c75ef0e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Tells an assumption, consideration or planned work from a problem note, narrowing the Note union for code that reads a statement (ADR 0012).",
+      "deps": {
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M8J7M85KK6SST0DHAS5STCR2": "b3:1fdabb806c99e432144de97fddeff0d0189cb39787f665ff9f2849530686cb3a"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a note is an assumption, consideration or planned work rather than a problem met.",
+  "tests": [
+    {
+      "file": "packages/core/src/notes.test.ts",
+      "via": "static"
+    }
+  ]
+}

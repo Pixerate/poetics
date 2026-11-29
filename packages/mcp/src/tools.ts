@@ -108,7 +108,7 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "poetics_notes",
     access: "read",
     description:
-      "Gotchas, workarounds and invariants matching an error message, unit, path or command. Call this when a command fails or before touching unfamiliar tooling.",
+      "Notes matching an error message, unit, path or command: gotchas, workarounds and invariants, and the assumptions, considerations and planned work anchored to that code. Pass kind to keep one kind, or kind alone to list every note of it. Call this when a command fails, before touching unfamiliar tooling, or before changing code something is assumed or planned about.",
     inputSchema: {
       type: "object",
       properties: {
@@ -116,6 +116,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         unit: unitRef,
         path: { type: "string" },
         command: { type: "string" },
+        kind: { enum: ["gotcha", "workaround", "invariant", "assumption", "consideration", "planned"] },
         includeRetired: { type: "boolean" },
       },
       additionalProperties: false,
@@ -179,17 +180,21 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "poetics_record_note",
     access: "write",
     description:
-      "Records a gotcha, workaround or invariant that cost time and will recur, or confirms an existing note against the current unit versions. Search with poetics_notes first. Copy symptoms verbatim and anchor to the narrowest units, paths, dependencies or commands. Prefer adding a test or validator rule when one would catch it.",
+      "Records a note, or confirms an existing one against the current unit versions. A gotcha, workaround or invariant is a problem that cost time and will recur: give symptoms copied verbatim, cause and fix. An assumption (something the code relies on, unverified), consideration (something to weigh later) or planned work gives a statement instead; an assumption also says what breaks if it is false (consequence), a consideration may give its trigger, and planned work should link its tracker item. Search with poetics_notes first, anchor to the narrowest units, paths, dependencies or commands, and prefer adding a test or validator rule when one would catch it.",
     inputSchema: {
       type: "object",
       properties: {
         confirm: { type: "string", description: "Id of an existing note to re-confirm instead of recording a new one." },
-        kind: { enum: ["gotcha", "workaround", "invariant"] },
+        kind: { enum: ["gotcha", "workaround", "invariant", "assumption", "consideration", "planned"] },
         area: { type: "string" },
         title: { type: "string" },
         symptoms: { type: "array", items: { type: "string" } },
         cause: { type: "string" },
         fix: { type: "string" },
+        statement: { type: "string", description: "For an assumption, consideration or planned work." },
+        consequence: { type: "string", description: "For an assumption: what breaks if it is false." },
+        trigger: { type: "string", description: "For a consideration: the condition that makes it relevant." },
+        links: { type: "array", items: { type: "string" }, description: "Tracker items or decisions, e.g. #25 for planned work." },
         anchors: { type: "object" },
         check: { type: "object" },
       },

@@ -1,0 +1,40 @@
+{
+  "uid": "01M8J7M85K6S3PYCHJE5D7FZ8T",
+  "kind": "type",
+  "framework": "none",
+  "name": "ProblemNote",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e9c13421f299f8e429609b4f7b2bae14f063b346aefafb10ec698f93ea36373a",
+      "interfaceHash": "b3:ef45be6597177f6a46d0fce33f1f2815d623eafcca11a7f2db22722209c9e8ad",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "The gotcha, workaround and invariant shape notes had until now, with symptoms, cause and fix, split out so open items need not carry them (ADR 0012).",
+      "deps": {
+        "01M8J7M85KFFTV4WD2DFM07M5J": "b3:1d0d5ea7c5a27e8a970a0be6c1ec5c0fe51663e5809f1a79f36dd12a912b6bb8"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A gotcha, workaround or invariant: a problem met, with what you see, its cause and its fix.",
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
+}

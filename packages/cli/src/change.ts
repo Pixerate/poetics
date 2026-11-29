@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { createMatcher, extendsPrehistory, isParseable, parseUnit, readUnitFiles, storePaths } from "@poetics/store";
+import { createMatcher, extendsPrehistory, isParseable, parseNote, parseUnit, readUnitFiles, storePaths } from "@poetics/store";
 import type { Scope } from "@poetics/store";
 import { isProvisional } from "@poetics/core";
 import type { Unit } from "@poetics/core";
@@ -12,6 +12,7 @@ import { declarationsOf } from "./declarations.ts";
 import type { Declaration } from "./declarations.ts";
 import { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";
 import { changesSince, showAt } from "./git.ts";
+import { addedUnreferencedTodos } from "./open-items.ts";
 
 export type ChangeFindingKind =
   | "untracked"
@@ -26,7 +27,9 @@ export type ChangeFindingKind =
   | "no-links"
   | "unverified"
   | "callers-not-updated"
-  | "repeated-rationale";
+  | "repeated-rationale"
+  | "unreferenced-todo"
+  | "unchecked-assumption";
 
 export interface ChangeFinding {
   severity: "error" | "warning";
@@ -190,6 +193,29 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
           message: `${unit.name}: ${version.change === "removed" ? "removed" : "interface changed"} but its dependent ${caller.name} got no version`,
         });
       }
+    }
+  }
+
+  // 3. Open items the change adds (ADR 0012): a TODO should say what tracks it, and an assumption how it is checked.
+  for (const { path, text } of texts) {
+    if (text === undefined) continue;
+    const change = changes.find((c) => c.path === path);
+    const before = change?.status === "A" ? undefined : showAt(root, base, change?.from ?? path);
+    for (const todo of addedUnreferencedTodos(before, text)) {
+      findings.push({
+        severity: "warning",
+        kind: "unreferenced-todo",
+        file: path,
+        message: `line ${todo.line}: ${todo.marker} with no reference; write ${todo.marker}(#123) for a tracker item or ${todo.marker}(note:<id>) for a note`,
+      });
+    }
+  }
+  for (const change of changes.filter((c) => c.status !== "D" && c.path.startsWith(".poetics/notes/") && c.path.endsWith(".json"))) {
+    const raw = await readFile(join(root, change.path), "utf8").catch(() => undefined);
+    if (raw === undefined) continue;
+    const note = parseNote({ path: join(root, change.path), relativePath: change.path, raw });
+    if (note.kind === "assumption" && note.status === "active" && note.check === undefined) {
+      findings.push({ severity: "warning", kind: "unchecked-assumption", file: change.path, message: `${note.title}: an active assumption with no check; add a test, validator rule or command that would confirm or refute it` });
     }
   }
 

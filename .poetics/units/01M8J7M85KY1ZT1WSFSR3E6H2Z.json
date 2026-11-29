@@ -1,0 +1,37 @@
+{
+  "uid": "01M8J7M85KY1ZT1WSFSR3E6H2Z",
+  "kind": "type",
+  "framework": "none",
+  "name": "OpenItemKind",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:aa3bdac82efbdfcc8dd584a9be006febcbeb3dc78b7473ead9c5751b5520fb2e",
+      "interfaceHash": "b3:cc2a69c64e65e880b2470a3dfe0fad38943b05ecaabffe5f07a358438d42d64b",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Names the note kinds for what is not yet verified or done: assumption, consideration and planned (ADR 0012).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Kinds that record something not yet verified or done, anchored to the code it is about (ADR 0012).",
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
+}

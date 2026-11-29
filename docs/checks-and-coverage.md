@@ -50,6 +50,8 @@ before you commit.
 | `repeated-rationale` | warning | Three or more new versions share one rationale. Say what changed for each unit. |
 | `unverified` | warning | A `behaviour` or `interface` version, but none of the unit's linked tests changed (or it has none). |
 | `callers-not-updated` | warning | An `interface` or `removed` version, but units depending on it got no version. |
+| `unreferenced-todo` | warning | The change adds a `TODO`, `FIXME` or `HACK` comment that references nothing. Write `TODO(#123)` for a tracker item or `TODO(note:<id>)` for a note ([ADR 0012](decisions/0012-open-items-as-notes.md)). |
+| `unchecked-assumption` | warning | The change records or edits an active `assumption` note with no `check`. Add the test, validator rule or command that would confirm or refute it. |
 | `changed-rehash` | error | A new `rehash` version, but the code changed since its parent, or its hash is not the code's. A rehash only re-records unchanged code ([ADR 0014](decisions/0014-rehash-versions.md), [ADR 0024](decisions/0024-rehash-after-rule-changes.md)). |
 
 Exit code 1 on any error. A unit whose latest version has a `b3:` hash is
@@ -74,7 +76,10 @@ pnpm poetics:coverage
 | `documented` | Units with docs / units |
 
 It prints overall figures and one column per area (`packages/<name>`, or the
-top-level folder), plus note health. A dash means the area has nothing to
+top-level folder), plus note health: active and retired notes, open items, and
+assumptions with no check. It also counts open items written in the code in
+scope: `notImplemented()` stubs, and `TODO`, `FIXME` and `HACK` comments with
+how many reference nothing ([ADR 0012](decisions/0012-open-items-as-notes.md)). A dash means the area has nothing to
 measure for that metric. `--json` gives the full report.
 
 ### Thresholds

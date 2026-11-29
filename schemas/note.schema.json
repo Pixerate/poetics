@@ -2,16 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://poetics.dev/schemas/note.schema.json",
   "title": "Poetics note",
-  "description": "A gotcha, workaround or invariant: a structured, anchored record of something that cost time and is likely to recur. Stored as .poetics/notes/<id>.json. GOTCHAS.md is generated from these files.",
+  "description": "A note anchored to what it is about. Gotchas, workarounds and invariants record a problem met, something that cost time and is likely to recur. Assumptions, considerations and planned work record what is not yet verified or done (ADR 0012). Stored as .poetics/notes/<id>.json. GOTCHAS.md is generated from the gotchas, workarounds and invariants.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "kind", "area", "title", "symptoms", "cause", "fix", "anchors", "status", "actor"],
+  "required": ["id", "kind", "area", "title", "anchors", "status", "actor"],
   "properties": {
     "$schema": { "type": "string" },
     "id": { "$ref": "unit.schema.json#/$defs/uid" },
     "kind": {
-      "enum": ["gotcha", "workaround", "invariant"],
-      "description": "gotcha: a surprising failure and its fix. workaround: a deliberate detour around a problem not fixed yet. invariant: a rule that must keep holding."
+      "enum": ["gotcha", "workaround", "invariant", "assumption", "consideration", "planned"],
+      "description": "gotcha: a surprising failure and its fix. workaround: a deliberate detour around a problem not fixed yet. invariant: a rule that must keep holding. assumption: something the code relies on that has not been verified. consideration: something to weigh when a condition is met or the anchored code changes. planned: work intended on the anchored code, whose status the linked tracker item keeps."
     },
     "area": {
       "type": "string",
@@ -26,6 +26,9 @@
     },
     "cause": { "type": "string", "minLength": 1 },
     "fix": { "type": "string", "minLength": 1, "description": "The solution or workaround." },
+    "statement": { "type": "string", "minLength": 1, "description": "For an assumption, consideration or planned work: what is assumed, to be weighed or intended, in one or two sentences." },
+    "consequence": { "type": "string", "minLength": 1, "description": "For an assumption: what breaks if it is false." },
+    "trigger": { "type": "string", "minLength": 1, "description": "For a consideration: the condition that makes it relevant. A condition on a dependency's version belongs in anchors.dependencies with a range instead." },
     "anchors": {
       "type": "object",
       "additionalProperties": false,
@@ -76,11 +79,16 @@
     "status": { "enum": ["active", "resolved", "superseded"] },
     "resolvedBy": { "$ref": "unit.schema.json#/$defs/link", "description": "The change that removed the cause." },
     "supersededBy": { "$ref": "unit.schema.json#/$defs/uid" },
+    "outcome": { "enum": ["confirmed", "refuted"], "description": "For a resolved assumption: whether it held. A refuted assumption's resolvedBy points at the change that dealt with it." },
     "actor": { "$ref": "unit.schema.json#/$defs/actor" },
     "links": { "type": "array", "items": { "$ref": "unit.schema.json#/$defs/link" } }
   },
   "allOf": [
     { "if": { "properties": { "status": { "const": "resolved" } } }, "then": { "properties": { "resolvedBy": true }, "required": ["resolvedBy"] } },
-    { "if": { "properties": { "status": { "const": "superseded" } } }, "then": { "properties": { "supersededBy": true }, "required": ["supersededBy"] } }
+    { "if": { "properties": { "status": { "const": "superseded" } } }, "then": { "properties": { "supersededBy": true }, "required": ["supersededBy"] } },
+    { "if": { "properties": { "kind": { "enum": ["gotcha", "workaround", "invariant"] } }, "required": ["kind"] }, "then": { "properties": { "symptoms": true, "cause": true, "fix": true }, "required": ["symptoms", "cause", "fix"], "not": { "anyOf": [{ "properties": { "statement": true }, "required": ["statement"] }, { "properties": { "consequence": true }, "required": ["consequence"] }, { "properties": { "trigger": true }, "required": ["trigger"] }, { "properties": { "outcome": true }, "required": ["outcome"] }] } }, "else": { "properties": { "statement": true }, "required": ["statement"], "not": { "anyOf": [{ "properties": { "symptoms": true }, "required": ["symptoms"] }, { "properties": { "cause": true }, "required": ["cause"] }, { "properties": { "fix": true }, "required": ["fix"] }] } } },
+    { "if": { "properties": { "kind": { "const": "assumption" } }, "required": ["kind"] }, "then": { "properties": { "consequence": true }, "required": ["consequence"] }, "else": { "not": { "anyOf": [{ "properties": { "consequence": true }, "required": ["consequence"] }] } } },
+    { "if": { "properties": { "kind": { "const": "consideration" } }, "required": ["kind"] }, "else": { "not": { "anyOf": [{ "properties": { "trigger": true }, "required": ["trigger"] }] } } },
+    { "if": { "properties": { "kind": { "const": "assumption" }, "status": { "const": "resolved" } }, "required": ["kind", "status"] }, "then": { "properties": { "outcome": true }, "required": ["outcome"] }, "else": { "not": { "anyOf": [{ "properties": { "outcome": true }, "required": ["outcome"] }] } } }
   ]
 }

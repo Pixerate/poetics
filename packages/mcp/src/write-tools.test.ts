@@ -92,6 +92,23 @@ describe("poetics_record_note", () => {
     await expect(server.callTool("poetics_record_note", { ...args, kind: "rumour" })).rejects.toThrow("kind must be one of");
     await expect(server.callTool("poetics_record_note", { ...args, symptoms: "one" })).rejects.toThrow("symptoms must be an array");
   });
+
+  it("records an assumption with its consequence and planned work with its issue, and leaves GOTCHAS.md alone (ADR 0012)", async () => {
+    const root = await repo({ "src/a.ts": TOTAL("total") });
+    await write(root, "GOTCHAS.md", "old\n");
+    const server = createServer({ root, session });
+    const assumption = { kind: "assumption", area: "store", title: "Totals fit a number", statement: "No cart total passes Number.MAX_SAFE_INTEGER minor units.", consequence: "Totals lose precision silently.", anchors: { units: ["total"] } };
+    const { id } = (await server.callTool("poetics_record_note", assumption)) as { id: string };
+    expect(JSON.parse(await readFile(join(root, ".poetics/notes", `${id}.json`), "utf8"))).toMatchObject({ kind: "assumption", statement: assumption.statement, consequence: assumption.consequence, status: "active" });
+    const planned = { kind: "planned", area: "store", title: "Round once", statement: "Move rounding to the end of total.", anchors: { paths: ["src/a.ts"] }, links: ["#25"] };
+    const recorded = (await server.callTool("poetics_record_note", planned)) as { id: string };
+    expect(JSON.parse(await readFile(join(root, ".poetics/notes", `${recorded.id}.json`), "utf8"))).toMatchObject({ kind: "planned", links: ["#25"] });
+    expect(await readFile(join(root, "GOTCHAS.md"), "utf8")).not.toContain("Round once");
+
+    await expect(server.callTool("poetics_record_note", { ...assumption, consequence: undefined })).rejects.toThrow("consequence must be a non-empty string");
+    await expect(server.callTool("poetics_record_note", { ...planned, anchors: {} })).rejects.toThrow("needs at least one anchor");
+    await expect(server.callTool("poetics_record_note", { ...planned, statement: undefined })).rejects.toThrow("statement must be a non-empty string");
+  });
 });
 
 describe("attribution", () => {

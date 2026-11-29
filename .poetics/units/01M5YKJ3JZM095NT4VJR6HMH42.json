@@ -45,8 +45,36 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+      "interfaceHash": "b3:dc83c8a5064d8f7cdcc1ba67d45e9f370ba48dbccd5b9a4701ebefecc344bbd4",
+      "parent": "b3:a0ad133514cf410878d3ce938ccde3df7ed7a15cda710fb50b81460217eb3828",
+      "change": "interface",
+      "rationale": "Becomes a union of ProblemNote and OpenItemNote, so a note carries either symptoms, cause and fix or a statement, and the compiler says which (ADR 0012).",
+      "deps": {
+        "01M8J7M85KK6SST0DHAS5STCR2": "b3:1fdabb806c99e432144de97fddeff0d0189cb39787f665ff9f2849530686cb3a",
+        "01M8J7M85K6S3PYCHJE5D7FZ8T": "b3:e9c13421f299f8e429609b4f7b2bae14f063b346aefafb10ec698f93ea36373a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "docs": "A gotcha, workaround or invariant, anchored to what it is about. The shape\nof one `.poetics/notes/<id>.json` file; GOTCHAS.md is generated from these.",
-  "tests": []
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "static"
+    }
+  ]
 }

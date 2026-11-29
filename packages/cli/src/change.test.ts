@@ -172,6 +172,28 @@ describe("checkChange", () => {
     expect(kinds(report)).toEqual(["error:stale"]);
   });
 
+  it("warns on a TODO the change adds with no reference, not on a referenced one or one already there (ADR 0012)", async () => {
+    const root = await makeGitRepo(UID);
+    await write(root, "src/a.ts", `// TODO: tidy\n// TODO(#2): linked\n${FN_A}\n`);
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(report.findings).toEqual([
+      { severity: "warning", kind: "unreferenced-todo", file: "src/a.ts", message: "line 1: TODO with no reference; write TODO(#123) for a tracker item or TODO(note:<id>) for a note" },
+    ]);
+    runGit(root, "add", "-A");
+    runGit(root, "commit", "-q", "-m", "todo");
+    await write(root, "src/a.ts", `// TODO: tidy\n${FN_A}\n`);
+    expect((await checkChange(root, "HEAD", SCOPE)).findings).toEqual([]);
+  });
+
+  it("warns on an active assumption the change records with no check (ADR 0012)", async () => {
+    const root = await makeGitRepo(UID);
+    const note = { id: UID_B, kind: "assumption", area: "store", title: "Totals fit", statement: "Totals fit a number.", consequence: "Precision is lost.", anchors: { paths: ["src/a.ts"] }, status: "active", actor: { kind: "human" } };
+    await write(root, `.poetics/notes/${UID_B}.json`, JSON.stringify(note));
+    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual(["warning:unchecked-assumption"]);
+    await write(root, `.poetics/notes/${UID_B}.json`, JSON.stringify({ ...note, check: { kind: "command", ref: "pnpm test" } }));
+    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual([]);
+  });
+
   it("warns when several units share one rationale", async () => {
     const root = await makeGitRepo(UID);
     for (const [uid, name] of [["01JB8K0000000000000000000C", "c"], ["01JB8K0000000000000000000D", "d"], ["01JB8K0000000000000000000E", "e"]] as const) {

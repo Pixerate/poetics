@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH } from "@poetics/core";
-import type { Note, Unit } from "@poetics/core";
+import type { Note, OpenItemNote, ProblemNote, Unit } from "@poetics/core";
 import { openIndex, rebuildIndex, storePaths } from "@poetics/store";
 import { callReadTool, contextPack, matchNotes } from "./read-tools.ts";
 import type { ReadContext } from "./read-tools.ts";
@@ -28,7 +28,21 @@ function unit(uid: string, name: string, overrides: Partial<Unit> = {}): Unit {
   };
 }
 
-function note(id: string, overrides: Partial<Note> = {}): Note {
+function openItem(id: string): OpenItemNote {
+  return {
+    id,
+    kind: "assumption",
+    area: "store",
+    title: `Open item ${id.slice(-1)}`,
+    statement: "Prices are in minor units.",
+    consequence: "Totals are out by a factor of 100.",
+    anchors: {},
+    status: "active",
+    actor: { kind: "human" },
+  };
+}
+
+function note(id: string, overrides: Partial<ProblemNote> = {}): ProblemNote {
   return {
     id,
     kind: "gotcha",
@@ -113,6 +127,16 @@ describe("matchNotes", () => {
     expect(matches[1]!.needsRecheck).toEqual([UID_A]);
     expect(matches[0]!.needsRecheck).toEqual([]);
   });
+
+  it("keeps one kind, lists every note of it when it is the only criterion, and never matches an open item's statement against an error (ADR 0012)", () => {
+    const N4 = "01JB8N0000000000000000000D";
+    const assumption: OpenItemNote = { ...openItem(N4), statement: "boom never happens", anchors: { paths: ["scripts"] } };
+    const all = [...notes, assumption];
+    expect(ids(matchNotes(all, { path: "scripts", kind: "assumption" }, new Map()))).toEqual([N4]);
+    expect(ids(matchNotes(all, { kind: "assumption" }, new Map()))).toEqual([N4]);
+    expect(ids(matchNotes(all, { kind: "gotcha" }, new Map()))).toEqual([N1, N2]);
+    expect(ids(matchNotes(all, { error: "boom" }, new Map()))).toEqual([N2]);
+  });
 });
 
 describe("callReadTool", () => {
@@ -172,7 +196,9 @@ describe("callReadTool", () => {
     expect(await callReadTool(ctx, "poetics_notes", { unit: "formatPrice" })).toMatchObject({
       notes: [{ note: { id: N }, matched: ["unit"], needsRecheck: [UID_A] }],
     });
-    await expect(callReadTool(ctx, "poetics_notes", {})).rejects.toThrow("Pass an error, unit, path or command");
+    await expect(callReadTool(ctx, "poetics_notes", {})).rejects.toThrow("Pass an error, unit, path, command or kind");
+    expect(await callReadTool(ctx, "poetics_notes", { kind: "gotcha" })).toMatchObject({ notes: [{ note: { id: N }, matched: [] }] });
+    await expect(callReadTool(ctx, "poetics_notes", { kind: "rumour" })).rejects.toThrow("kind must be one of");
   });
 
   it("says when a tool needs the code and the context has none", async () => {
@@ -212,6 +238,13 @@ describe("contextPack", () => {
     expect(pack.truncated).toEqual({});
     expect(pack.missing).toEqual(["code and signatures: this server has no code view"]);
     expect(pack.estimatedTokens).toBeLessThanOrEqual(4000);
+  });
+
+  it("shows an open item anchored to the unit by its statement, not a fix (ADR 0012)", async () => {
+    const N = "01JB8N0000000000000000000A";
+    const ctx = await repo([{ ...openItem(N), anchors: { units: [{ uid: UID_A }] } }]);
+    const pack = await contextPack(ctx, { unit: UID_A });
+    expect(pack.notes).toEqual([{ id: N, kind: "assumption", title: `Open item ${N.slice(-1)}`, statement: "Prices are in minor units.", consequence: "Totals are out by a factor of 100." }]);
   });
 
   it("picks the best match for a task and lists other candidates", async () => {

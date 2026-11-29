@@ -5,8 +5,8 @@ import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { declareLineage } from "@poetics/cli";
-import { mintUid } from "@poetics/core";
-import type { Actor, LineageKind, Note, NoteAnchors, UnitKind } from "@poetics/core";
+import { NOTE_KINDS, OPEN_ITEM_KINDS, mintUid } from "@poetics/core";
+import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, UnitKind } from "@poetics/core";
 import { buildGotchas, confirmNote, createNote, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore } from "@poetics/store";
 import type { Unit } from "@poetics/core";
 import type { CodeView } from "./code.ts";
@@ -21,7 +21,6 @@ export interface WriteToolContext extends ReadContext {
   actor: Actor;
 }
 
-const NOTE_KINDS = ["gotcha", "workaround", "invariant"] as const;
 const LINEAGE_KINDS = ["rename", "move", "split", "merge"] as const;
 
 /** Answers one write tool call. */
@@ -87,19 +86,21 @@ async function newNote(ctx: WriteToolContext, args: Record<string, unknown>): Pr
     if (given[key] !== undefined) anchors[key] = strings(given, key);
   }
   if (given["dependencies"] !== undefined) anchors.dependencies = given["dependencies"] as NonNullable<NoteAnchors["dependencies"]>;
-  const note: Note = {
-    id: mintUid(),
-    kind,
-    area: text(args, "area"),
-    title: text(args, "title"),
-    symptoms: strings(args, "symptoms"),
-    cause: text(args, "cause"),
-    fix: text(args, "fix"),
-    anchors,
-    status: "active",
-    actor: ctx.actor,
-  };
+  const base = { id: mintUid(), area: text(args, "area"), title: text(args, "title"), anchors, status: "active" as const, actor: ctx.actor };
+  let note: Note;
+  if ((OPEN_ITEM_KINDS as readonly string[]).includes(kind)) {
+    // An open item about nothing in the code belongs in an issue; the store would refuse it anyway (ADR 0012).
+    if (![anchors.units, anchors.paths, anchors.dependencies, anchors.commands].some((list) => (list?.length ?? 0) > 0)) {
+      throw new Error(`a ${kind} note needs at least one anchor; one about nothing in the code belongs in an issue`);
+    }
+    note = { ...base, kind: kind as OpenItemKind, statement: text(args, "statement") };
+    if (kind === "assumption") note.consequence = text(args, "consequence");
+    if (kind === "consideration" && args["trigger"] !== undefined) note.trigger = text(args, "trigger");
+  } else {
+    note = { ...base, kind: kind as ProblemNoteKind, symptoms: strings(args, "symptoms"), cause: text(args, "cause"), fix: text(args, "fix") };
+  }
   if (args["check"] !== undefined) note.check = args["check"] as NonNullable<Note["check"]>;
+  if (args["links"] !== undefined) note.links = strings(args, "links");
   return note;
 }
 

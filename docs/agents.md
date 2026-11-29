@@ -117,7 +117,10 @@ The write tools are served too, every write attributed to the calling agent
   rationale. `poetics index` records any code change afterwards.
 - `poetics_record_note` records a note, anchored at its units' current
   versions, or with `confirm` re-confirms one, and regenerates `GOTCHAS.md`
-  when the repository keeps one.
+  when the repository keeps one. A gotcha, workaround or invariant takes
+  `symptoms`, `cause` and `fix`; an assumption, consideration or planned work
+  takes a `statement` (an assumption also its `consequence`) and at least one
+  anchor.
 
 Issue and review text is read through the issue tracker when a tool asks for
 it and handed to the agent as data; none of it is written to `.poetics/`. The
@@ -134,9 +137,12 @@ To try it from a checkout, register it with your MCP client:
 { "mcpServers": { "poetics": { "command": "node", "args": ["--conditions=poetics-source", "packages/mcp/src/bin.ts"] } } }
 ```
 
-Notes (gotchas, workarounds, invariants) get two tools: `poetics_notes` finds
-them by error text, unit, path or command, and `poetics_record_note` records or
-re-confirms one. The plan adds a hook on failed tool calls that sends the error
+Notes get two tools: `poetics_notes` finds them by error text, unit, path or
+command, or lists every note of a `kind`, and `poetics_record_note` records or
+re-confirms one. Besides gotchas, workarounds and invariants, notes hold open
+items, the assumptions, considerations and planned work anchored to the code
+([ADR 0012](decisions/0012-open-items-as-notes.md)), and context packs include
+the ones anchored to a unit or its dependencies. The plan adds a hook on failed tool calls that sends the error
 text to `poetics_notes`, so the fix reaches the agent when it fails.
 
 Tool descriptions are prompts. Changing one is a behaviour change: record it as

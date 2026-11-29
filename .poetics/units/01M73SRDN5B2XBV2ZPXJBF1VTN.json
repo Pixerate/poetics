@@ -61,6 +61,33 @@
         "model": "claude-opus-5-5",
         "reviewed": false
       }
+    },
+    {
+      "contentHash": "b3:c66d04fd6cb2b169894a7df51e04983ef60754a7fc8594d81667c8a3175530e8",
+      "interfaceHash": "b3:2d7d7796546d155d8d43186d30047f6492f2434e03a1f0c1557547888e5d3497",
+      "parent": "b3:3ec22ec940d294cce2341cea5bdc51c6505efc1d9f76c8d83395633c0f0fce32",
+      "change": "behaviour",
+      "rationale": "Lists every note on a unit under Notes, showing an open item's statement where a problem note shows its fix (ADR 0012).",
+      "deps": {
+        "01M73SRDN5ENQXJYKNCQH7KR7A": "b3:ce7b33a7982ba7e90a142458f2d600f028071380322cbadf1605c4224dc6b2ac",
+        "01M5Z1YW056VKSR5GQQ2E177YR": "b3:0c76ae9a13d2fc7a900d35e5183df90c7e82da8355f031851913bc2d19711a35",
+        "01M5Z1YW07BCC36N8FPPW1D5M5": "b3:971e44e0a71e7b31aee02faade19ad4f5ec63ceb3771708dd0ed12959d4d29c5",
+        "01M5Z1YW08P76FFAD2GCQVMH7D": "b3:2f4d622ca732c120539aac56c02a4e50d36c38db0d2729a9e8762136367e7668",
+        "01M5Z1YW04HYH1BNR8S5G04FJD": "b3:4a764426e7e52481d35426bb6bc4a2e801837b32dacaaf89f48b1dd8e80fbbcb",
+        "01M5Z1YW06R7K97JARHZWSYY40": "b3:cf11f4b331921fbca5bcdf3c24c0b30df5f976a03251999e258afddc2d0eb653"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ]
 }

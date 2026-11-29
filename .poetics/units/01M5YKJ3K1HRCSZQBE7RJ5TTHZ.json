@@ -45,6 +45,32 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:bdf4ad4c76cf21a853f659dd4777e95c8bcf2a18a25224974dd857a4ac95ec37",
+      "interfaceHash": "b3:6f89f0d3e838820561cfe756097d785628b943f20fdf8875bfd1d6f58e8243fb",
+      "parent": "b3:e2848618c00a29394f542a91f88bf68d1854d6e0c5d3f64d331083eeb95041ba",
+      "change": "behaviour",
+      "rationale": "Leaves assumptions, considerations and planned work out of GOTCHAS.md, active or retired: it is the list read before starting work, and open items would dilute it (ADR 0012).",
+      "deps": {
+        "01M8J7M85KNDZPWFZZGG0WKPFF": "b3:2eb37e6199a7105ad34fb4a21a8df7fdc3af83763232c53dd49d1a972a27b813",
+        "01M5XDBC74RY8DRPAXNTM7KM0W": "b3:2256d971b742e8b5a6ad40714f082f993c4521518fb083ae3238e8e5edc1f79b",
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M8J7M85K6S3PYCHJE5D7FZ8T": "b3:e9c13421f299f8e429609b4f7b2bae14f063b346aefafb10ec698f93ea36373a",
+        "01M5YKJ3K05MKHB35ARRAGN8AM": "b3:a94c2389dca886c09956f2da63e64d3bae348c731b0f102d5bc57ea672c3d7d9"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "docs": "Renders notes as GOTCHAS.md. Deterministic: the same notes always give the\nsame bytes, so CI can check the committed file is up to date.",

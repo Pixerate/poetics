@@ -39,14 +39,18 @@
 
   {#if notes.length > 0}
     <section class="notes">
-      <h2>Known gotchas</h2>
+      <h2>Notes</h2>
       {#each notes as note (note.id)}
         <div class="note">
           <div class="note-title">
             <strong><Text text={note.title} /></strong>
             {#if isStaleFor(note, unit)}<span class="chip warn">unit changed since confirmed</span>{/if}
           </div>
-          <p><span class="muted">Fix:</span> <Text text={note.fix} /></p>
+          {#if "fix" in note}
+            <p><span class="muted">Fix:</span> <Text text={note.fix} /></p>
+          {:else}
+            <p><span class="muted">{note.kind === "planned" ? "Planned" : note.kind === "assumption" ? "Assumed" : "Consider"}:</span> <Text text={note.statement} /></p>
+          {/if}
         </div>
       {/each}
     </section>

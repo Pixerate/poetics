@@ -45,6 +45,28 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:82757a138ca106cc6c6b470c7fb6e635b50cb459a8c903ba47af6b81ae3315a7",
+      "interfaceHash": "b3:aea794b370d0e2c31096400eb46b9c0dc5e0ba162f0197e941daa30aefa56311",
+      "parent": "b3:ed00865746b735854cd070ecd40f769aa57ac9c32d7356f41668e3a45362591f",
+      "change": "interface",
+      "rationale": "Reports open items: active open-item notes and assumptions with no check under notes, and stubs and TODO comments found in the code under inCode (ADR 0012).",
+      "deps": {
+        "01M5Z1F6N817BZ2WEG1XEZTZAB": "b3:6a443731537e6b4e00be32cf19e93fc4d683256370a480aa73247476b304f7f9"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "tests": [

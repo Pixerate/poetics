@@ -87,6 +87,25 @@
           "ref": "docs/decisions/0029-inferred-lineage-says-how.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6b3baa66b27064ae7c284e2c17ad40742b1da4cd889932f426268f1aa3e9c185",
+      "interfaceHash": "b3:22ee0d72d8ed8df3a2b7f42c9ee92a303c5f158c4292741bdd1cae7312fa1aaa",
+      "parent": "b3:f886c40a531f2029ecd3bb226a76b6389dcde1dbb3e9c1d4b0342dc81fa11f29",
+      "change": "interface",
+      "rationale": "Adds unreferenced-todo and unchecked-assumption, the two open-item findings ADR 0012 asks poetics:check to report.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
     }
   ],
   "tests": [

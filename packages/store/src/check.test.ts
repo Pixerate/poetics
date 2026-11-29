@@ -6,7 +6,7 @@ import type { Hash, Version } from "@poetics/core";
 import { checkStore } from "./check.ts";
 import { storePaths } from "./paths.ts";
 import { createValidator, loadSchemaSet } from "./schemas.ts";
-import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, UID_C, defaultConfig, hash, makeNote, makeRepo, makeUnit, writeNote, writeUnit } from "./test-helpers.ts";
+import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, UID_C, defaultConfig, hash, makeNote, makeOpenItem, makeRepo, makeUnit, writeNote, writeUnit } from "./test-helpers.ts";
 
 const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
 const check = async (root: string) => checkStore(storePaths(root), validator);
@@ -254,6 +254,20 @@ describe("checkStore notes", () => {
         message: "formatPrice has changed since this note was confirmed; re-check it and update observedAt",
       },
     ]);
+  });
+
+  it("refuses an assumption, consideration or planned work anchored to nothing (ADR 0012)", async () => {
+    const root = await makeRepo([]);
+    await writeNote(root, makeOpenItem({ kind: "planned", anchors: { paths: [] } }));
+    expect(messages(await check(root))).toEqual(["a planned note needs at least one anchor; one about nothing in the code belongs in an issue"]);
+    await writeNote(root, makeOpenItem({ kind: "planned", anchors: { commands: ["pnpm gate"] } }));
+    expect(messages(await check(root))).toEqual([]);
+  });
+
+  it("does not ask problem notes for an anchor", async () => {
+    const root = await makeRepo([]);
+    await writeNote(root, makeNote());
+    expect(messages(await check(root))).toEqual([]);
   });
 
   it("does not ask for re-checks on resolved notes", async () => {

@@ -1,0 +1,42 @@
+{
+  "uid": "01M8J7M85KNDZPWFZZGG0WKPFF",
+  "kind": "function",
+  "framework": "none",
+  "name": "isProblemNote",
+  "location": {
+    "file": "packages/core/src/notes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2eb37e6199a7105ad34fb4a21a8df7fdc3af83763232c53dd49d1a972a27b813",
+      "interfaceHash": "b3:cb891721952db599e925e1faca1978a0986ead13c246605f599e6f94bb33b975",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Tells a gotcha, workaround or invariant from an open item, narrowing the Note union for GOTCHAS.md and symptom matching (ADR 0012).",
+      "deps": {
+        "01M8J7M85K5W112F5Q4D1RSWHY": "b3:065d973756af28f6cea51d0be6fe552939c91845e24a4fe83d652ccf37f22a8b",
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M8J7M85K6S3PYCHJE5D7FZ8T": "b3:e9c13421f299f8e429609b4f7b2bae14f063b346aefafb10ec698f93ea36373a"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0012-open-items-as-notes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a note is a gotcha, workaround or invariant, the kinds GOTCHAS.md lists.",
+  "tests": [
+    {
+      "file": "packages/core/src/notes.test.ts",
+      "via": "static"
+    }
+  ]
+}

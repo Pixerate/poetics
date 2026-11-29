@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH, adapterResponseProblems } from "@poetics/core";
 import { createValidator, loadSchemaSet } from "./schemas.ts";
-import { REPO_SCHEMAS, UID_A, defaultConfig, hash, makeNote, makeUnit } from "./test-helpers.ts";
+import { REPO_SCHEMAS, UID_A, defaultConfig, hash, makeNote, makeOpenItem, makeUnit } from "./test-helpers.ts";
 
 const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
 
@@ -133,6 +133,33 @@ describe("note schema", () => {
     expect(validator.note({ ...makeNote(), kind: "tip" }).valid).toBe(false);
     expect(validator.note(makeNote({ anchors: { units: [{ uid: "nope" }] } })).valid).toBe(false);
     expect(validator.note({ ...makeNote(), anchors: { files: [] } }).valid).toBe(false);
+  });
+
+  it("accepts assumptions, considerations and planned work with a statement (ADR 0012)", () => {
+    expect(validator.note(makeOpenItem()).errors).toEqual([]);
+    expect(validator.note(makeOpenItem({ kind: "consideration", trigger: "More than 10,000 units." })).errors).toEqual([]);
+    expect(validator.note(makeOpenItem({ kind: "planned", links: [{ kind: "github-issue", ref: "#25" }] })).errors).toEqual([]);
+  });
+
+  it("asks each kind for its own fields and refuses the other shape's", () => {
+    const { symptoms, cause, fix, ...problemless } = makeNote();
+    expect(validator.note(problemless).valid).toBe(false);
+    expect(validator.note({ ...makeNote(), statement: "Also this." }).valid).toBe(false);
+    const { statement: _, ...statementless } = makeOpenItem();
+    expect(validator.note(statementless).valid).toBe(false);
+    expect(validator.note({ ...makeOpenItem(), symptoms, cause, fix }).valid).toBe(false);
+    const { consequence, ...unconsequential } = makeOpenItem();
+    expect(validator.note(unconsequential).valid).toBe(false);
+    expect(validator.note({ ...makeOpenItem({ kind: "planned" }), consequence }).valid).toBe(false);
+    expect(validator.note(makeOpenItem({ trigger: "Later." })).valid).toBe(false);
+  });
+
+  it("records whether a resolved assumption held, and only then", () => {
+    const resolved = makeOpenItem({ status: "resolved", resolvedBy: { kind: "commit", ref: "abc1234" } });
+    expect(validator.note(resolved).valid).toBe(false);
+    expect(validator.note({ ...resolved, outcome: "refuted" }).errors).toEqual([]);
+    expect(validator.note({ ...resolved, outcome: "maybe" }).valid).toBe(false);
+    expect(validator.note(makeOpenItem({ outcome: "confirmed" })).valid).toBe(false);
   });
 });
 
