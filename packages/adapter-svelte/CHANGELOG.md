@@ -1,5 +1,12 @@
 # @poetics/adapter-svelte
 
+## 0.7.9
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @poetics/adapter-typescript@0.6.9
+
 ## 0.7.8
 
 ### Patch Changes

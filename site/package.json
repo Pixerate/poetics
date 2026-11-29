@@ -1,7 +1,7 @@
 {
   "name": "@poetics/site",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "description": "GitHub Pages demo: Poetics run against its own codebase.",
   "scripts": {

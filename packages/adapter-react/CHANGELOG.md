@@ -1,5 +1,13 @@
 # @poetics/adapter-react
 
+## 0.3.17
+
+### Patch Changes
+
+- Updated dependencies [[`4f4835a`](https://github.com/Pixerate/poetics/commit/4f4835a9abd5ae3b7752a02d425f6249ea02c1fb)]:
+  - @poetics/core@0.13.0
+  - @poetics/adapter-typescript@0.6.9
+
 ## 0.3.16
 
 ### Patch Changes
