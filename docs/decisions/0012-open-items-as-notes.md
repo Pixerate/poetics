@@ -150,17 +150,17 @@ A `notImplemented()` stub is planned work already encoded in code.
   the `Note` type in `packages/core/src/types.ts`, `renderGotchas`,
   `docs/data-model.md` and the skills; the `TODO` rule in `poetics:check`;
   stub counts in `poetics:coverage`.
-- Open questions, to be filed as issues:
+- Open questions, filed as issues:
   - Should open items get a generated document of their own for readers
-    without MCP, or are `poetics notes --kind` and orient enough?
+    without MCP, or are `poetics notes --kind` and orient enough? (#123)
   - Should `planned` notes be created automatically from tracker items whose
-    text names a unit, or always by hand?
+    text names a unit, or always by hand? (#124)
   - Should the `TODO` rule be a warning or, once a repository has none
-    unreferenced, an error?
+    unreferenced, an error? (#125)
   - Recording a note takes more than beads' `bd remember "insight"`. Should
     there be a quick capture, `poetics note "…"`, that saves a draft with
     inferred anchors for an agent or human to complete later, or does a draft
-    state invite notes that never get finished?
+    state invite notes that never get finished? (#126)
 
 ## Implementation notes
 
@@ -173,4 +173,4 @@ narrowly:
   (`unchecked-assumption`) when the change records or edits an active
   assumption with no check. `poetics:coverage` counts all of them.
 - `TODO(owner/repo#23)` and a URL count as references too.
-- The open questions above are not filed as issues yet.
+- The open questions above are filed as #123, #124, #125 and #126.
