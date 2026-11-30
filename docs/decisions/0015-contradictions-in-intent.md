@@ -2,14 +2,17 @@
 
 - Status: Proposed
 - Date: 2026-11-09
+- Revised: 2026-11-30: a judged CLI run would go through a configured
+  command ([ADR 0017](0017-drafting-through-a-command.md)), never a built-in
+  provider, and ADR 0012 has landed. See [Revisions](#revisions).
 
 ## Context
 
 Poetics records intent in several places:
 
 - **Version rationale:** why each unit changed, one entry per version.
-- **Notes:** invariants (rules to keep) today, and assumptions and
-  considerations if [ADR 0012](0012-open-items-as-notes.md) is accepted.
+- **Notes:** invariants (rules to keep), assumptions and considerations
+  ([ADR 0012](0012-open-items-as-notes.md)).
 - **Decisions:** the records in `docs/decisions/`, which versions cite with a
   `decision` link.
 - **Docs:** each unit's `docs` field.
@@ -57,9 +60,10 @@ Options considered:
   chain, its edges, the notes anchored to it, the decisions it cites. Choosing
   the pairs is deterministic. Only the judgement ("do these two disagree?")
   needs a model. That judgement is not repeatable, so it cannot fail CI.
-- **Poetics calls a model itself.** The CLI would need an API key, a provider
-  and a budget, and would pull a network dependency into the core. The agent
-  that calls the MCP tool is already a model, and it already has the context.
+- **Poetics calls a model itself.** The CLI would need credentials, a choice
+  of model and a budget, and would pull a network dependency into the core.
+  It would also tie Poetics to whichever models it supported. The agent that
+  calls the MCP tool is already a model, and it already has the context.
 
 ## Decision
 
@@ -76,7 +80,7 @@ rationale and docs** with:
 | --- | --- |
 | Earlier versions of the same unit, through lineage | A silent reversal |
 | Newest rationale and docs of its direct dependencies | Caller and dependency disagree |
-| Active notes anchored to the unit or its closure: `invariant`, and `assumption` and `consideration` once ADR 0012 lands | The change breaks a stated rule or belief |
+| Active notes anchored to the unit or its closure: `invariant`, `assumption` and `consideration` | The change breaks a stated rule or belief |
 | Decisions cited by any version in its chain | The unit has moved away from a decision it relied on |
 
 Pairs are ordered by how close the two sides are: same unit, then a direct
@@ -92,8 +96,7 @@ warnings:
 
 - **Cites a superseded decision:** a unit's newest version links a decision
   whose status is `Superseded by NNNN`.
-- **Relies on a refuted assumption:** once ADR 0012 lands, a version or an
-  active note links an assumption resolved with `outcome: refuted`.
+- **Relies on a refuted assumption:** a version or an active note links an assumption resolved with `outcome: refuted`.
 
 ### Judged findings
 
@@ -142,8 +145,9 @@ someone else's machine. That is deliberate. See the open questions.
 - A change that reverses earlier intent has to say so, or it is flagged.
   "Don't reverse a decision silently" now applies to every unit's rationale,
   not just to ADRs, and something checks it.
-- Poetics stays free of models. The core and the CLI need no API key, and the
-  judgement runs on whatever model the calling agent uses. Results therefore
+- Poetics stays free of models and of model providers. The core and the CLI
+  need no API key, and the judgement runs on whatever model the calling agent
+  uses. Results therefore
   vary between agents and runs. The deterministic findings and the
   acknowledgement links are the parts that do not vary.
 - The number of pairs grows with the history and the graph. The budget, the
@@ -165,7 +169,20 @@ someone else's machine. That is deliberate. See the open questions.
   - Should a judgement of `consistent` be shareable, as a committed record
     that says who judged it and on which hashes, so a team does not re-judge
     the same false positive? Or would that become a way to silence findings?
-  - Should the CLI offer an optional judged run, with a configured provider,
-    for CI comments that never fail the build?
+  - Should the CLI offer an optional judged run for CI comments that never
+    fail the build? If so, it runs a command the repository configures, as
+    drafting does ([ADR 0017](0017-drafting-through-a-command.md)): Poetics
+    sends the pairs as JSON on stdin and reads judgements from stdout, and
+    never names a provider or model.
   - Should a contradiction between two active notes count as a finding of its
     own, even when no unit has changed?
+
+## Revisions
+
+- 2026-11-30: The open question about a judged CLI run said "with a
+  configured provider". Poetics names no provider or model anywhere: model
+  work goes through a command the repository configures
+  ([ADR 0017](0017-drafting-through-a-command.md)), so the question now says
+  so. The rejected option of Poetics calling a model itself also gives that
+  reason. ADR 0012 is accepted and implemented, so the conditional wording
+  about assumptions and considerations is gone.
