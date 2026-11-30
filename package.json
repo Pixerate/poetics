@@ -45,10 +45,10 @@
     "@poetics/cli": "workspace:*",
     "@poetics/core": "workspace:*",
     "@poetics/store": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "eslint": "^9.39.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "vitest": "^5.1.1"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
