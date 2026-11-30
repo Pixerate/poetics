@@ -1,0 +1,44 @@
+{
+  "uid": "01M8Q1FNV8WKQF2777Z4A8TX2K",
+  "kind": "function",
+  "framework": "none",
+  "name": "summarise",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:dd38da5d1b92cc823302d5b4a6461ac21c100e7db3d02e67ca339974b888102e",
+      "interfaceHash": "b3:7e68458cf59e97a1cf6403fe3dabdf42baeaac13bf69a422418748dc914e059e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Groups runs by task and arm and averages tokens only over runs that reported them, so an agent that reports nothing does not pull the mean to zero.",
+      "deps": {
+        "01M8Q1FNV8W7KBVPD62VG8B3NF": "b3:5559ee5654488e612691bb0265bc535a0e6ed64f11d662c6ab288db185b718aa",
+        "01M8Q1FNV8TE36J2SGNQ48XPXH": "b3:1406c3fca6b68c9f90fa6135ef7bedecb2fb7f74db05d33406e0167be14df4f7"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

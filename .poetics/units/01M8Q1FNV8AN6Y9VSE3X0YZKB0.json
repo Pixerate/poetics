@@ -1,0 +1,44 @@
+{
+  "uid": "01M8Q1FNV8AN6Y9VSE3X0YZKB0",
+  "kind": "function",
+  "framework": "none",
+  "name": "toolsFor",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:6b4cbbf86f4f39407d62a9bc396fef3afadfdfdc91ad2a7a27359a7d7f22882f",
+      "interfaceHash": "b3:e9d21bf17d1a8bb7d9b8727ee4288a3f2a4a88ec9b110bbd04584c4543429727",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Runs the poetics CLI and MCP server from this checkout's source, as the repository's own scripts do, so evals measure the code under review rather than a published build.",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:257453f8261def120a9eee51d53d0e697f1542530745cf6854bdd14394e2e818"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Runs from this checkout's source, as the repository's own scripts do.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

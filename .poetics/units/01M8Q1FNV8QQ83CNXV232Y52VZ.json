@@ -1,0 +1,34 @@
+{
+  "uid": "01M8Q1FNV8QQ83CNXV232Y52VZ",
+  "kind": "type",
+  "framework": "none",
+  "name": "CheckResult",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:cccd222fe582873e848b1258764d58556e694526ca1cd96e8a9561fffcb9bbe3",
+      "interfaceHash": "b3:8c9a3e6feee7d0f8c04fe7b52af4e9afc438d3351114b4be511d5ac238baf417",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "One check's outcome with a short reason on failure, so results say why a run failed without keeping the workspace.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ]
+}

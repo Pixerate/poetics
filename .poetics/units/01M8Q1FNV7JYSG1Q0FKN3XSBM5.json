@@ -1,0 +1,40 @@
+{
+  "uid": "01M8Q1FNV7JYSG1Q0FKN3XSBM5",
+  "kind": "type",
+  "framework": "none",
+  "name": "Check",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:367aaf3a0a8e88fc0a9f1c9178b4fe8c43293ac342fc4f101550c02e49888f04",
+      "interfaceHash": "b3:5da54abcba059205175332bd0d388e448b1d8f8ec6656613c7220c731ce013ff",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "A check that scores a run in both arms: a command that must exit 0, or a file pattern, so success is repeatable instead of read from prose (ADR 0031).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

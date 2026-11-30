@@ -1,0 +1,44 @@
+{
+  "uid": "01M8Q1FNV7KG7Q6C4BA4E5NGBW",
+  "kind": "function",
+  "framework": "none",
+  "name": "parseAgentConfig",
+  "location": {
+    "file": "scripts/eval-tasks.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:316ef9ae42958808fb4e3a33321f437060a7636f4bd8cdac4ee785ada0382571",
+      "interfaceHash": "b3:668366066244fd791ffe3ce14414db95938113875b008521b0da28dbace14267",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Checks the user's agent config before any workspace is made: a label for the results and a non-empty argv, so a typo fails at once instead of after a fixture copy (ADR 0031).",
+      "deps": {
+        "01M8Q1FNV7YM3PR81JGHPWGZPS": "b3:efd1a7e42e126b5550c19acee8312402bb1f025f23345a5ea6e6240332b38a79"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "The agent config, checked: a label and a non-empty argv of strings.",
+  "tests": [
+    {
+      "file": "scripts/eval-tasks.test.ts",
+      "via": "static"
+    }
+  ]
+}

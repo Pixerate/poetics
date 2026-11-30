@@ -36,7 +36,8 @@
     "site:data": "node --conditions=poetics-source scripts/export-site-data.ts",
     "gate": "node --conditions=poetics-source scripts/gate.ts",
     "lone-scan": "node --conditions=poetics-source scripts/lone-scan.ts",
-    "eval:backfill": "node --conditions=poetics-source scripts/backfill-eval.ts"
+    "eval:backfill": "node --conditions=poetics-source scripts/backfill-eval.ts",
+    "eval:tasks": "node --conditions=poetics-source scripts/eval-tasks.ts"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",
@@ -46,6 +47,7 @@
     "@poetics/core": "workspace:*",
     "@poetics/store": "workspace:*",
     "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
     "eslint": "^9.39.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0",

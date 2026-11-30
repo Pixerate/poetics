@@ -1,0 +1,37 @@
+{
+  "uid": "01M8Q1FNV658JXCSEMYAMKS7KJ",
+  "kind": "type",
+  "framework": "none",
+  "name": "EvalArgs",
+  "location": {
+    "file": "scripts/eval-tasks.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f508669f965f483c7d47d10a3108f9450fd2390b0e10d29c3848e8e7696ae0a6",
+      "interfaceHash": "b3:c49231b72ddcdef6cdb810a37aa25069ec35cee354453079f081375d52f21364",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "The eval harness's command line (#25): which agent config, tasks, arms and number of runs, and whether to keep workspaces or echo the agent's stderr.",
+      "deps": {
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ]
+}

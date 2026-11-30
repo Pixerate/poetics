@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../schemas/eval-task.schema.json",
+  "id": "refactor-move-format-price",
+  "fixture": "react-app",
+  "kind": "refactor",
+  "checks": [
+    { "name": "tsc passes", "run": ["node_modules/.bin/tsc", "-p", "tsconfig.json"] },
+    { "name": "formatMoney is exported from src/lib/money.ts", "file": "src/lib/money.ts", "matches": "export function formatMoney\\b" },
+    { "name": "no caller still uses formatPrice", "file": "src/PriceTag.tsx", "notMatches": "\\bformatPrice\\b" }
+  ],
+  "poetics": [
+    { "name": "poetics verify passes", "verify": true },
+    { "name": "formatPrice keeps its uid as formatMoney, with a move and a rename", "unit": "formatPrice", "expect": { "name": "formatMoney", "file": "src/lib/money.ts", "lineage": ["move", "rename"] } },
+    { "name": "PriceTag gets a version for its updated call", "unit": "PriceTag", "expect": { "newVersion": true } }
+  ]
+}

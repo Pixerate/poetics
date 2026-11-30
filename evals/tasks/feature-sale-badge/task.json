@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../schemas/eval-task.schema.json",
+  "id": "feature-sale-badge",
+  "fixture": "svelte-app",
+  "kind": "feature",
+  "checks": [
+    { "name": "svelte-check passes", "run": ["node_modules/.bin/svelte-check", "--fail-on-warnings"] },
+    { "name": "PriceTag shows a Sale badge", "file": "src/lib/PriceTag.svelte", "matches": "\\bSale\\b" },
+    { "name": "PriceTag keeps its props", "file": "src/lib/PriceTag.svelte", "matches": "amountMinor[\\s\\S]*saleAmountMinor[\\s\\S]*currency" }
+  ],
+  "poetics": [
+    { "name": "poetics verify passes", "verify": true },
+    { "name": "PriceTag gets a version", "unit": "PriceTag", "expect": { "newVersion": true } }
+  ],
+  "judged": [
+    "the badge appears only when saleAmountMinor is set",
+    "PriceTag's rationale cites this task",
+    "linked tests are updated"
+  ]
+}

@@ -1,17 +1,89 @@
 # Benchmark tasks
 
-Each task is a Markdown file with front matter, run by an agent against a
-fixture with and without Poetics. The harness (`@poetics/evals`, phase 1)
-compares task success, tokens used, and whether lineage and rationale survive.
-Every skill and tool-description change is gated on these once the harness
-exists.
+Each task is run by an agent against a fixture in [`../fixtures`](../fixtures/README.md),
+once with Poetics and once without. The harness scores each run with checks it runs
+itself, and compares task success, what Poetics recorded, and tokens used. Every skill
+and tool-description change is gated on these. The format and the agent protocol are
+proposed in [ADR 0031](../../docs/decisions/0031-eval-tasks-and-agent-protocol.md).
 
-Front matter fields:
+## Running
+
+```bash
+cp evals/tasks/agent.example.json evals/tasks/agent.json   # then set its command
+pnpm eval:tasks                                            # every task, both arms, one run each
+pnpm eval:tasks --only regression-cart-total --runs 3 --echo
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--agent <file>` | The agent config. Default `evals/tasks/agent.json` (gitignored). |
+| `--only <id>` | One task. |
+| `--arms with,without` | Which arms to run. Default both. |
+| `--runs <n>` | Runs per task and arm. The agent varies, so use several when comparing. |
+| `--keep` | Keep each workspace and print its path, to read what the agent did. |
+| `--echo` | Show the agent's stderr while it runs. |
+
+Results go to `results.md` and `results.json` here, which are gitignored because they name a
+local command. Commit a run deliberately, and only compare runs made by the same agent.
+
+## The agent command
+
+Poetics names no runtime or model ([ADR 0023](../../docs/decisions/0023-agent-runtimes.md)).
+`agent.json` gives a `label` for the results, a `command` run without a shell, and an
+optional `timeoutSeconds` (default 900). The command usually is a small wrapper script
+around whatever agent CLI you use. It runs in the task's workspace and reads one request
+on stdin:
+
+```json
+{
+  "protocol": 1,
+  "task": { "id": "regression-cart-total", "kind": "regression" },
+  "arm": "with",
+  "prompt": "Customers report that the cart total is ten times too small. …",
+  "workdir": "/tmp/poetics-eval-regression-cart-total-with-…/work",
+  "mcp": { "command": ["/tmp/poetics-eval-…/bin/poetics-mcp"] }
+}
+```
+
+The wrapper should:
+
+1. Run the agent non-interactively in `workdir` with `prompt`, letting it edit files and run commands.
+2. When `mcp` is present (the arm with Poetics only), register it as a stdio MCP server, in
+   whatever way the agent's runtime configures one.
+3. Exit 0 when the agent finished, and optionally print one JSON line on stdout:
+   `{"tokens": {"input": 1234, "output": 567}, "turns": 12}`. Everything else it prints is ignored.
+
+A wrapper in shell, given an agent CLI that takes a prompt as an argument:
+
+```sh
+#!/bin/sh
+request=$(cat)
+prompt=$(printf '%s' "$request" | jq -r .prompt)
+exec your-agent-cli --non-interactive "$prompt" >&2
+```
+
+In the arm with Poetics, `poetics` and `poetics-mcp` are first on the command's `PATH`, and
+the workspace has `.agents/skills/`, an `AGENTS.md` pointing to them, and the `pnpm`
+scripts the skills name (`poetics`, `poetics:check`, `validate`, `mint-uid`).
+
+## Task format
+
+A task is a folder: `task.json`, validated by
+[`schemas/eval-task.schema.json`](../../schemas/eval-task.schema.json), and `prompt.md`, the
+prompt word for word.
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Stable task id. |
-| `fixture` | Folder under `evals/fixtures/`. |
+| `id` | The folder's name. |
+| `fixture` | A folder under `evals/fixtures/`. |
 | `kind` | `feature`, `refactor` or `regression`. |
-| `success` | Checks the harness runs to decide pass or fail. |
-| `poetics` | What the store must show afterwards. |
+| `setup` | Optional `{ "patch", "rationale" }`: a patch in the task's folder, applied after the store is seeded and recorded with the rationale, so the agent starts from history. |
+| `checks` | Run in both arms; the run passes when all pass. `{ "name", "run": [argv] }` passes on exit 0. `{ "name", "file", "matches" \| "notMatches" \| "exists": false }` checks a file. |
+| `poetics` | Checked only in the arm with Poetics. `{ "name", "verify": true }`: `poetics verify --since <baseline>` passes. `{ "name", "unit", "file"?, "expect" }`: the unit with that name at the baseline, followed by uid, has the expected `name`, `file`, `newVersion`, added `lineage` kinds, or an added version whose rationale matches `rationaleMatches` (case-insensitive). |
+| `judged` | What the task asks that no check can decide. Listed in the results as not scored. |
+
+| Task | Fixture | What it measures |
+| --- | --- | --- |
+| [`feature-sale-badge`](feature-sale-badge) | svelte-app | A small feature in a component, recorded as a version |
+| [`refactor-move-format-price`](refactor-move-format-price) | react-app | A move and a rename that keep the unit's uid, with lineage |
+| [`regression-cart-total`](regression-cart-total) | svelte-app | Finding a planted regression from its symptom, with history behind it |

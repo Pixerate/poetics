@@ -336,7 +336,7 @@ Each version records who produced it: a human, or an agent with its tool, model,
 
 ### Measuring it
 
-Poetics ships an eval suite: benchmark tasks on sample React, Svelte and mixed repos (feature changes, refactors, regression hunts), run by agents with and without Poetics. It compares task success, tokens used and whether lineage and rationale survive. Every skill and tool-description change is gated on it. The harness starts the agent through a command the user configures and names no runtime or model ([ADR 0023](decisions/0023-agent-runtimes.md)).
+Poetics ships an eval suite: benchmark tasks on sample React, Svelte and mixed repos (feature changes, refactors, regression hunts), run by agents with and without Poetics. It compares task success, tokens used and whether lineage and rationale survive. Every skill and tool-description change is gated on it. The harness starts the agent through a command the user configures and names no runtime or model ([ADR 0023](decisions/0023-agent-runtimes.md)). Proposed in [ADR 0031](decisions/0031-eval-tasks-and-agent-protocol.md): each task is a folder whose `task.json` lists checks the harness runs (commands, file patterns, and expectations of the store in the arm with Poetics), and prose no check can decide is listed as judged and not scored. The agent command reads one JSON request on stdin and may report tokens on stdout. `pnpm eval:tasks` runs them.
 
 ## Integrations
 

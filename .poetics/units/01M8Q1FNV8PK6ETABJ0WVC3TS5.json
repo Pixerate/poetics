@@ -1,0 +1,45 @@
+{
+  "uid": "01M8Q1FNV8PK6ETABJ0WVC3TS5",
+  "kind": "function",
+  "framework": "none",
+  "name": "loadTasks",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c96d4bbd3ad9bbbc253b23593a923824b0c8d1f37af94e4b722cb9c7f6ccaaaa",
+      "interfaceHash": "b3:4245b5fc52490ef102d6c10b16593ff671b638f59bb2a9deaf1f714b6326498e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Loads every task folder and validates it against eval-task.schema.json, its folder name, patch, prompt and patterns, listing every problem at once so a broken task fails before any run.",
+      "deps": {
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+        "01M8Q1FNV8YYREKWMPCKW5PD5S": "b3:189ecf47e76f14290811317a3f1328c71bc7e8d42100fc4ee9f0fff69cd78e48"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Every task under `dir`, checked against the schema; throws listing each problem.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}
