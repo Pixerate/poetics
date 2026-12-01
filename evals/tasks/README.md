@@ -4,7 +4,7 @@ Each task is run by an agent against a fixture in [`../fixtures`](../fixtures/RE
 once with Poetics and once without. The harness scores each run with checks it runs
 itself, and compares task success, what Poetics recorded, and tokens used. Every skill
 and tool-description change is gated on these. The format and the agent protocol are
-proposed in [ADR 0031](../../docs/decisions/0031-eval-tasks-and-agent-protocol.md).
+set out in [ADR 0031](../../docs/decisions/0031-eval-tasks-and-agent-protocol.md).
 
 ## Running
 
