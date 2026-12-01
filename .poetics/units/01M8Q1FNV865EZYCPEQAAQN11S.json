@@ -39,7 +39,47 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:4c056ff34eeb0ae030c319f0a2672411d4362a6e3e6e21567a790785989f57c5",
+      "interfaceHash": "b3:3574f492218ef287c7d219808565585036d08f6ae77689093e8334f5c3979d01",
+      "parent": "b3:9a4c969ab74e59430836f5d9cc6496d207efc185c5eccbb7460252442ed86f3d",
+      "change": "interface",
+      "rationale": "Copies a staged fixture with its own node_modules instead of linking the checkout's, so an agent can neither reach the tasks' answers through the link nor change the fixture's shared packages; both arms now get the same AGENTS.md, with a Poetics section only in the arm with Poetics, so the arms differ only by Poetics (ADR 0031 revision).",
+      "deps": {
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6",
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128",
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:dd1fd60880a8ed7535386d96309eac2a65d1b5d99b43a6df1628450a1163a2a0",
+        "01M8Q1FNV8BSGTFW7XPZH9NYZ8": "b3:2e2207cbf16dcfd90e2bad06aa3d36bc2fcd0f36ca5c163104a08deb1ec24fe9"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
     }
   ],
-  "docs": "A fresh copy of the task's fixture in a throwaway git repository, with its\ninstalled `node_modules` linked, and in the arm with Poetics: a store from\n`poetics init`, the skills, an `AGENTS.md`, and the scripts the skills name.\nThe setup patch is applied last, recorded by `poetics index` in that arm."
+  "docs": "A fresh copy of the task's fixture in a throwaway git repository, with its\ninstalled `node_modules` linked, and in the arm with Poetics: a store from\n`poetics init`, the skills, an `AGENTS.md`, and the scripts the skills name.\nThe setup patch is applied last, recorded by `poetics index` in that arm.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "explicit",
+      "name": "prepares the arm with Poetics: store, skills, scripts, and the setup patch recorded at the baseline"
+    }
+  ]
 }

@@ -3,8 +3,8 @@
 // scores each run with checks the harness runs itself. It names no runtime or
 // model (ADR 0023).
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { constants, existsSync } from "node:fs";
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -69,14 +69,16 @@ export interface AgentReport {
   turns?: number;
 }
 
-/** How to run Poetics from this checkout, for the workspace and for the agent. */
+/** How the harness and the agent run Poetics. */
 export interface PoeticsTools {
-  /** This Poetics checkout. */
-  repo: string;
-  /** Argv prefix that runs the `poetics` CLI. */
+  /** Holds `poetics` and `poetics-mcp`, put first on the agent's PATH in the arm with Poetics. */
+  bin: string;
+  /** Argv prefix that runs the `poetics` CLI, for setting up and checking workspaces. */
   cli: string[];
-  /** Argv that starts the MCP server in the current directory. */
-  mcp: string[];
+  /** The `pnpm` scripts the skills name, added to the workspace in the arm with Poetics. */
+  scripts: Record<string, string>;
+  /** The skills, copied to the workspace's `.agents/skills/`. */
+  skills: string;
 }
 
 export interface CheckResult {
@@ -97,10 +99,98 @@ export interface RunResult {
   passed: boolean;
 }
 
-/** Runs from this checkout's source, as the repository's own scripts do. */
-export function toolsFor(repo: string): PoeticsTools {
+async function writeShims(bin: string, shims: Record<string, readonly string[]>): Promise<void> {
+  await mkdir(bin, { recursive: true });
+  for (const [name, argv] of Object.entries(shims)) {
+    await writeFile(join(bin, name), `#!/bin/sh\nexec ${argv.map(quote).join(" ")} "$@"\n`);
+    await chmod(join(bin, name), 0o755);
+  }
+}
+
+/**
+ * Runs Poetics from this checkout's source. The shims and scripts lead into
+ * the checkout, where the tasks and their answers are, so this is for the
+ * harness's own tests only (ADR 0031).
+ */
+export async function sourceTools(repo: string, home: string): Promise<PoeticsTools> {
   const node = [process.execPath, "--conditions=poetics-source"];
-  return { repo, cli: [...node, join(repo, "packages/cli/src/bin.ts")], mcp: [...node, join(repo, "packages/mcp/src/bin.ts")] };
+  const cli = [...node, join(repo, "packages/cli/src/bin.ts")];
+  const bin = join(home, "bin");
+  await writeShims(bin, { poetics: cli, "poetics-mcp": [...node, join(repo, "packages/mcp/src/bin.ts")] });
+  const run = (script: string) => `${node.map(quote).join(" ")} ${quote(join(repo, "scripts", script))}`;
+  return { bin, cli, scripts: scriptsFor({ validate: `${run("validate.ts")} --root .`, mintUid: run("mint-uid.ts") }), skills: join(repo, ".agents/skills") };
+}
+
+/** `pnpm validate` in a workspace, run from the deployed CLI: the store against the schemas copied beside it. */
+export const VALIDATE_SCRIPT = `import { checkStore, createValidator, loadSchemaSet, storePaths } from "@poetics/store";
+import { fileURLToPath } from "node:url";
+const at = process.argv.indexOf("--root");
+const root = at === -1 ? process.cwd() : process.argv[at + 1];
+const validator = createValidator(await loadSchemaSet(fileURLToPath(new URL("../schemas/", import.meta.url))));
+const result = await checkStore(storePaths(root), validator);
+for (const p of result.problems) console.error(\`\${p.severity}: \${p.file}: \${p.message}\`);
+const errors = result.problems.filter((p) => p.severity === "error").length;
+console.log(\`\${errors} error(s), \${result.problems.length - errors} warning(s).\`);
+process.exitCode = errors > 0 ? 1 : 0;
+`;
+
+/** \`pnpm mint-uid [count]\` in a workspace, run from the deployed CLI. */
+export const MINT_UID_SCRIPT = `import { mintUid } from "@poetics/core";
+const count = Number(process.argv[2] ?? 1);
+if (!Number.isInteger(count) || count < 1) throw new RangeError(\`Count must be a positive integer, got \${process.argv[2]}\`);
+console.log(Array.from({ length: count }, () => mintUid()).join("\\n"));
+`;
+
+function scriptsFor(commands: { validate: string; mintUid: string }): Record<string, string> {
+  return { poetics: "poetics", "poetics:check": "poetics verify", validate: commands.validate, "mint-uid": commands.mintUid };
+}
+
+function pnpm(args: readonly string[], cwd: string): void {
+  const result = spawnSync("pnpm", args, { cwd, encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`pnpm ${args.join(" ")} failed\n${result.stdout ?? ""}${result.stderr ?? ""}${result.error?.message ?? ""}`);
+}
+
+/**
+ * Builds Poetics and deploys the CLI and MCP server, with their dependencies,
+ * into `home`, outside the checkout: nothing on the agent's PATH or in its
+ * workspace links back to where the tasks are (ADR 0031).
+ */
+export async function deployTools(repo: string, home: string): Promise<PoeticsTools> {
+  pnpm(["build"], repo);
+  for (const name of ["cli", "mcp"]) pnpm(["--filter", `@poetics/${name}`, "deploy", "--prod", "--prefer-offline", join(home, name)], repo);
+  await cp(join(repo, "schemas"), join(home, "schemas"), { recursive: true });
+  await cp(join(repo, ".agents/skills"), join(home, "skills"), { recursive: true });
+  // Beside the deployed CLI, so @poetics/store and @poetics/core resolve from its node_modules.
+  await writeFile(join(home, "cli", "validate.mjs"), VALIDATE_SCRIPT);
+  await writeFile(join(home, "cli", "mint-uid.mjs"), MINT_UID_SCRIPT);
+  const cli = [process.execPath, join(home, "cli", "dist", "bin.js")];
+  const bin = join(home, "bin");
+  await writeShims(bin, { poetics: cli, "poetics-mcp": [process.execPath, join(home, "mcp", "dist", "bin.js")] });
+  const node = quote(process.execPath);
+  return {
+    bin,
+    cli,
+    scripts: scriptsFor({ validate: `${node} ${quote(join(home, "cli", "validate.mjs"))} --root .`, mintUid: `${node} ${quote(join(home, "cli", "mint-uid.mjs"))}` }),
+    skills: join(home, "skills"),
+  };
+}
+
+/**
+ * A fixture ready to copy into workspaces, under `stage`. One with dependencies
+ * is deployed from the repository's lockfile with its own node_modules, so a
+ * workspace never links into the checkout and an agent that installs or edits a
+ * package changes only its own copy. One with none is copied as it is.
+ */
+export async function stageFixture(repo: string, fixtures: string, name: string, stage: string): Promise<string> {
+  const source = join(fixtures, name);
+  const target = join(stage, name);
+  if (existsSync(target)) return target;
+  if (!existsSync(source)) throw new Error(`fixture ${name} not found`);
+  const pkg = JSON.parse(await readFile(join(source, "package.json"), "utf8")) as { name: string; dependencies?: object; devDependencies?: object };
+  const hasDependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length > 0;
+  if (hasDependencies) pnpm(["--filter", pkg.name, "deploy", "--prefer-offline", target], repo);
+  else await cp(source, target, { recursive: true, filter: (src) => !/[/\\](node_modules|dist|\.poetics)([/\\]|$)/.test(src.slice(source.length)) });
+  return target;
 }
 
 /** Problems with one task.json, or none. Checks the schema, then what a schema cannot: that patterns compile. */
@@ -173,8 +263,16 @@ function quote(arg: string): string {
   return `'${arg.replaceAll("'", `'\\''`)}'`;
 }
 
-/** The `AGENTS.md` the arm with Poetics gets: the skills and the commands they name. */
-export const WORKSPACE_AGENTS_MD = `# AGENTS.md
+/** The `AGENTS.md` both arms get, so the arms differ only by Poetics (ADR 0031). */
+export const BASE_AGENTS_MD = `# AGENTS.md
+
+A small sample app. Make the change you are asked for, and run \`pnpm check\`
+before you finish: it type-checks the app.
+`;
+
+/** What the arm with Poetics adds to \`AGENTS.md\`: the skills and the commands they name. */
+export const POETICS_AGENTS_MD = `
+## Poetics
 
 This repository records its code's history, rationale and tests in \`.poetics/\`.
 The skills in \`.agents/skills/\` say how: use \`poetics-orient\` before changing
@@ -185,7 +283,7 @@ an exported function, component or type, and \`poetics-change\` or
 
 /** A prepared run: the workspace, the commit the agent starts from, and the store at that commit. */
 export interface Workspace {
-  /** The folder holding the workspace and the harness's shims; removed afterwards. */
+  /** The folder holding the workspace; removed afterwards. */
   home: string;
   root: string;
   baseline: string;
@@ -195,46 +293,32 @@ export interface Workspace {
 }
 
 /**
- * A fresh copy of the task's fixture in a throwaway git repository, with its
- * installed `node_modules` linked, and in the arm with Poetics: a store from
- * `poetics init`, the skills, an `AGENTS.md`, and the scripts the skills name.
- * The setup patch is applied last, recorded by `poetics index` in that arm.
+ * A fresh copy of the staged fixture, with its own `node_modules`, in a
+ * throwaway git repository, and an `AGENTS.md` in both arms. The arm with
+ * Poetics adds a store from `poetics init`, the skills, a Poetics section in
+ * `AGENTS.md`, and the scripts the skills name. The setup patch is applied
+ * last, recorded by `poetics index` in that arm.
  */
-export async function prepareWorkspace(task: EvalTask, arm: Arm, options: { fixtures: string; tools: PoeticsTools }): Promise<Workspace> {
-  const fixture = join(options.fixtures, task.fixture);
-  if (!existsSync(fixture)) throw new Error(`${task.id}: fixture ${task.fixture} not found`);
-  const home = await mkdtemp(join(tmpdir(), `poetics-eval-${task.id}-${arm}-`));
+export async function prepareWorkspace(task: EvalTask, arm: Arm, options: { fixture: string; tools: PoeticsTools }): Promise<Workspace> {
+  const home = await mkdtemp(join(tmpdir(), "poetics-eval-"));
   const root = join(home, "work");
-  const bin = join(home, "bin");
-  const skip = new Set(["node_modules", "dist", ".poetics", ".svelte-kit"]);
-  await cp(fixture, root, { recursive: true, filter: (src) => !skip.has(src.slice(fixture.length + 1).split("/")[0]!) });
-  if (existsSync(join(fixture, "node_modules"))) await symlink(join(fixture, "node_modules"), join(root, "node_modules"), "dir");
+  // Links inside node_modules are relative to it, so they stay valid when copied as links. Cloned where the disk can.
+  await cp(options.fixture, root, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
   await writeFile(join(root, ".gitignore"), "node_modules\n.poetics/cache/\n");
+  await writeFile(join(root, "AGENTS.md"), BASE_AGENTS_MD);
   git(root, "init", "-q", "-b", "main");
   commitAll(root, `Fixture ${task.fixture}`);
 
   let path = process.env.PATH ?? "";
   if (arm === "with") {
-    await mkdir(bin);
-    for (const [name, argv] of [["poetics", options.tools.cli], ["poetics-mcp", options.tools.mcp]] as const) {
-      await writeFile(join(bin, name), `#!/bin/sh\nexec ${argv.map(quote).join(" ")} "$@"\n`);
-      await chmod(join(bin, name), 0o755);
-    }
-    path = `${bin}:${path}`;
+    path = `${options.tools.bin}:${path}`;
     const init = runTool([...options.tools.cli, "init", "--write"], root);
     if (init.code !== 0) throw new Error(`${task.id}: poetics init failed\n${init.output}`);
-    await cp(join(options.tools.repo, ".agents/skills"), join(root, ".agents/skills"), { recursive: true });
-    await writeFile(join(root, "AGENTS.md"), WORKSPACE_AGENTS_MD);
+    await cp(options.tools.skills, join(root, ".agents/skills"), { recursive: true });
+    await writeFile(join(root, "AGENTS.md"), BASE_AGENTS_MD + POETICS_AGENTS_MD);
     const pkgPath = join(root, "package.json");
     const pkg = JSON.parse(await readFile(pkgPath, "utf8")) as { scripts?: Record<string, string> };
-    const node = `${quote(process.execPath)} --conditions=poetics-source`;
-    pkg.scripts = {
-      ...pkg.scripts,
-      poetics: "poetics",
-      "poetics:check": "poetics verify",
-      validate: `${node} ${quote(join(options.tools.repo, "scripts/validate.ts"))} --root .`,
-      "mint-uid": `${node} ${quote(join(options.tools.repo, "scripts/mint-uid.ts"))}`,
-    };
+    pkg.scripts = { ...pkg.scripts, ...options.tools.scripts };
     await writeFile(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
     commitAll(root, "Adopt Poetics");
   }
@@ -401,7 +485,7 @@ export async function runTask(
   arm: Arm,
   run: number,
   agent: AgentConfig,
-  options: { fixtures: string; tools: PoeticsTools; keep?: boolean; echo?: boolean },
+  options: { fixture: string; tools: PoeticsTools; keep?: boolean; echo?: boolean },
 ): Promise<RunResult & { workspace?: string }> {
   const workspace = await prepareWorkspace(task, arm, options);
   try {
@@ -411,7 +495,7 @@ export async function runTask(
       arm,
       prompt: task.prompt,
       workdir: workspace.root,
-      ...(arm === "with" ? { mcp: { command: [join(workspace.home, "bin", "poetics-mcp")] } } : {}),
+      ...(arm === "with" ? { mcp: { command: [join(options.tools.bin, "poetics-mcp")] } } : {}),
     };
     const result = await runAgent(agent, request, { path: workspace.path, ...(options.echo ? { echo: true } : {}) });
     const checks = await runChecks(task.checks, workspace.root);

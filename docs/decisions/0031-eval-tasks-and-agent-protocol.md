@@ -2,6 +2,9 @@
 
 - Status: Proposed
 - Date: 2026-11-30
+- Revised: 2026-12-01, after review: workspaces are isolated from the
+  checkout, both arms get an `AGENTS.md`, and the protocol states the agent's
+  `PATH`. See [Revisions](#revisions).
 
 ## Context
 
@@ -54,8 +57,11 @@ Options considered for the task format:
 
 - `run`: an argv array run in the workspace without a shell. It passes on
   exit 0.
-- `file`: a path, with `matches` or `notMatches` (a regular expression), or
-  `exists: false`.
+- `file`: a path, with `matches` or `notMatches`, or `exists: false`.
+
+Patterns are JavaScript regular expressions. `matches` and `notMatches` are
+case-sensitive, because they are about code. `rationaleMatches` ignores case,
+because it is about prose.
 
 A `poetics` expectation is checked only in the arm that has Poetics:
 
@@ -68,14 +74,33 @@ A `poetics` expectation is checked only in the arm that has Poetics:
 `judged` lists the prose still to be read by a person, and the results say
 so.
 
-**Each run has a fresh workspace.** The harness copies the fixture's source
-into a throwaway git repository and links its installed `node_modules`. In the
-`with` arm it runs `poetics init --write`, copies `.agents/skills/` and writes
-an `AGENTS.md` that points to them. It gives the workspace `poetics`,
-`poetics:check`, `validate` and `mint-uid` scripts, because the skills name
-them. Then it commits, applies the setup patch (in the `with` arm, recording
-it with `poetics index --write`), and commits the baseline. The `without` arm
-gets the same fixture and patch, and nothing from Poetics.
+**Nothing an agent can reach leads back to the checkout.** The checkout
+holds every task's checks and setup patch, so an agent that found it could
+read the answers. It also holds the fixtures' installed packages, which an
+agent that installs or edits a package would change for every later run. So
+once per session, outside the checkout, the harness:
+
+- builds Poetics and deploys the CLI and the MCP server with their
+  dependencies (`pnpm deploy`), with the schemas, the skills, and the scripts
+  the skills name;
+- deploys each fixture from the repository's lockfile, with a `node_modules`
+  of its own.
+
+The shims, scripts and links an agent sees all lead into that session folder.
+Some names there, such as pnpm's folder names for workspace packages, still
+spell out the checkout's path. They are text, not links, and an agent would
+have to rebuild the path to use them.
+
+**Each run has a fresh workspace.** The harness copies the deployed fixture,
+`node_modules` included, into a throwaway git repository, and writes an
+`AGENTS.md` that asks the agent to run `pnpm check`. In the `with` arm it runs
+`poetics init --write`, copies the skills to `.agents/skills/`, adds a Poetics
+section to `AGENTS.md`, and gives the workspace `poetics`, `poetics:check`,
+`validate` and `mint-uid` scripts, because the skills name them. Then it
+commits, applies the setup patch (in the `with` arm, recording it with
+`poetics index --write`), and commits the baseline. The `without` arm gets the
+same fixture, `AGENTS.md` and patch, and nothing from Poetics, so the arms
+differ only by Poetics and its instructions.
 
 **The agent command speaks JSON.** The harness runs the configured argv in the
 workspace without a shell. On stdin it writes one request:
@@ -92,7 +117,8 @@ workspace without a shell. On stdin it writes one request:
 ```
 
 `mcp` is present only in the `with` arm: the command registers the server in
-whatever way its runtime does. The command exits 0 when the agent finished,
+whatever way its runtime does. In that arm, `poetics` and `poetics-mcp` also
+come first on the command's `PATH`. The command exits 0 when the agent finished,
 and may write one JSON object on stdout: `{"tokens": {"input": n, "output":
 n}, "turns": n}`, every field optional. Anything else it writes is ignored. A
 timeout or a non-zero exit fails the run.
@@ -105,9 +131,13 @@ and arm, the results give the runs, how many passed every check, the
 
 ## Consequences
 
-- A skill or tool-description change can be gated on a number that does not
-  move by itself. The agent still varies between runs, so tasks run several
-  times (`--runs`).
+- The checks are repeatable, so a skill or tool-description change can be
+  measured against them. The agent still varies between runs, so tasks run
+  several times (`--runs`), and what counts as a regression is an open
+  question below.
+- Deploying takes a build and a few seconds per session, and each run copies
+  the fixture's packages (cloned where the disk can). That is the price of a
+  workspace that cannot reach the answers or the shared packages.
 - What the tasks said in prose and cannot be checked is visible as `judged`
   instead of silently dropped. A judge command, configured like the agent,
   can score it later without changing the task format.
@@ -123,3 +153,21 @@ and arm, the results give the runs, how many passed every check, the
   someone outside this repository needs to run it.
 - Follows acceptance: the task schema, the three tasks in the new format, and
   `evals/tasks/README.md`, which gives example agent commands.
+- Open questions, to be filed as issues:
+  - How is a change gated? CI cannot run an agent without credentials, so
+    someone runs the evals locally. Who runs them, on which changes, how many
+    runs a comparison needs, and what drop counts as a regression?
+  - Should the prose in `judged` be scored by a judge command, configured
+    like the agent and kept out of the pass rate, or stay with people?
+  - Should the session folder hide the checkout's path entirely, for example
+    by packing Poetics with `pnpm pack` instead of deploying it?
+
+## Revisions
+
+- 2026-12-01: Review found that an agent could reach the checkout, and with it
+  every task's checks and setup patch, through the linked `node_modules` and
+  the shims, and could change the fixtures' shared packages through the same
+  link. Poetics and the fixtures are now deployed outside the checkout once
+  per session. Only the `with` arm had an `AGENTS.md`, so the arms differed by
+  more than Poetics; both now get one. The protocol now states the agent's
+  `PATH`, the patterns' flavour and case, and the open questions.

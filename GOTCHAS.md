@@ -75,6 +75,15 @@ Problems that cost someone time, and how to get past them. Each entry is a note 
 - **Caught by:** test `scripts/lib/gate.test.ts` (copies only the files in scope into a fresh git repository with a matching config)
 - **Note:** `01M876EEWAH4ZX9BMCWSJNR3Q8`
 
+### A copied fixture's node_modules cannot find its packages, and an offline install cannot resolve them
+
+- **Symptom:** `Error: Cannot find module '<copy's parent>/node_modules/.pnpm/svelte-check@…/node_modules/svelte-check/bin/svelte-check'`; `ERR_PNPM_NO_MATCHING_VERSION`; `ERR_PNPM_NO_OFFLINE_META`
+- **Cause:** A fixture is a workspace package, so its node_modules holds relative links into the repository's node_modules/.pnpm. Copied elsewhere, the links resolve to nothing; copied with links followed, each package loses its own dependencies, which pnpm keeps beside it in .pnpm. A fresh `pnpm install --offline` outside the repository resolves versions from pnpm's cached metadata, which can be older than the lockfile, and fails.
+- **Fix:** Use `pnpm --filter <package> deploy --prefer-offline <dir>`: it installs from the repository's lockfile into a node_modules of the target's own, reusing pnpm's store, in about a second. Then copy the deployed folder with its links kept as they are (`cp` with `verbatimSymlinks`); they are relative to it. stageFixture and deployTools in the eval harness do this.
+- **Applies to:** `pnpm eval:tasks`, `pnpm deploy`, `scripts/lib/agent-eval.ts`, `evals/fixtures`
+- **Caught by:** test `scripts/lib/agent-eval.test.ts` (runs a task with nothing in the workspace or on PATH leading into the checkout)
+- **Note:** `01M8RD8Y90T3HN8NA0TH6PD62B`
+
 ## Node, type stripping and modules
 
 ### Workspace imports resolve to `dist/` and fail before a build

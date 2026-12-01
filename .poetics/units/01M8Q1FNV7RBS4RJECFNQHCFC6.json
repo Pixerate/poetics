@@ -29,7 +29,36 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:dd1fd60880a8ed7535386d96309eac2a65d1b5d99b43a6df1628450a1163a2a0",
+      "interfaceHash": "b3:2623b9d1733571451acc6a00bd3834e25287fc006910d91a1a601bc3b1525b38",
+      "parent": "b3:257453f8261def120a9eee51d53d0e697f1542530745cf6854bdd14394e2e818",
+      "change": "interface",
+      "rationale": "Describes tools by what a workspace needs (a bin folder for the shims, a CLI argv, the scripts the skills name, and where the skills are) instead of by paths into this checkout, so the harness can run Poetics from a copy the agent cannot follow back to the tasks (ADR 0031 revision).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
     }
   ],
-  "docs": "How to run Poetics from this checkout, for the workspace and for the agent."
+  "docs": "How to run Poetics from this checkout, for the workspace and for the agent.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "explicit"
+    }
+  ]
 }

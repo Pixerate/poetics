@@ -1,3 +1,4 @@
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -6,22 +7,28 @@ import { describe, expect, it } from "vitest";
 import type { Unit } from "@poetics/core";
 import {
   AGENT_PROTOCOL,
+  BASE_AGENTS_MD,
+  deployTools,
   formatResults,
+  prepareWorkspace,
   loadTasks,
   parseAgentReport,
   runAgent,
   runChecks,
   runTask,
+  sourceTools,
+  stageFixture,
   summarise,
-  toolsFor,
   unitProblem,
 } from "./agent-eval.ts";
-import type { AgentRequest, EvalTask, RunResult } from "./agent-eval.ts";
+import type { AgentRequest, EvalTask, PoeticsTools, RunResult } from "./agent-eval.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCHEMA = join(REPO_ROOT, "schemas", "eval-task.schema.json");
 // Workspaces run `poetics init` and `poetics index`, which take seconds under load.
 const SLOW_TIMEOUT_MS = 30_000;
+// Deploying builds Poetics and installs it and a fixture outside the checkout.
+const DEPLOY_TIMEOUT_MS = 180_000;
 
 async function write(root: string, path: string, content: string): Promise<void> {
   await mkdir(dirname(join(root, path)), { recursive: true });
@@ -217,7 +224,7 @@ describe("runAgent", () => {
 });
 
 describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
-  async function fixtureAndTask(): Promise<{ fixtures: string; task: EvalTask }> {
+  async function fixtureAndTask(): Promise<{ fixture: string; task: EvalTask; tools: PoeticsTools }> {
     const base = await mkdtemp(join(tmpdir(), "poetics-eval-run-"));
     const fixtures = join(base, "fixtures");
     await write(fixtures, "tiny/package.json", JSON.stringify({ name: "tiny", private: true, type: "module" }));
@@ -243,7 +250,8 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
       prompt: "Totals are one too high. Fix it.",
       dir,
     };
-    return { fixtures, task };
+    const fixture = await stageFixture(REPO_ROOT, fixtures, "tiny", join(base, "stage"));
+    return { fixture, task, tools: await sourceTools(REPO_ROOT, join(base, "tools")) };
   }
 
   // Fixes the bug, and in the arm with Poetics records it through the `poetics` shim on PATH.
@@ -258,8 +266,8 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
   );
 
   it("sets up the arm with Poetics, runs the agent and scores both checks and the store", async () => {
-    const { fixtures, task } = await fixtureAndTask();
-    const result = await runTask(task, "with", 1, { label: "fixer", command: fixer }, { fixtures, tools: toolsFor(REPO_ROOT) });
+    const { fixture, task, tools } = await fixtureAndTask();
+    const result = await runTask(task, "with", 1, { label: "fixer", command: fixer }, { fixture, tools });
     expect(result.agent).toMatchObject({ ok: true, report: { tokens: { input: 50, output: 5 } } });
     expect(result.checks).toEqual([{ name: "starts from zero", passed: true }]);
     expect(result.poetics).toEqual([
@@ -270,24 +278,138 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect(result).not.toHaveProperty("workspace");
   });
 
-  it("gives the arm without Poetics no store, skills or MCP, and checks no expectations", async () => {
-    const { fixtures, task } = await fixtureAndTask();
+  it("gives the arm without Poetics the same AGENTS.md minus Poetics, and no store, skills, scripts or MCP", async () => {
+    const { fixture, task, tools } = await fixtureAndTask();
     const probe = node(
-      `const fs = require("fs"); const r = JSON.parse(fs.readFileSync(0, "utf8")); if (fs.existsSync(".poetics") || fs.existsSync(".agents") || r.mcp) process.exit(4); fs.writeFileSync("src/total.ts", fs.readFileSync("src/total.ts", "utf8").replace("b, 1)", "b, 0)"));`,
+      [
+        `const fs = require("fs"); const r = JSON.parse(fs.readFileSync(0, "utf8"));`,
+        `if (fs.existsSync(".poetics") || fs.existsSync(".agents") || r.mcp || JSON.parse(fs.readFileSync("package.json", "utf8")).scripts) process.exit(4);`,
+        `fs.writeFileSync("src/total.ts", fs.readFileSync("src/total.ts", "utf8").replace("b, 1)", "b, 0)"));`,
+      ].join("\n"),
     );
-    const result = await runTask(task, "without", 1, { label: "probe", command: probe }, { fixtures, tools: toolsFor(REPO_ROOT), keep: true });
+    const result = await runTask(task, "without", 1, { label: "probe", command: probe }, { fixture, tools, keep: true });
     expect(result.agent.ok).toBe(true);
     expect(result.poetics).toEqual([]);
     expect(result.passed).toBe(true);
-    expect(result.workspace).toMatch(/poetics-eval-tiny-regression-without-/);
+    expect(readFileSync(join(result.workspace!, "AGENTS.md"), "utf8")).toBe(BASE_AGENTS_MD);
+  });
+
+  it("gives the arm with Poetics the base AGENTS.md plus a Poetics section", async () => {
+    const { fixture, task, tools } = await fixtureAndTask();
+    const result = await runTask(task, "with", 1, { label: "idle", command: node("") }, { fixture, tools, keep: true });
+    const agents = readFileSync(join(result.workspace!, "AGENTS.md"), "utf8");
+    expect(agents.startsWith(BASE_AGENTS_MD)).toBe(true);
+    expect(agents).toContain("## Poetics");
+  });
+
+  it("prepares the arm with Poetics: store, skills, scripts, and the setup patch recorded at the baseline", async () => {
+    const { fixture, task, tools } = await fixtureAndTask();
+    const workspace = await prepareWorkspace(task, "with", { fixture, tools });
+    try {
+      const pkg = JSON.parse(readFileSync(join(workspace.root, "package.json"), "utf8")) as { scripts: Record<string, string> };
+      expect(pkg.scripts).toEqual(tools.scripts);
+      expect(existsSync(join(workspace.root, ".agents/skills/poetics-change/SKILL.md"))).toBe(true);
+      expect(readFileSync(join(workspace.root, "src/total.ts"), "utf8")).toContain("b, 1)");
+      const total = [...workspace.units.values()].find((u) => u.name === "total");
+      expect(total?.versions.at(-1)?.rationale).toBe("Start counting from one.");
+      expect(workspace.path.startsWith(`${tools.bin}:`)).toBe(true);
+    } finally {
+      rmSync(workspace.home, { recursive: true, force: true });
+    }
+  });
+
+  it("prepares the arm without Poetics with the patch applied, no store and the usual PATH", async () => {
+    const { fixture, task, tools } = await fixtureAndTask();
+    const workspace = await prepareWorkspace(task, "without", { fixture, tools });
+    try {
+      expect(readFileSync(join(workspace.root, "src/total.ts"), "utf8")).toContain("b, 1)");
+      expect(workspace.units.size).toBe(0);
+      expect(workspace.path).toBe(process.env.PATH ?? "");
+    } finally {
+      rmSync(workspace.home, { recursive: true, force: true });
+    }
   });
 
   it("fails a run whose agent did nothing, with the reasons", async () => {
-    const { fixtures, task } = await fixtureAndTask();
-    const result = await runTask(task, "with", 1, { label: "idle", command: node("") }, { fixtures, tools: toolsFor(REPO_ROOT) });
+    const { fixture, task, tools } = await fixtureAndTask();
+    const result = await runTask(task, "with", 1, { label: "idle", command: node("") }, { fixture, tools });
     expect(result.passed).toBe(false);
     expect(result.checks[0]).toMatchObject({ passed: false, detail: expect.stringContaining("does not match") });
     expect(result.poetics[1]).toEqual({ name: "total gets a version naming the bug", passed: false, detail: "no version added" });
+  });
+});
+
+describe("stageFixture", () => {
+  it("copies a fixture with no dependencies, leaving out node_modules, and reuses the copy", async () => {
+    const base = await mkdtemp(join(tmpdir(), "poetics-eval-stage-"));
+    await write(base, "fixtures/plain/package.json", JSON.stringify({ name: "plain" }));
+    await write(base, "fixtures/plain/src/a.ts", "export const a = 1;\n");
+    await write(base, "fixtures/plain/node_modules/x/index.js", "");
+    const staged = await stageFixture(REPO_ROOT, join(base, "fixtures"), "plain", join(base, "stage"));
+    expect(existsSync(join(staged, "src/a.ts"))).toBe(true);
+    expect(existsSync(join(staged, "node_modules"))).toBe(false);
+    await write(base, "fixtures/plain/src/b.ts", "export const b = 2;\n");
+    expect(await stageFixture(REPO_ROOT, join(base, "fixtures"), "plain", join(base, "stage"))).toBe(staged);
+    expect(existsSync(join(staged, "src/b.ts"))).toBe(false);
+  });
+
+  it("refuses a fixture that does not exist", async () => {
+    const base = await mkdtemp(join(tmpdir(), "poetics-eval-stage-"));
+    await expect(stageFixture(REPO_ROOT, base, "none", join(base, "stage"))).rejects.toThrow("fixture none not found");
+  });
+});
+
+/** Every symlink under `dir` whose target resolves inside `inside`. */
+function linksInto(dir: string, inside: string): string[] {
+  const found: string[] = [];
+  const walk = (at: string) => {
+    for (const entry of readdirSync(at)) {
+      const path = join(at, entry);
+      const stat = lstatSync(path);
+      if (stat.isSymbolicLink()) {
+        if (realpathSync(path).startsWith(inside)) found.push(path);
+      } else if (stat.isDirectory()) walk(path);
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+describe("deployTools and a deployed fixture", { timeout: DEPLOY_TIMEOUT_MS }, () => {
+  it("runs a task with nothing in the workspace or on PATH leading into the checkout", async () => {
+    const base = await mkdtemp(join(tmpdir(), "poetics-eval-deploy-"));
+    const tools = await deployTools(REPO_ROOT, join(base, "tools"));
+    const fixture = await stageFixture(REPO_ROOT, join(REPO_ROOT, "evals", "fixtures"), "svelte-app", join(base, "stage"));
+    const [task] = (await loadTasks(join(REPO_ROOT, "evals", "tasks"), SCHEMA)).filter((t) => t.id === "regression-cart-total");
+    const probe = join(REPO_ROOT, "evals/fixtures/svelte-app/node_modules/svelte/EVAL_PROBE");
+    // Fixes the regression and records it through the deployed tools, then tries to write into its node_modules.
+    const agent = node(
+      [
+        `const fs = require("fs"); const { execFileSync } = require("child_process");`,
+        `const f = "src/lib/format-price.ts"; fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("/ 1000", "/ 100"));`,
+        `execFileSync("poetics", ["index", "--write", "--rationale", "Fix the regression: the total was ten times too small."]);`,
+        // The fix reverts formatPrice to its first version's hash, which validate accepts (ADR 0032).
+        `execFileSync("pnpm", ["validate"]);`,
+        `if (execFileSync("pnpm", ["--silent", "mint-uid", "2"], { encoding: "utf8" }).trim().split("\\n").length !== 2) process.exit(6);`,
+        `fs.writeFileSync("node_modules/svelte/EVAL_PROBE", "written by an agent");`,
+      ].join("\n"),
+    );
+    let workspace: string | undefined;
+    try {
+      const result = await runTask(task!, "with", 1, { label: "fixer", command: agent }, { fixture, tools, keep: true });
+      workspace = result.workspace;
+      expect(result.agent.error).toBeUndefined();
+      expect(result.checks.every((c) => c.passed)).toBe(true);
+      expect(result.poetics.every((c) => c.passed)).toBe(true);
+      expect(existsSync(probe)).toBe(false);
+      expect(linksInto(result.workspace!, REPO_ROOT)).toEqual([]);
+      for (const shim of ["poetics", "poetics-mcp"]) expect(readFileSync(join(tools.bin, shim), "utf8")).not.toContain(REPO_ROOT);
+      expect(Object.values(tools.scripts).join(" ")).not.toContain(REPO_ROOT);
+    } finally {
+      rmSync(probe, { force: true });
+      rmSync(base, { recursive: true, force: true });
+      if (workspace) rmSync(dirname(workspace), { recursive: true, force: true });
+    }
   });
 });
 

@@ -60,7 +60,7 @@ Source files flow down through an adapter into the core, which writes versions t
 | `@poetics/core` | Unit model, BLAKE3 hashing, composition graph, closure computation |
 | `@poetics/mcp` | MCP server: context packs, search, impact, and validated writes for rationale and lineage |
 | `@poetics/skills` | Agent skills and the `AGENTS.md` pointer, installed by `poetics init --agents` |
-| `@poetics/evals` | Benchmark tasks and harness for measuring agents with and without Poetics |
+| `@poetics/evals` | Benchmark tasks and harness for measuring agents with and without Poetics. For now `pnpm eval:tasks` in `scripts/`, until it is needed outside this repository ([ADR 0031](decisions/0031-eval-tasks-and-agent-protocol.md)) |
 | `@poetics/adapter-react` | Component, hook and function detection in `.ts` and `.tsx` |
 | `@poetics/adapter-svelte` | Same for `.svelte` and `.svelte.ts`, via `svelte2tsx` |
 | `@poetics/store` | Reads and writes `.poetics/`, git merge driver |

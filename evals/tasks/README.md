@@ -20,10 +20,12 @@ pnpm eval:tasks --only regression-cart-total --runs 3 --echo
 | `--only <id>` | One task. |
 | `--arms with,without` | Which arms to run. Default both. |
 | `--runs <n>` | Runs per task and arm. The agent varies, so use several when comparing. |
-| `--keep` | Keep each workspace and print its path, to read what the agent did. |
+| `--keep` | Keep each workspace and the deployed tools, and print the workspace's path, to read what the agent did. |
 | `--echo` | Show the agent's stderr while it runs. |
 
-Results go to `results.md` and `results.json` here, which are gitignored because they name a
+Each session first builds Poetics and deploys it, and each fixture, into a temporary folder
+outside the checkout, so no workspace can reach the tasks' checks or change the fixtures'
+installed packages. Results go to `results.md` and `results.json` here, which are gitignored because they name a
 local command. Commit a run deliberately, and only compare runs made by the same agent.
 
 ## The agent command
@@ -62,9 +64,10 @@ prompt=$(printf '%s' "$request" | jq -r .prompt)
 exec your-agent-cli --non-interactive "$prompt" >&2
 ```
 
-In the arm with Poetics, `poetics` and `poetics-mcp` are first on the command's `PATH`, and
-the workspace has `.agents/skills/`, an `AGENTS.md` pointing to them, and the `pnpm`
-scripts the skills name (`poetics`, `poetics:check`, `validate`, `mint-uid`).
+Both arms get an `AGENTS.md` asking the agent to run `pnpm check`. In the arm with Poetics,
+`poetics` and `poetics-mcp` are first on the command's `PATH`, and the workspace has a store,
+`.agents/skills/`, a Poetics section in `AGENTS.md`, and the `pnpm` scripts the skills name
+(`poetics`, `poetics:check`, `validate`, `mint-uid`).
 
 ## Task format
 
@@ -78,7 +81,7 @@ prompt word for word.
 | `fixture` | A folder under `evals/fixtures/`. |
 | `kind` | `feature`, `refactor` or `regression`. |
 | `setup` | Optional `{ "patch", "rationale" }`: a patch in the task's folder, applied after the store is seeded and recorded with the rationale, so the agent starts from history. |
-| `checks` | Run in both arms; the run passes when all pass. `{ "name", "run": [argv] }` passes on exit 0. `{ "name", "file", "matches" \| "notMatches" \| "exists": false }` checks a file. |
+| `checks` | Run in both arms; the run passes when all pass. `{ "name", "run": [argv] }` passes on exit 0. `{ "name", "file", "matches" \| "notMatches" \| "exists": false }` checks a file against a JavaScript regular expression, case-sensitive. |
 | `poetics` | Checked only in the arm with Poetics. `{ "name", "verify": true }`: `poetics verify --since <baseline>` passes. `{ "name", "unit", "file"?, "expect" }`: the unit with that name at the baseline, followed by uid, has the expected `name`, `file`, `newVersion`, added `lineage` kinds, or an added version whose rationale matches `rationaleMatches` (case-insensitive). |
 | `judged` | What the task asks that no check can decide. Listed in the results as not scored. |
 
