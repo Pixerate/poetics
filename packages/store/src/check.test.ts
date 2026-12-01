@@ -69,6 +69,34 @@ describe("checkStore", () => {
     expect(result).toContain('versions[2].change cannot be "created"');
   });
 
+  it("accepts a revert to earlier code, but not a version that repeats the one before it (ADR 0032)", async () => {
+    const b3 = (n: string) => hash(n, "b3");
+    const v = (n: string, parent: Hash | null, change: Version["change"]): Version => ({ contentHash: b3(n), interfaceHash: b3("a"), parent, change, actor: { kind: "human" }, rationale: "Edited." });
+    const reverted = makeUnit(UID_A, { versions: [v("1", null, "created"), v("2", b3("1"), "behaviour"), v("1", b3("2"), "behaviour")] });
+    expect(messages(await check(await makeRepo([reverted])))).toEqual([]);
+
+    const stutter = makeUnit(UID_B, { versions: [v("1", null, "created"), v("2", b3("1"), "behaviour"), v("2", b3("2"), "behaviour")] });
+    expect(messages(await check(await makeRepo([stutter])))).toEqual([`versions[2] repeats contentHash ${b3("2")}`]);
+  });
+
+  it("accepts a revert in reconstructed prehistory", async () => {
+    const unit = makeUnit(UID_A, {
+      prehistory: [inferredVersion(hash("7", "b3"), null, "created"), inferredVersion(hash("8", "b3"), hash("7", "b3"), "behaviour"), inferredVersion(hash("7", "b3"), hash("8", "b3"), "behaviour")],
+    });
+    expect(messages(await check(await makeRepo([unit])))).toEqual([]);
+    unit.prehistory!.push(inferredVersion(hash("7", "b3"), hash("7", "b3"), "behaviour"));
+    expect(messages(await check(await makeRepo([unit])))).toEqual([`prehistory[3] repeats contentHash ${hash("7", "b3")}`]);
+  });
+
+  it("keeps a note confirmed when the code is reverted to what it observed", async () => {
+    const b3 = (n: string) => hash(n, "b3");
+    const v = (n: string, parent: Hash | null, change: Version["change"]): Version => ({ contentHash: b3(n), interfaceHash: b3("a"), parent, change, actor: { kind: "human" }, rationale: "Edited." });
+    const unit = makeUnit(UID_A, { versions: [v("1", null, "created"), v("2", b3("1"), "behaviour"), v("1", b3("2"), "behaviour")] });
+    const root = await makeRepo([unit]);
+    await writeNote(root, makeNote({ anchors: { units: [{ uid: UID_A, observedAt: b3("1") }] } }));
+    expect(messages(await check(root))).toEqual([]);
+  });
+
   it("only allows removed as the last version", async () => {
     const unit = makeUnit(UID_A);
     unit.versions.push(removedVersion(hash("1")), { ...unit.versions[0]!, contentHash: hash("2"), parent: REMOVED_CONTENT_HASH, change: "behaviour" });

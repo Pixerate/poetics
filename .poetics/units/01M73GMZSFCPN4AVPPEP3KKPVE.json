@@ -34,6 +34,30 @@
           "ref": "docs/plan.md#issue-trackers"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b8806a5fd2aa37c75a28e62c652d7d8ea7e3b01d149cd3e90663d367743585a4",
+      "interfaceHash": "b3:daf7da6efa3ab059f3966cb60d975059498630291d5428256cf57ad0db2ced45",
+      "parent": "b3:16d368baa3f7ca1f39a739c0a3a2e75511010f4f801eb16fd00951aa847f5eef",
+      "change": "behaviour",
+      "rationale": "Lists each version that links an issue once, deduplicating links within a version instead of by contentHash, since a revert repeats an earlier version's hash and both versions should be listed (ADR 0032).",
+      "deps": {
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+        "01M73GMZSF33WP3N45YP6X440K": "b3:1509042486fb481e886d7c0969fafcedb0497691f50db51b1760a162a6a8d321",
+        "01M73GMZSFJN87N8PGC8BVKFY5": "b3:c7b86c00ce1a95c931d1ad4d3aedeabd76f1a7f7275083da34cda69e83ea10f3"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0032-reverts-repeat-a-content-hash.md"
+        }
+      ]
     }
   ],
   "docs": "The issues and pull requests a unit's versions link, newest first, each once.",

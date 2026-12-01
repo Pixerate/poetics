@@ -402,9 +402,9 @@ export async function verifyScope(ctx: ReadContext, view: CodeView, scope = ""):
   return report;
 }
 
-/** Whether a version after `hash` changed code; a rehash re-records the same code (ADR 0014). */
+/** Whether a version after the latest with `hash` changed code; a rehash re-records the same code (ADR 0014, 0032). */
 function changedSince(unit: Unit, hash: Hash): boolean {
-  const at = unit.versions.findIndex((version) => version.contentHash === hash);
+  const at = unit.versions.findLastIndex((version) => version.contentHash === hash);
   return at === -1 || unit.versions.slice(at + 1).some((version) => version.change !== "rehash");
 }
 

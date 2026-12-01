@@ -73,7 +73,9 @@ validate as you type.
 `checkStore` (run by `pnpm validate`) also enforces:
 
 - the filename matches the `uid`, and no uid appears twice;
-- each version's `parent` is the previous `contentHash`, hashes are not repeated,
+- each version's `parent` is the previous `contentHash`, no version repeats the
+  `contentHash` of the one straight before it (a revert to earlier code may
+  repeat an earlier one, [ADR 0032](decisions/0032-reverts-repeat-a-content-hash.md)),
   and only the first version is `created`;
 - `provisional` matches the hash family, and `allowProvisionalHashes: false`
   forbids a provisional hash in a live unit's latest version (history keeps
