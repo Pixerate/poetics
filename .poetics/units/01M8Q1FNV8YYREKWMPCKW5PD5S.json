@@ -1,0 +1,38 @@
+{
+  "uid": "01M8Q1FNV8YYREKWMPCKW5PD5S",
+  "kind": "function",
+  "framework": "none",
+  "name": "taskProblems",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:189ecf47e76f14290811317a3f1328c71bc7e8d42100fc4ee9f0fff69cd78e48",
+      "interfaceHash": "b3:2b3fd9ad3ffa15c8ca05e6c7c96c821b050879b5d7656ebbc5e049e257c37aac",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Validates one task.json against the schema, then checks what a schema cannot: that every pattern compiles, so a bad regex fails at load rather than mid-run.",
+      "deps": {
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Problems with one task.json, or none. Checks the schema, then what a schema cannot: that patterns compile."
+}

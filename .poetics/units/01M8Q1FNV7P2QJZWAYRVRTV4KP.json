@@ -1,0 +1,45 @@
+{
+  "uid": "01M8Q1FNV7P2QJZWAYRVRTV4KP",
+  "kind": "type",
+  "framework": "none",
+  "name": "AgentRequest",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:a89c2ea119c779772902ca463af91ab49ba80dcf7701841c885c8f06904f63f1",
+      "interfaceHash": "b3:4957cdff2a9c35e556d274f4b5597458bcb8c1b81dcf90caf8c6033d2b3e44e0",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "The request the agent command reads on stdin (ADR 0031): task, arm, prompt and workdir, plus the MCP server command only in the arm with Poetics, so the wrapper registers it however its runtime does.",
+      "deps": {
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128",
+        "01M8Q1FNV7CZA5J37E2T9Y8G9D": "b3:ed2d077d75dc04a322290f2314cd0088869c2eedc2ff5f7e9c4008d92edb6c28"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "What the agent command reads on stdin.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

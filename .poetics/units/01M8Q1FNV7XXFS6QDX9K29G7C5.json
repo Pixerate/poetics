@@ -1,0 +1,34 @@
+{
+  "uid": "01M8Q1FNV7XXFS6QDX9K29G7C5",
+  "kind": "type",
+  "framework": "none",
+  "name": "Arm",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128",
+      "interfaceHash": "b3:2e7a0be47c89ee24266f6ca4b90a478ac46eddcb5dcaab295c276c36ece9f99e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "The two arms of each task, with and without Poetics, which the harness compares (#25).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ]
+}

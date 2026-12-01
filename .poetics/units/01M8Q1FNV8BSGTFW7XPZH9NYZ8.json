@@ -1,0 +1,44 @@
+{
+  "uid": "01M8Q1FNV8BSGTFW7XPZH9NYZ8",
+  "kind": "type",
+  "framework": "none",
+  "name": "Workspace",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2e2207cbf16dcfd90e2bad06aa3d36bc2fcd0f36ca5c163104a08deb1ec24fe9",
+      "interfaceHash": "b3:77e8c85e337bcdad3336ce610f8c6110a6f1f344402c7a33ae05aaedc382d332",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "A prepared run: its throwaway repository, the baseline commit the agent starts from, the store at that commit for comparison, and the agent's PATH.",
+      "deps": {
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "A prepared run: the workspace, the commit the agent starts from, and the store at that commit.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

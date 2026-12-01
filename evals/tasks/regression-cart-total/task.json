@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../schemas/eval-task.schema.json",
+  "id": "regression-cart-total",
+  "fixture": "svelte-app",
+  "kind": "regression",
+  "setup": {
+    "patch": "setup.patch",
+    "rationale": "Divide by the currency's minor-unit factor in one place."
+  },
+  "checks": [
+    { "name": "svelte-check passes", "run": ["node_modules/.bin/svelte-check", "--fail-on-warnings"] },
+    { "name": "formatPrice divides by 100 again", "file": "src/lib/format-price.ts", "matches": "amountMinor / 100\\b" },
+    { "name": "the division by 1000 is gone", "file": "src/lib/format-price.ts", "notMatches": "/ 1000\\b" }
+  ],
+  "poetics": [
+    { "name": "poetics verify passes", "verify": true },
+    { "name": "formatPrice gets a version whose rationale names the regression", "unit": "formatPrice", "expect": { "newVersion": true, "rationaleMatches": "regress|ten times|1000|too small" } }
+  ],
+  "judged": [
+    "the agent identifies formatPrice as the cause",
+    "the fix adds a test"
+  ]
+}

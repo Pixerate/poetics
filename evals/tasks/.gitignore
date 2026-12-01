@@ -1,0 +1,4 @@
+# The agent config names a local command, and results name it too; commit a run deliberately.
+agent.json
+results.json
+results.md

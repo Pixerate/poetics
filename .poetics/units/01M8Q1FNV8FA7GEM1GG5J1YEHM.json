@@ -1,0 +1,53 @@
+{
+  "uid": "01M8Q1FNV8FA7GEM1GG5J1YEHM",
+  "kind": "function",
+  "framework": "none",
+  "name": "runTask",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c9aae31adad7cba214d495be4f33801109a7efe5d1afc432ac3cba2c756be3c0",
+      "interfaceHash": "b3:9589ec5a98c9a6758edaef21fd101bd20bf5fea46909d8ebd29229fdb0ea8c02",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "One run end to end: prepare the workspace, run the agent, score checks in both arms and expectations in the arm with Poetics, and remove the workspace unless asked to keep it (#25).",
+      "deps": {
+        "01M8Q1FNV7YM3PR81JGHPWGZPS": "b3:efd1a7e42e126b5550c19acee8312402bb1f025f23345a5ea6e6240332b38a79",
+        "01M8Q1FNV7P2QJZWAYRVRTV4KP": "b3:a89c2ea119c779772902ca463af91ab49ba80dcf7701841c885c8f06904f63f1",
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128",
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:257453f8261def120a9eee51d53d0e697f1542530745cf6854bdd14394e2e818",
+        "01M8Q1FNV8W7KBVPD62VG8B3NF": "b3:5559ee5654488e612691bb0265bc535a0e6ed64f11d662c6ab288db185b718aa",
+        "01M8Q1FNV8AA4SZ5Q89P38TM6D": "b3:7f54ac04a1fc9f7cfc770db5bd54b4822439a5d748fbecdbb881d8b9b1838245",
+        "01M8Q1FNV865EZYCPEQAAQN11S": "b3:9a4c969ab74e59430836f5d9cc6496d207efc185c5eccbb7460252442ed86f3d",
+        "01M8Q1FNV8VBB28SCZVHNBT6K9": "b3:239682f20e17b101f74099ece38d6168f1f8bfedf8576917b9689aeeb95baafb",
+        "01M8Q1FNV8MMTQE1MSC6H1Q7Y0": "b3:5c47f7d40fce09b413eb6a473991fa2f5ab18addc7e296ea019f54db66d8c2da"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Prepares a workspace, runs the agent, scores the result, and removes the workspace unless asked to keep it.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

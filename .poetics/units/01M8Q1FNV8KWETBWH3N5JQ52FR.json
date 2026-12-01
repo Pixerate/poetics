@@ -1,0 +1,44 @@
+{
+  "uid": "01M8Q1FNV8KWETBWH3N5JQ52FR",
+  "kind": "function",
+  "framework": "none",
+  "name": "parseAgentReport",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b56328451f78998e9802c825ca9d130c3652d9ec778551e892e2fd4fbd781304",
+      "interfaceHash": "b3:155801dce2a9a259fbad7e488b85a67dc8a2417dd80ab9c806498fdb1c033385",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Takes the last JSON object an agent printed and keeps only known fields of the right type, so agents can log freely and a malformed report never breaks scoring.",
+      "deps": {
+        "01M8Q1FNV74YG7CXDW15V96WQQ": "b3:a8285796d012a8b02d1fae3e611349945f7d60659848fae416a1e66d01be71d5"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "The last JSON object the agent wrote on stdout, or an empty report.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

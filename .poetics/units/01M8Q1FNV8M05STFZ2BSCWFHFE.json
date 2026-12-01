@@ -1,0 +1,45 @@
+{
+  "uid": "01M8Q1FNV8M05STFZ2BSCWFHFE",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatResults",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:bcbd1ec953198296f1d910047bcbd87b1afafd3caee1faf780c9f510cda8da06",
+      "interfaceHash": "b3:4305cc44f16ad2b3eec50633e57e662bf496654ded2bddcf00339140961edc03",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Writes results.md: one row per task and arm, naming the agent so results from different agents are not compared, and listing judged items as not scored (ADR 0023, ADR 0031).",
+      "deps": {
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+        "01M8Q1FNV8TE36J2SGNQ48XPXH": "b3:1406c3fca6b68c9f90fa6135ef7bedecb2fb7f74db05d33406e0167be14df4f7"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "results.md: one row per task and arm, the agent's label, and what is judged rather than scored.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

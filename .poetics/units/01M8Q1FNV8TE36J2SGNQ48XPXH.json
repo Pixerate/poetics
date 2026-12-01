@@ -1,0 +1,38 @@
+{
+  "uid": "01M8Q1FNV8TE36J2SGNQ48XPXH",
+  "kind": "type",
+  "framework": "none",
+  "name": "Summary",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:1406c3fca6b68c9f90fa6135ef7bedecb2fb7f74db05d33406e0167be14df4f7",
+      "interfaceHash": "b3:219e9742e08b720a31b693f493250a38b25aba0c46552b2412ec919786ea5c85",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "One task and arm across runs: passes, expectations met, mean tokens and time, as results.md shows them.",
+      "deps": {
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "One task and arm across its runs."
+}

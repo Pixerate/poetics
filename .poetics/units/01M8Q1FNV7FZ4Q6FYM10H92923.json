@@ -1,0 +1,46 @@
+{
+  "uid": "01M8Q1FNV7FZ4Q6FYM10H92923",
+  "kind": "type",
+  "framework": "none",
+  "name": "EvalTask",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+      "interfaceHash": "b3:dd1228e6c27ab4d42a5643a383afc3a2aec281f956f2df7de7c49c889c0c44b0",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "A task as loaded from its folder: task.json's fields, the prompt from prompt.md and the folder for its setup patch (ADR 0031).",
+      "deps": {
+        "01M8Q1FNV7JYSG1Q0FKN3XSBM5": "b3:367aaf3a0a8e88fc0a9f1c9178b4fe8c43293ac342fc4f101550c02e49888f04",
+        "01M8Q1FNV7FK4ADTWEZPHGS8RZ": "b3:75f143de9a02d5f6ba2ee934414ae0b76c1784172239a590e389281a2f346d03",
+        "01M8Q1FNV7CZA5J37E2T9Y8G9D": "b3:ed2d077d75dc04a322290f2314cd0088869c2eedc2ff5f7e9c4008d92edb6c28"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "A task as `evals/tasks/<id>/task.json` gives it, with its prompt and folder.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

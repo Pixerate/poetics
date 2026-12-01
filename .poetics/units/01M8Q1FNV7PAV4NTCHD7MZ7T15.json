@@ -1,0 +1,45 @@
+{
+  "uid": "01M8Q1FNV7PAV4NTCHD7MZ7T15",
+  "kind": "function",
+  "framework": "none",
+  "name": "parseArgs",
+  "location": {
+    "file": "scripts/eval-tasks.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:381214712dd0f141616d3db1d192c5380d1e2490e773c229d542f8c4ff314b2a",
+      "interfaceHash": "b3:40091b0c361d358ed0fa1306cee7fab8b7f1a059a859b8b0c03bde5b27c7e340",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Parses `pnpm eval:tasks` flags and refuses unknown arms, bad run counts and flags missing a value, so a mistyped run fails before it spends agent time.",
+      "deps": {
+        "01M8Q1FNV658JXCSEMYAMKS7KJ": "b3:f508669f965f483c7d47d10a3108f9450fd2390b0e10d29c3848e8e7696ae0a6",
+        "01M8Q1FNV7XXFS6QDX9K29G7C5": "b3:3a4420e57bcf2d5309941682b98744d530bb6dcaa4e066de6f3264a293cfb128"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "The command line, or a usage error.",
+  "tests": [
+    {
+      "file": "scripts/eval-tasks.test.ts",
+      "via": "static"
+    }
+  ]
+}

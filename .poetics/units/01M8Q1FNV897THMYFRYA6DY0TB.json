@@ -1,0 +1,45 @@
+{
+  "uid": "01M8Q1FNV897THMYFRYA6DY0TB",
+  "kind": "function",
+  "framework": "none",
+  "name": "unitProblem",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:675de70a6111c471d4d5c924e109df3d25b97e2367f907b88a5ffd85307b781c",
+      "interfaceHash": "b3:147a38db23004f848da98b2651bc6dde847b531c7c2cee689df6b6fcfb407a45",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Decides one unit expectation by following the baseline unit's uid into the store afterwards, counting only versions and lineage added since, so a renamed or moved unit is judged as the same unit (ADR 0031).",
+      "deps": {
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+        "01M8Q1FNV7FK4ADTWEZPHGS8RZ": "b3:75f143de9a02d5f6ba2ee934414ae0b76c1784172239a590e389281a2f346d03"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether one unit expectation holds, comparing the store at the baseline with the store afterwards.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}
