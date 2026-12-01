@@ -153,14 +153,14 @@ and arm, the results give the runs, how many passed every check, the
   someone outside this repository needs to run it.
 - Follows acceptance: the task schema, the three tasks in the new format, and
   `evals/tasks/README.md`, which gives example agent commands.
-- Open questions, to be filed as issues:
+- Open questions, filed as issues:
   - How is a change gated? CI cannot run an agent without credentials, so
     someone runs the evals locally. Who runs them, on which changes, how many
-    runs a comparison needs, and what drop counts as a regression?
+    runs a comparison needs, and what drop counts as a regression? (#134)
   - Should the prose in `judged` be scored by a judge command, configured
-    like the agent and kept out of the pass rate, or stay with people?
+    like the agent and kept out of the pass rate, or stay with people? (#136)
   - Should the session folder hide the checkout's path entirely, for example
-    by packing Poetics with `pnpm pack` instead of deploying it?
+    by packing Poetics with `pnpm pack` instead of deploying it? (#135)
 
 ## Revisions
 
