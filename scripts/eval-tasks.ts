@@ -5,10 +5,11 @@
 // The agent config (default evals/tasks/agent.json, gitignored) is {"label", "command", "timeoutSeconds"?}.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, formatResults, loadTasks, runTask, summarise, toolsFor } from "./lib/agent-eval.ts";
+import { ARMS, deployTools, formatResults, loadTasks, runTask, stageFixture, summarise } from "./lib/agent-eval.ts";
 import type { AgentConfig, Arm, RunResult } from "./lib/agent-eval.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -80,19 +81,28 @@ if (import.meta.main) {
     console.error(args.only ? `No task ${args.only}` : "No tasks");
     process.exit(2);
   }
-  const tools = toolsFor(REPO_ROOT);
+  // Poetics and the fixtures are deployed outside the checkout, so no workspace can reach the tasks (ADR 0031).
+  const session = await mkdtemp(join(tmpdir(), "poetics-eval-session-"));
   const results: Array<RunResult & { workspace?: string }> = [];
-  for (const task of tasks) {
-    for (const arm of args.arms) {
-      for (let run = 1; run <= args.runs; run++) {
-        console.error(`${task.id} (${arm}, run ${run}/${args.runs})…`);
-        const result = await runTask(task, arm, run, agent, { fixtures: join(REPO_ROOT, "evals", "fixtures"), tools, keep: args.keep, echo: args.echo });
-        const failed = [...result.checks, ...result.poetics].filter((c) => !c.passed);
-        console.error(`  ${result.passed ? "passed" : "failed"}${result.agent.error ? `: agent ${result.agent.error}` : ""}${failed.map((c) => `\n  ✗ ${c.name}${c.detail ? `: ${c.detail}` : ""}`).join("")}`);
-        if (result.workspace) console.error(`  kept ${result.workspace}`);
-        results.push(result);
+  try {
+    console.error("Building and deploying Poetics…");
+    const tools = await deployTools(REPO_ROOT, join(session, "tools"));
+    for (const task of tasks) {
+      const fixture = await stageFixture(REPO_ROOT, join(REPO_ROOT, "evals", "fixtures"), task.fixture, join(session, "fixtures"));
+      for (const arm of args.arms) {
+        for (let run = 1; run <= args.runs; run++) {
+          console.error(`${task.id} (${arm}, run ${run}/${args.runs})…`);
+          const result = await runTask(task, arm, run, agent, { fixture, tools, keep: args.keep, echo: args.echo });
+          const failed = [...result.checks, ...result.poetics].filter((c) => !c.passed);
+          console.error(`  ${result.passed ? "passed" : "failed"}${result.agent.error ? `: agent ${result.agent.error}` : ""}${failed.map((c) => `\n  ✗ ${c.name}${c.detail ? `: ${c.detail}` : ""}`).join("")}`);
+          if (result.workspace) console.error(`  kept ${result.workspace}`);
+          results.push(result);
+        }
       }
     }
+  } finally {
+    // Kept workspaces run the deployed tools, so those stay too.
+    if (!args.keep) await rm(session, { recursive: true, force: true });
   }
   const date = new Date().toISOString().slice(0, 10);
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();

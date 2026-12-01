@@ -32,6 +32,29 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "git:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "provisional": true,
+      "parent": "b3:6b4cbbf86f4f39407d62a9bc396fef3afadfdfdc91ad2a7a27359a7d7f22882f",
+      "change": "removed",
+      "rationale": "Removed: it ran Poetics from the checkout for every run, which let an agent follow the shims back to the tasks' answers. deployTools replaces it for the harness, and sourceTools for its tests (ADR 0031 revision).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
     }
   ],
   "docs": "Runs from this checkout's source, as the repository's own scripts do.",

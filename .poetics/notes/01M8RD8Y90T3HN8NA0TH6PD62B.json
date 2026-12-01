@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schemas/note.schema.json",
+  "id": "01M8RD8Y90T3HN8NA0TH6PD62B",
+  "kind": "gotcha",
+  "area": "tooling",
+  "title": "A copied fixture's node_modules cannot find its packages, and an offline install cannot resolve them",
+  "symptoms": [
+    "Error: Cannot find module '<copy's parent>/node_modules/.pnpm/svelte-check@…/node_modules/svelte-check/bin/svelte-check'",
+    "ERR_PNPM_NO_MATCHING_VERSION",
+    "ERR_PNPM_NO_OFFLINE_META"
+  ],
+  "cause": "A fixture is a workspace package, so its node_modules holds relative links into the repository's node_modules/.pnpm. Copied elsewhere, the links resolve to nothing; copied with links followed, each package loses its own dependencies, which pnpm keeps beside it in .pnpm. A fresh `pnpm install --offline` outside the repository resolves versions from pnpm's cached metadata, which can be older than the lockfile, and fails.",
+  "fix": "Use `pnpm --filter <package> deploy --prefer-offline <dir>`: it installs from the repository's lockfile into a node_modules of the target's own, reusing pnpm's store, in about a second. Then copy the deployed folder with its links kept as they are (`cp` with `verbatimSymlinks`); they are relative to it. stageFixture and deployTools in the eval harness do this.",
+  "anchors": {
+    "paths": [
+      "scripts/lib/agent-eval.ts",
+      "evals/fixtures"
+    ],
+    "commands": [
+      "pnpm eval:tasks",
+      "pnpm deploy"
+    ]
+  },
+  "check": {
+    "kind": "test",
+    "ref": "scripts/lib/agent-eval.test.ts",
+    "name": "runs a task with nothing in the workspace or on PATH leading into the checkout"
+  },
+  "status": "active",
+  "actor": {
+    "kind": "agent",
+    "tool": "claude-code",
+    "model": "claude-opus-5-5",
+    "reviewed": false
+  }
+}

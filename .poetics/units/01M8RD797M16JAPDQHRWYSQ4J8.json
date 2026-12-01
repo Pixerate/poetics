@@ -1,0 +1,44 @@
+{
+  "uid": "01M8RD797M16JAPDQHRWYSQ4J8",
+  "kind": "function",
+  "framework": "none",
+  "name": "deployTools",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:0f4fe7ccdf48941ba761e40a2d27f5862214eeba09318348ebac2d6aac454e69",
+      "interfaceHash": "b3:526a0af53a9ff257bd04366928c350e6720a1b81c69fc075c3ac13bddcf5d298",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Builds Poetics and deploys the CLI and MCP server with pnpm deploy into the session folder, with the schemas, skills and the scripts the skills name, so nothing on the agent's PATH or in its scripts leads into the checkout, where the tasks' checks and setup patches are (ADR 0031 revision).",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:dd1fd60880a8ed7535386d96309eac2a65d1b5d99b43a6df1628450a1163a2a0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        },
+        {
+          "kind": "github-issue",
+          "ref": "#25"
+        }
+      ]
+    }
+  ],
+  "docs": "Builds Poetics and deploys the CLI and MCP server, with their dependencies,\ninto `home`, outside the checkout: nothing on the agent's PATH or in its\nworkspace links back to where the tasks are (ADR 0031).",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}
