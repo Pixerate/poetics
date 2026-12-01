@@ -1,5 +1,12 @@
 # @poetics/cli
 
+## 0.14.1
+
+### Patch Changes
+
+- Updated dependencies [[`967b81a`](https://github.com/Pixerate/poetics/commit/967b81ad7f96109294c33253fc3e8dd0799f8f71)]:
+  - @poetics/store@0.9.1
+
 ## 0.14.0
 
 ### Minor Changes

@@ -1,5 +1,14 @@
 # @poetics/mcp
 
+## 0.5.1
+
+### Patch Changes
+
+- [#131](https://github.com/Pixerate/poetics/pull/131) [`967b81a`](https://github.com/Pixerate/poetics/commit/967b81ad7f96109294c33253fc3e8dd0799f8f71) Thanks [@surrealroad](https://github.com/surrealroad)! - Accept a version that reverts code to an earlier one: `checkStore` now only rejects a version that repeats the `contentHash` of the version straight before it, so `pnpm validate` agrees with `poetics verify` on reverts. Notes anchored at a hash stay confirmed when the code is reverted to it, and `linkedSignals` lists every version that links an issue (ADR 0032).
+- Updated dependencies [[`967b81a`](https://github.com/Pixerate/poetics/commit/967b81ad7f96109294c33253fc3e8dd0799f8f71)]:
+  - @poetics/store@0.9.1
+  - @poetics/cli@0.14.1
+
 ## 0.5.0
 
 ### Minor Changes
