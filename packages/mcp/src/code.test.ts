@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -159,6 +159,29 @@ describe("poetics_verify", () => {
 
     const scoped = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; stale: unknown[]; untested: unknown[] };
     expect([scoped.ok, scoped.stale, scoped.untested]).toEqual([true, [], []]);
+  });
+});
+
+describe("poetics_verify on reverted code", () => {
+  it("keeps a note confirmed when the code is back to what it observed, and flags it while it differs (ADR 0032)", async () => {
+    const { root, ctx } = await project();
+    const file = join(root, ".poetics", "units", `${UID.price}.json`);
+    const price = JSON.parse(await readFile(file, "utf8")) as Unit;
+    const original = price.versions[0]!.contentHash;
+    const other = `b3:${"6".repeat(64)}` as const;
+    const edit = (contentHash: Unit["versions"][number]["contentHash"], parent: Unit["versions"][number]["contentHash"]) =>
+      ({ contentHash, parent, change: "behaviour" as const, actor: { kind: "human" as const }, rationale: "Edited." });
+    const note = { id: "01JB8N0000000000000000000A", kind: "gotcha", area: "tooling", title: "Cents", symptoms: ["boom"], cause: "Because.", fix: "Fix.", anchors: { units: [{ uid: UID.price, observedAt: original }] }, status: "active", actor: { kind: "human" } };
+    await write(root, `.poetics/notes/${note.id}.json`, JSON.stringify(note));
+    const staleNotes = async () => ((await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { staleNotes: unknown[] }).staleNotes;
+
+    price.versions.push(edit(other, original));
+    await writeFile(file, JSON.stringify(price));
+    expect(await staleNotes()).toMatchObject([{ id: note.id, units: [UID.price] }]);
+
+    price.versions.push(edit(original, other));
+    await writeFile(file, JSON.stringify(price));
+    expect(await staleNotes()).toEqual([]);
   });
 });
 

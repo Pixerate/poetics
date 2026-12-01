@@ -69,6 +69,17 @@ describe("linkedSignals", () => {
       { ref: "#1", kind: "issue", versions: [{ contentHash: hash("0"), change: "created", prehistory: true }] },
     ]);
   });
+
+  it("lists both versions when a revert repeats the code a linked version had", () => {
+    const u = unit(UID.price, "formatPrice", "src/price.ts", [
+      version("1", { links: [{ kind: "github-issue", ref: "#3" }] }),
+      version("2", { change: "behaviour" }),
+      version("1", { change: "behaviour", links: [{ kind: "github-issue", ref: "#3" }] }),
+    ]);
+    expect(linkedSignals(u)).toEqual([
+      { ref: "#3", kind: "issue", versions: [{ contentHash: hash("1"), change: "behaviour" }, { contentHash: hash("1"), change: "created" }] },
+    ]);
+  });
 });
 
 describe("unitSignals", () => {

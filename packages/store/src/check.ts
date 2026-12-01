@@ -167,9 +167,12 @@ async function checkNotes(
   return notes.size;
 }
 
-/** Whether the unit has a version after `hash` that changed code. A rehash re-records the same code (ADR 0014). */
+/**
+ * Whether the unit has a version after `hash` that changed code. A rehash re-records the same code (ADR 0014),
+ * and the latest version with that hash counts, since code reverted to it is that code again (ADR 0032).
+ */
 function changedSince(unit: Unit, hash: string): boolean {
-  const at = unit.versions.findIndex((version) => version.contentHash === hash);
+  const at = unit.versions.findLastIndex((version) => version.contentHash === hash);
   return at === -1 || unit.versions.slice(at + 1).some((version) => version.change !== "rehash");
 }
 
@@ -180,11 +183,10 @@ function changedSince(unit: Unit, hash: string): boolean {
  */
 function checkPrehistory(unit: Unit, file: string, error: (file: string, message: string) => void): void {
   const prehistory = unit.prehistory ?? [];
-  const seen = new Set<string>();
   prehistory.forEach((version, i) => {
     const at = `prehistory[${i}]`;
-    if (seen.has(version.contentHash)) error(file, `${at} repeats contentHash ${version.contentHash}`);
-    seen.add(version.contentHash);
+    // A revert to earlier code repeats an earlier hash; only the one straight before it means no change (ADR 0032).
+    if (i > 0 && version.contentHash === prehistory[i - 1]!.contentHash) error(file, `${at} repeats contentHash ${version.contentHash}`);
     const expectedParent = i === 0 ? null : prehistory[i - 1]!.contentHash;
     if ((version.parent ?? null) !== expectedParent) error(file, `${at}.parent should be ${expectedParent ?? "null"}`);
     if ((i === 0) !== (version.change === "created")) error(file, i === 0 ? `${at}.change must be "created"` : `${at}.change cannot be "created"`);
@@ -200,14 +202,13 @@ function checkVersions(
   error: (file: string, message: string) => void,
   allowProvisional: boolean | undefined,
 ): void {
-  const seen = new Set<string>();
   unit.versions.forEach((version, i) => {
     const at = `versions[${i}]`;
     const previous = i > 0 ? unit.versions[i - 1]! : undefined;
     // A rehash after an adapter rule change re-records its parent's code, so it repeats that one hash (ADR 0024).
     const rulesRehash = version.change === "rehash" && previous !== undefined && version.contentHash === previous.contentHash;
-    if (seen.has(version.contentHash) && !rulesRehash) error(file, `${at} repeats contentHash ${version.contentHash}`);
-    seen.add(version.contentHash);
+    // A revert to earlier code repeats an earlier hash, which is a real change; repeating the version before is not (ADR 0032).
+    if (previous !== undefined && version.contentHash === previous.contentHash && !rulesRehash) error(file, `${at} repeats contentHash ${version.contentHash}`);
 
     const expectedParent = i === 0 ? null : unit.versions[i - 1]!.contentHash;
     if ((version.parent ?? null) !== expectedParent) {

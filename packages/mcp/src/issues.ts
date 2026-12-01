@@ -87,15 +87,16 @@ export function linkedSignals(unit: Unit): LinkedSignal[] {
   const found = new Map<string, LinkedSignal>();
   const versions = [...(unit.prehistory ?? []).map((version) => ({ version, prehistory: true as const })), ...unit.versions.map((version) => ({ version, prehistory: undefined }))].reverse();
   for (const { version, prehistory } of versions) {
+    // A link may be repeated on one version; list the version once. Not by contentHash: a revert repeats it (ADR 0032).
+    const listed = new Set<string>();
     for (const link of version.links ?? []) {
       const linked = linkedNumber(link);
       if (!linked) continue;
       const key = `${linked.kind}#${linked.number}`;
+      if (listed.has(key)) continue;
+      listed.add(key);
       const signal = found.get(key) ?? { ref: `#${linked.number}`, kind: linked.kind, versions: [] };
-      // A link may be repeated on one version; list the version once.
-      if (!signal.versions.some((v) => v.contentHash === version.contentHash)) {
-        signal.versions.push({ contentHash: version.contentHash, change: version.change, ...(version.commit ? { commit: version.commit } : {}), ...(prehistory ? { prehistory } : {}) });
-      }
+      signal.versions.push({ contentHash: version.contentHash, change: version.change, ...(version.commit ? { commit: version.commit } : {}), ...(prehistory ? { prehistory } : {}) });
       found.set(key, signal);
     }
   }

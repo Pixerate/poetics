@@ -38,5 +38,6 @@ new record here.
 | [0029](0029-inferred-lineage-says-how.md) | Lineage inferred from shape says how it was found | Accepted |
 | [0030](0030-lone-pair-keeps-base-name.md) | A lone pair that keeps its base name matches at any similarity | Accepted |
 | [0031](0031-eval-tasks-and-agent-protocol.md) | Eval tasks are scored by checks the harness runs, and the agent command speaks JSON | Proposed |
+| [0032](0032-reverts-repeat-a-content-hash.md) | A revert is a new version, and may repeat an earlier content hash | Proposed |
 
 New records copy [`template.md`](template.md).
