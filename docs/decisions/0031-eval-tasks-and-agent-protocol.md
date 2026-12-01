@@ -1,6 +1,6 @@
 # 0031. Eval tasks are scored by checks the harness runs, and the agent command speaks JSON
 
-- Status: Proposed
+- Status: Accepted (2026-12-01)
 - Date: 2026-11-30
 - Revised: 2026-12-01, after review: workspaces are isolated from the
   checkout, both arms get an `AGENTS.md`, and the protocol states the agent's
