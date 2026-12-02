@@ -1,5 +1,11 @@
 # @poetics/mcp
 
+## 0.6.0
+
+### Minor Changes
+
+- [#139](https://github.com/Pixerate/poetics/pull/139) [`973600d`](https://github.com/Pixerate/poetics/commit/973600d7e480995196751468bb5d2374bcbf0e46) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics_verify` now checks `.poetics/` against the schemas and store rules, like `poetics verify`. It lists the problems as `store`, and an error makes `ok` false. A unit file's problems are listed when its code is in scope (ADR 0033).
+
 ## 0.5.2
 
 ### Patch Changes
