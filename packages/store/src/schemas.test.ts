@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH, adapterResponseProblems } from "@poetics/core";
-import { createValidator, loadSchemaSet } from "./schemas.ts";
+import { SCHEMA_FILES, bundledSchemaDir, createValidator, loadBundledSchemaSet, loadSchemaSet } from "./schemas.ts";
 import { REPO_SCHEMAS, UID_A, defaultConfig, hash, makeNote, makeOpenItem, makeUnit } from "./test-helpers.ts";
 
 const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
@@ -308,5 +308,15 @@ describe("adapterResponseProblems", () => {
       "/files/0/units/0/startLine must be an integer of at least 1",
     ]);
     expect(adapterResponseProblems("x")).toEqual(["/ must be an object"]);
+  });
+});
+
+describe("bundled schemas", () => {
+  it("are found beside the package, or in the repository when run from source, and match the repository's", async () => {
+    const dir = await bundledSchemaDir();
+    for (const name of SCHEMA_FILES) {
+      expect(await readFile(join(dir, name), "utf8")).toBe(await readFile(join(REPO_SCHEMAS, name), "utf8"));
+    }
+    expect(await loadBundledSchemaSet()).toEqual(await loadSchemaSet(REPO_SCHEMAS));
   });
 });

@@ -21,11 +21,12 @@
   },
   "files": [
     "dist",
+    "schemas",
     "!dist/**/*.test.*",
     "!dist/.tsbuildinfo"
   ],
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b && node --conditions=poetics-source ../../scripts/bundle-schemas.ts"
   },
   "publishConfig": {
     "access": "public",

@@ -5,9 +5,12 @@ description: Use when editing a function, hook, component or type in a Poetics r
 
 # Change a unit and record why
 
-Run `poetics-orient` first. `pnpm poetics index` does steps 2, 4, 5 and 7 for
+`poetics` is the Poetics CLI; run it through your package manager
+(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+
+Run `poetics-orient` first. `poetics index` does steps 2, 4, 5 and 7 for
 you: run it without `--write` to see what it would record, then
-`pnpm poetics index --write --rationale "<why>" --agent <your agent tool> --model <id>`.
+`poetics index --write --rationale "<why>" --agent <your agent tool> --model <id>`.
 It classifies each change from its hashes and writes one rationale for every
 unit, so then give each new version its own reason: call
 `poetics_record_rationale` with the unit and what changed for it (with links
@@ -30,9 +33,9 @@ does, and what to do by hand.
    changed `units` lists every `interface-caller`. Update each, and give each
    its own version entry.
 4. **Get the unit's hashes** from the indexer:
-   `pnpm poetics hash <file>#<name>`. It prints the `b3:` `contentHash` (the
+   `poetics hash <file>#<name>`. It prints the `b3:` `contentHash` (the
    normalised syntax tree, so formatting and comments never change it) and the
-   `interfaceHash`. `pnpm poetics:check` prints the same `contentHash` for any
+   `interfaceHash`. `poetics verify` prints the same `contentHash` for any
    unit that is behind. Provisional `git:` hashes are history only
    ([ADR 0014](../../../docs/decisions/0014-rehash-versions.md)).
 5. **Append a version** to `.poetics/units/<uid>.json`. Never edit or remove
@@ -55,9 +58,9 @@ does, and what to do by hand.
 6. **Update `docs`** on the unit if its behaviour or interface changed, and the
    matching TSDoc or `<!-- @component -->` comment in source.
 7. **New units** (a new exported function, hook, component or type): mint a uid
-   with `pnpm mint-uid`, create `.poetics/units/<uid>.json` with a single
+   with `poetics uid`, create `.poetics/units/<uid>.json` with a single
    `"change": "created"` version and `"parent": null`, and link its tests.
-8. **Notes:** if `pnpm validate` or `poetics_verify` says a note anchored to a
+8. **Notes:** if `poetics verify` or `poetics_verify` says a note anchored to a
    unit you changed needs re-checking, confirm it still holds and call
    `poetics_record_note` with `confirm` and its id, or retire it
    (`poetics-gotcha`). If the change hit
@@ -80,6 +83,6 @@ does, and what to do by hand.
    change; never delete it.
 9. **Check**: `poetics_verify` with the paths you changed as `scope` (`ok`
    false means code with no version, an export with no unit, or a unit whose
-   code is gone), then `pnpm validate`, `pnpm poetics:check` and `pnpm test`.
-   `poetics:check` prints the line range and new hash for any export whose
+   code is gone), then `poetics verify` and the tests.
+   `poetics verify` prints the line range and new hash for any export whose
    unit is missing or behind, so you can fix each finding directly.

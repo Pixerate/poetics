@@ -5,18 +5,21 @@ description: Use when adopting Poetics in a repository that has code but an empt
 
 # Backfill a repository and review what was inferred
 
+`poetics` is the Poetics CLI; run it through your package manager
+(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+
 Backfill gives every export with no unit file a unit, with a rationale
 inferred from evidence the repository already keeps ([ADR 0011](../../../docs/decisions/0011-backfill.md)).
 It never writes to a unit that has a file.
 
-1. **Dry run:** `pnpm poetics backfill --snapshot`. Each `+` line is a new
+1. **Dry run:** `poetics backfill --snapshot`. Each `+` line is a new
    unit with its confidence and inferred rationale: the commit's changeset or
    message, led by the unit's TSDoc when it has one (ADR 0019, ADR 0022).
    The rest lists what to add
    by hand: `docs?` (TSDoc the unit file lacks), `tests?` (a sibling test that
    names the unit), `note?` (a comment that reads like a workaround or an
    invariant), and existing units with unrecorded changes.
-2. **Write:** `pnpm poetics backfill --snapshot --write`. Every new version
+2. **Write:** `poetics backfill --snapshot --write`. Every new version
    carries `inferred` with a computed `confidence`:
    - `high`: a changeset or commit with evidence about this unit alone: the
      commit introduced it alone, a review comment is on its lines, or the unit
@@ -27,7 +30,7 @@ It never writes to a unit that has a file.
    never edited or deleted: history is append-only. Where you know the real
    reason, give it in the next version you record for that unit (its rationale
    can say what the inferred one missed), or in a note if it is a pitfall.
-4. **Reach back (optional):** `pnpm poetics backfill --history`, then with
+4. **Reach back (optional):** `poetics backfill --history`, then with
    `--write`. It walks the first-parent history and gives each unit the
    versions from before its unit file was committed (`prehistory`), each
    marked `inferred`, with rationale from the commit that made it. Lines that
@@ -58,8 +61,8 @@ It never writes to a unit that has a file.
    kept the extracted rationale.
 5. **Act on the gaps:** add the listed docs and test links to the unit files,
    record candidate notes with `poetics-gotcha` if they hold, and run
-   `pnpm poetics index` for existing units with unrecorded changes.
-6. **Check**: `pnpm validate` and `pnpm poetics:check`.
+   `poetics index` for existing units with unrecorded changes.
+6. **Check**: `poetics verify`.
 
 Backfill quotes only what is already in the repository: commits, changesets,
 comments, tests and docs. Pull request and issue text is never written to

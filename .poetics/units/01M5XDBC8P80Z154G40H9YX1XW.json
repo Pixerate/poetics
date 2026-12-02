@@ -94,6 +94,28 @@
           "ref": "packages/store/src/schemas.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:0e5102aaf17744afbc021b9dd2749dd6645ffba513046fd77f6a4157230f5aff",
+      "interfaceHash": "b3:7b06b3c35f864f17d1774ac188dac0c709b48c8eea063a50b5511214694bdff6",
+      "parent": "b3:9fd6476dacb1b3e7c80db2bd32f8b8c261aae2cba3400a1470878e06137a915f",
+      "change": "behaviour",
+      "rationale": "Reads the files named by SCHEMA_FILES, the same list the store's build copies into the package, so the loaded set and the shipped set cannot drift (ADR 0033).",
+      "deps": {
+        "01M5XDBC8K811GV0YB89JTHPV8": "b3:43552ab2186672a8e4f531b47684b82ce717c95a3d81f3cdc217968a8f464826"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "docs": "Reads the unit, note, config and lock schemas from a directory.",

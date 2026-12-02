@@ -45,6 +45,25 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "git:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "provisional": true,
+      "parent": "b3:a6e6aedde9e1a52c564ea5a6c397c799c5d7cd6f5e927ac0830dc012e943360f",
+      "change": "removed",
+      "rationale": "Removed: poetics uid replaces this script, so the skills can name a command every repository has, and pnpm mint-uid now runs it (ADR 0033).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "tests": [

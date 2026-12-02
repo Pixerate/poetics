@@ -4,10 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { isUid } from "@poetics/core";
-import { buildGotchas } from "@poetics/store";
-import { syncGotchas } from "./gotchas.ts";
-import { mintUids } from "./mint-uid.ts";
+import { SCHEMA_FILES } from "@poetics/store";
+import { bundleSchemas } from "./bundle-schemas.ts";
 import { reindex } from "./reindex.ts";
 import { main } from "./validate.ts";
 
@@ -90,64 +88,21 @@ describe("scripts/reindex.ts", () => {
   });
 });
 
-describe("scripts/mint-uid.ts", () => {
-  it("mints the requested number of distinct uids", () => {
-    const uids = mintUids(3);
-    expect(uids).toHaveLength(3);
-    expect(new Set(uids).size).toBe(3);
-    expect(uids.every(isUid)).toBe(true);
+describe("scripts/bundle-schemas.ts", () => {
+  it("replaces the target with a copy of exactly the store's schema files", async () => {
+    const target = await mkdtemp(join(tmpdir(), "poetics-bundle-"));
+    await writeFile(join(target, "stale.json"), "{}");
+    await bundleSchemas(join(REPO_ROOT, "schemas"), target);
+    expect((await readdir(target)).sort()).toEqual([...SCHEMA_FILES].sort());
+    for (const name of SCHEMA_FILES) {
+      expect(await readFile(join(target, name), "utf8")).toBe(await readFile(join(REPO_ROOT, "schemas", name), "utf8"));
+    }
   });
 
-  it("rejects bad counts", () => {
-    expect(() => mintUids(0)).toThrow(RangeError);
-    expect(() => mintUids(Number.NaN)).toThrow(RangeError);
-  });
-});
-
-describe("scripts/gotchas.ts", () => {
-  const note = {
-    id: "01JB8N0000000000000000000N",
-    kind: "gotcha",
-    area: "tooling",
-    title: "Thing breaks",
-    symptoms: ["boom"],
-    cause: "Because.",
-    fix: "Don't.",
-    anchors: { units: [{ uid: UID }] },
-    status: "active",
-    actor: { kind: "human" },
-  };
-
-  async function repoWithNote(): Promise<string> {
-    const root = await repoWith(goodUnit);
-    await mkdir(join(root, ".poetics", "notes"));
-    await writeFile(join(root, ".poetics", "notes", `${note.id}.json`), JSON.stringify(note));
-    return root;
-  }
-
-  it("renders notes with unit names for anchors", async () => {
-    const out = await buildGotchas(await repoWithNote());
-    expect(out).toContain("### Thing breaks");
-    expect(out).toContain("- **Applies to:** `a`");
-  });
-
-  it("writes GOTCHAS.md, then --check passes", async () => {
-    const root = await repoWithNote();
-    expect(await syncGotchas(root, true)).toBe(false);
-    expect(await syncGotchas(root, false)).toBe(true);
-    expect(await readFile(join(root, "GOTCHAS.md"), "utf8")).toBe(await buildGotchas(root));
-    expect(await syncGotchas(root, true)).toBe(true);
-  });
-
-  it("--check fails after a hand edit", async () => {
-    const root = await repoWithNote();
-    await syncGotchas(root, false);
-    await writeFile(join(root, "GOTCHAS.md"), "# edited by hand\n");
-    expect(await syncGotchas(root, true)).toBe(false);
-  });
-
-  it("this repository's GOTCHAS.md matches its notes", async () => {
-    expect(await syncGotchas(REPO_ROOT, true)).toBe(true);
+  it("is run by the store's build, and the store publishes what it writes", async () => {
+    const pkg = JSON.parse(await readFile(join(REPO_ROOT, "packages", "store", "package.json"), "utf8")) as { files: string[]; scripts: Record<string, string> };
+    expect(pkg.scripts["build"]).toContain("scripts/bundle-schemas.ts");
+    expect(pkg.files).toContain("schemas");
   });
 });
 

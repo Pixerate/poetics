@@ -32,6 +32,28 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:e1aad6eb2d31f33d176151213713db6910fcf448ddce3ee97a5878943df37a7a",
+      "interfaceHash": "b3:526a0af53a9ff257bd04366928c350e6720a1b81c69fc075c3ac13bddcf5d298",
+      "parent": "b3:4c99e09378858d1857778b005380f20e5038b1b2753828f47ad0ce1fbdb82d94",
+      "change": "behaviour",
+      "rationale": "Returns no scripts, matching deployTools: the skills name only poetics commands (ADR 0033).",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:364f9e1fd743e92a85af07d82da88f1c119294a7ef048d10e2b76100d29f9f4c"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "docs": "Runs Poetics from this checkout's source. The shims and scripts lead into\nthe checkout, where the tasks and their answers are, so this is for the\nharness's own tests only (ADR 0031).",

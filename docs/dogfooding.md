@@ -7,16 +7,16 @@ describe.
 
 | Job | Today, by hand | Taken over by | Phase |
 | --- | --- | --- | --- |
-| Assign identity | `pnpm poetics index --write` (or `pnpm mint-uid` and a unit file by hand) | Post-commit hook | 1 |
+| Assign identity | `pnpm poetics index --write` (or `pnpm mint-uid`, which runs `poetics uid`, and a unit file by hand) | Post-commit hook | 1 |
 | Version hashes | `pnpm poetics hash <file>#<name>` (`b3:` hashes; done, ADR 0014) | `poetics index` | 1 |
 | Gather context | Read unit files, plan and decisions | `poetics_context_pack` | 1 |
-| Check the store | `pnpm validate` in CI | `poetics verify` | 1 |
+| Check the store | `pnpm validate` in CI, and `poetics verify` (ADR 0033) | Done | 1 |
 | Check a change was recorded | `pnpm poetics:check` in preflight and on pull requests | `poetics verify --since`, GitHub Action | 1, 5 |
 | Measure coverage | `pnpm poetics:coverage` with `policy.coverage` | `poetics coverage` | 1 |
 | Record rationale | `pnpm poetics index --write`, then `poetics_record_rationale` per unit (or edit the version) | Done | 2 |
 | Record lineage | `pnpm poetics index`; `poetics_declare_lineage` for what it queues, splits and merges | Done | 2 |
 | Link tests | `tests` entries in the unit file | Coverage-based linking | 4 |
-| Record gotchas | `poetics_record_note` (or a note file and `pnpm gotchas`) | Failure hook | 2 |
+| Record gotchas | `poetics_record_note` (or a note file and `poetics gotchas`) | Failure hook | 2 |
 
 ## What gets a unit
 

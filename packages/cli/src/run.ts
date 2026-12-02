@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { NotImplementedError } from "@poetics/core";
+import { NotImplementedError, mintUid } from "@poetics/core";
 import type { Actor, Unit } from "@poetics/core";
-import { changesBetween, openIndex, readConfig, rebuildIndex, resolveUnit, storePaths } from "@poetics/store";
+import { buildGotchas, changesBetween, checkStore, createValidator, loadBundledSchemaSet, openIndex, readConfig, rebuildIndex, resolveUnit, storePaths } from "@poetics/store";
 import type { ChangeSet } from "@poetics/store";
 import { checkChange } from "./change.ts";
 import type { ChangeReport } from "./change.ts";
@@ -60,6 +61,8 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
     if (command.name === "index") return await index(args.slice(1), io, json, root);
     if (command.name === "backfill") return await backfill(args.slice(1), io, json, root);
     if (command.name === "init") return await init(args.slice(1), io, json, root);
+    if (command.name === "uid") return uid(args.slice(1), io, json);
+    if (command.name === "gotchas") return await gotchas(args.slice(1), io, json, root);
     throw new NotImplementedError(`poetics ${command.name}`);
   } catch (error) {
     if (error instanceof NotImplementedError) {
@@ -142,6 +145,9 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
     report(io, json, { error: "invalid-argument", command: "verify", message: (error as Error).message });
     return 2;
   }
+  // The store itself is checked first: a change can be recorded and still leave an invalid file (ADR 0033).
+  const store = await checkStore(storePaths(root), createValidator(await loadBundledSchemaSet()));
+  result.findings.unshift(...store.problems.map((problem) => ({ ...problem, kind: "store" as const })));
   const errors = result.findings.filter((finding) => finding.severity === "error").length;
   if (json) {
     io.out(JSON.stringify(result));
@@ -153,6 +159,36 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
     );
   }
   return errors > 0 ? 1 : 0;
+}
+
+function uid(args: readonly string[], io: Io, json: boolean): number {
+  const [count = "1", ...extra] = args;
+  const n = Number(count);
+  if (extra.length > 0 || !Number.isInteger(n) || n < 1) {
+    report(io, json, { error: "usage", command: "uid", message: "Usage: poetics uid [count], count a positive integer" });
+    return 2;
+  }
+  const uids = Array.from({ length: n }, () => mintUid());
+  io.out(json ? JSON.stringify({ uids }) : uids.join("\n"));
+  return 0;
+}
+
+async function gotchas(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const check = args.includes("--check");
+  if (args.some((arg) => arg !== "--check")) {
+    report(io, json, { error: "usage", command: "gotchas", message: "Usage: poetics gotchas [--check]" });
+    return 2;
+  }
+  const target = join(root, "GOTCHAS.md");
+  const expected = await buildGotchas(root);
+  const current = await readFile(target, "utf8").catch(() => "");
+  const upToDate = current === expected;
+  if (!upToDate && !check) await writeFile(target, expected);
+  const status = upToDate ? "up-to-date" : check ? "out-of-date" : "written";
+  if (json) io.out(JSON.stringify({ file: "GOTCHAS.md", status }));
+  else if (status === "out-of-date") io.err("GOTCHAS.md is out of date with .poetics/notes/. Run poetics gotchas and commit the result.");
+  else io.out(status === "written" ? "GOTCHAS.md written." : "GOTCHAS.md is up to date.");
+  return status === "out-of-date" ? 1 : 0;
 }
 
 async function coverage(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

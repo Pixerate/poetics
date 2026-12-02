@@ -231,7 +231,7 @@ Humans and agents share the same surfaces: the CLI, git hooks and CI below serve
 | `poetics changes [from] [to]` | Every recorded change between two refs and why, grouped by commit: unit versions with rationale (interface changes and removals first), commits that recorded no unit, and decisions and notes added ([ADR 0009](decisions/0009-changes-between-refs.md)) |
 | `poetics impact [ref]` | Components whose closure changed since a branch or commit |
 | `poetics diff <unit> <a> <b>` | Semantic diff between two versions of a unit, ignoring moves and formatting |
-| `poetics verify [--since ref]` | Lists unverified units, stale docs, stale notes and unresolved edges; with `--since`, also checks that every change in the range recorded itself (unit versions, lineage, append-only history); non-zero exit for CI |
+| `poetics verify [--since ref]` | Validates `.poetics/` against the schemas `@poetics/store` ships ([ADR 0033](decisions/0033-skills-name-only-poetics-commands.md)), and lists unverified units, stale docs, stale notes and unresolved edges; with `--since`, also checks that every change in the range recorded itself (unit versions, lineage, append-only history); non-zero exit for CI |
 | `poetics coverage` | How much of the codebase the store covers: tracked, fresh, linked rationale, reviewed, tested and documented ratios per package, with thresholds from `policy.coverage` ([ADR 0007](decisions/0007-change-check-and-coverage.md)) |
 | `poetics notes [query]` | Notes matching an error message, unit, path or command; `poetics notes render` writes `GOTCHAS.md` |
 | `poetics docs sync` | Writes stored docs into TSDoc and `@component` comments |

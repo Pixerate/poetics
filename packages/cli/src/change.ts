@@ -15,6 +15,7 @@ import { changesSince, showAt } from "./git.ts";
 import { addedUnreferencedTodos } from "./open-items.ts";
 
 export type ChangeFindingKind =
+  | "store"
   | "untracked"
   | "stale"
   | "orphaned"
