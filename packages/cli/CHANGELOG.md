@@ -1,5 +1,16 @@
 # @poetics/cli
 
+## 0.15.0
+
+### Minor Changes
+
+- [#138](https://github.com/Pixerate/poetics/pull/138) [`2f41d04`](https://github.com/Pixerate/poetics/commit/2f41d0460d7961c9ab9a90e4c32adfe203795c75) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics verify` now validates `.poetics/` against the JSON Schemas and store rules, using the schemas `@poetics/store` now ships. New `poetics uid [count]` and `poetics gotchas [--check]` commands replace this repository's scripts, so the skills name only `poetics` commands (ADR 0033).
+
+### Patch Changes
+
+- Updated dependencies [[`2f41d04`](https://github.com/Pixerate/poetics/commit/2f41d0460d7961c9ab9a90e4c32adfe203795c75)]:
+  - @poetics/store@0.10.0
+
 ## 0.14.1
 
 ### Patch Changes
