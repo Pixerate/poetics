@@ -5,8 +5,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { NOTE_KINDS, impactOf, isProblemNote, isRemoved, notImplemented } from "@poetics/core";
 import type { TrackedIssue } from "@poetics/core";
 import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
-import { changesBetween, dependentsOf, getUnit, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
-import type { ChangeSet, StorePaths, UnitRow } from "@poetics/store";
+import { changesBetween, checkStore, createValidator, dependentsOf, getUnit, loadBundledSchemaSet, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
+import type { ChangeSet, Problem, StorePaths, StoreValidator, UnitRow } from "@poetics/store";
 import type { CodeView } from "./code.ts";
 import { parseIssueRef, relatedIssues, unitSignals, unitsForIssue } from "./issues.ts";
 import type { IssueMatch, TrackerAccess } from "./issues.ts";
@@ -357,19 +357,25 @@ export interface VerifyReport {
   staleNotes: Array<{ id: string; title: string; units: Uid[] }>;
   untested: Array<{ uid: Uid; name: string; file: string }>;
   unresolved: ImpactReport["unresolved"];
+  /** Problems in the store's files: schema errors and broken store rules (ADR 0033). A unit file's are listed when its code is in scope. */
+  store: Problem[];
 }
+
+// Compiling the schemas takes a while, so the server does it once.
+let bundledValidator: Promise<StoreValidator> | undefined;
 
 /**
  * Checks a path scope against the code. Stale, untracked and missing units make
- * `ok` false, since poetics index has something to record; stale docs and notes,
- * untested units and unresolved uses are for the agent to weigh before finishing.
+ * `ok` false, since poetics index has something to record, and so does an error
+ * in the store's files; stale docs and notes, untested units, unresolved uses
+ * and store warnings are for the agent to weigh before finishing.
  */
 export async function verifyScope(ctx: ReadContext, view: CodeView, scope = ""): Promise<VerifyReport> {
   const prefix = scope.replace(/\/+$/, "");
   const inScope = (file: string) => prefix === "" || file === prefix || file.startsWith(`${prefix}/`);
   const units = new Map<Uid, Unit>();
   for (const uid of [...view.byUid.keys(), ...view.missing]) units.set(uid, await readUnit(ctx.paths, uid));
-  const report: VerifyReport = { scope: prefix, ok: true, stale: [], untracked: [], missing: [], staleDocs: [], staleNotes: [], untested: [], unresolved: [] };
+  const report: VerifyReport = { scope: prefix, ok: true, stale: [], untracked: [], missing: [], staleDocs: [], staleNotes: [], untested: [], unresolved: [], store: [] };
   for (const [uid, code] of view.byUid) {
     const unit = units.get(uid)!;
     if (!inScope(code.span.file)) continue;
@@ -398,7 +404,15 @@ export async function verifyScope(ctx: ReadContext, view: CodeView, scope = ""):
   }
   const scoped = [...view.byUid].filter(([, code]) => inScope(code.span.file)).map(([uid]) => uid);
   report.unresolved = impactReport(ctx, view, scoped).unresolved;
-  report.ok = report.stale.length + report.untracked.length + report.missing.length === 0;
+  bundledValidator ??= loadBundledSchemaSet().then(createValidator);
+  // A unit file is scoped by its code's location. One that cannot be read, and the config, lock and notes, always count.
+  const unitFile = (file: string) => /^\.poetics\/units\/([0-9A-Z]+)\.json$/.exec(file)?.[1] as Uid | undefined;
+  report.store = (await checkStore(ctx.paths, await bundledValidator)).problems.filter((problem) => {
+    const unit = units.get(unitFile(problem.file) as Uid);
+    return unit === undefined || inScope(unit.location.file);
+  });
+  const storeErrors = report.store.filter((problem) => problem.severity === "error").length;
+  report.ok = report.stale.length + report.untracked.length + report.missing.length + storeErrors === 0;
   return report;
 }
 

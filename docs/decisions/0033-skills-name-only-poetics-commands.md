@@ -70,6 +70,9 @@ history.
   reports some of what `pnpm validate` reports.
 - The schemas a published `@poetics/store` checks against always match its
   code, because they are copied at build time.
-- The MCP server's `poetics_verify` does not run the store check yet.
+- The MCP server's `poetics_verify` runs the same store check, and lists its
+  problems as `store`. A unit file's problems are listed when its code is in
+  the call's scope. Problems in the config, lock and notes, and in unit files
+  it cannot read, are always listed. An error makes `ok` false.
 - Skills that told agents to run `pnpm test`, `pnpm vitest` or `pnpm check`
   now refer to the repository's own test and check commands.

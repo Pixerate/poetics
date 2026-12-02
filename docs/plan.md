@@ -275,7 +275,7 @@ Agents use Poetics through an MCP server with structured, token-budgeted output 
 | `poetics_changes` | What changed between two refs and why, grouped by commit, removals included | Read |
 | `poetics_impact` | Components whose closure changed since a ref, or would change if a unit changed | Read |
 | `poetics_tests_for` | Linked tests for a unit and whether they pass on its current version | Read |
-| `poetics_verify` | Unverified units, stale docs, unresolved edges in a scope | Read |
+| `poetics_verify` | Unverified units, stale docs, unresolved edges and invalid store files in a scope | Read |
 | `poetics_record_rationale` | Attaches rationale and links to a unit's newest version | Write |
 | `poetics_declare_lineage` | Declares a rename, move, split or merge so identity and history carry over | Write |
 | `poetics_link_test`, `poetics_set_docs` | Adds a test link or updates a unit's docs | Write |
