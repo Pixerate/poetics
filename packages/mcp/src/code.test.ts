@@ -33,6 +33,8 @@ async function write(root: string, file: string, text: string) {
 async function project(): Promise<{ root: string; ctx: ReadContext }> {
   const root = await mkdtemp(join(tmpdir(), "poetics-mcp-code-"));
   for (const [file, text] of Object.entries(FILES)) await write(root, file, text);
+  // The test formatPrice links, so the store is valid; it exports nothing, so it is no unit.
+  await write(root, "src/price.test.ts", "// formatPrice tests\n");
   await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"] }));
   const code = createTypeScriptIndexer({ root, files: Object.keys(FILES) }).index().units;
   const hashOf = (name: string) => code.find((u) => u.name === name)!.contentHash;
@@ -159,6 +161,33 @@ describe("poetics_verify", () => {
 
     const scoped = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; stale: unknown[]; untested: unknown[] };
     expect([scoped.ok, scoped.stale, scoped.untested]).toEqual([true, [], []]);
+  });
+});
+
+describe("poetics_verify and the store's files (ADR 0033)", () => {
+  it("lists store problems for units in scope, and fails on an error", async () => {
+    const { ctx } = await project();
+    type Report = { ok: boolean; store: Array<{ severity: string; file: string; message: string }> };
+    const verify = async (scope?: string) => (await callReadTool(ctx, "poetics_verify", scope === undefined ? {} : { scope })) as Report;
+    // gone's code was deleted without a removed version, which the store rules also flag.
+    const all = await verify();
+    expect(all.store).toMatchObject([{ severity: "error", file: `.poetics/units/${UID.gone}.json`, message: expect.stringMatching(/src\/gone\.ts does not exist/) }]);
+
+    const price = await verify("src/price.ts");
+    expect(price).toMatchObject({ ok: true, store: [] });
+
+    const gone = await verify("src/gone.ts");
+    expect(gone.ok).toBe(false);
+    expect(gone.store.map((p) => p.file)).toEqual([`.poetics/units/${UID.gone}.json`]);
+  });
+
+  it("always lists problems in the config, lock and notes, and in unit files it cannot read", async () => {
+    const { root, ctx } = await project();
+    await write(root, ".poetics/units/01JB8K00000000000000000BAD.json", "{ not json");
+    await write(root, ".poetics/notes/01JB8N0000000000000000000B.json", JSON.stringify({ id: "01JB8N0000000000000000000B", kind: "gotcha" }));
+    const report = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; store: Array<{ file: string }> };
+    expect(report.ok).toBe(false);
+    expect(new Set(report.store.map((p) => p.file))).toEqual(new Set([".poetics/units/01JB8K00000000000000000BAD.json", ".poetics/notes/01JB8N0000000000000000000B.json"]));
   });
 });
 

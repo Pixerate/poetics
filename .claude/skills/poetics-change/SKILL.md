@@ -82,7 +82,8 @@ does, and what to do by hand.
    its note with `outcome` `confirmed` or `refuted` and `resolvedBy` the
    change; never delete it.
 9. **Check**: `poetics_verify` with the paths you changed as `scope` (`ok`
-   false means code with no version, an export with no unit, or a unit whose
-   code is gone), then `poetics verify` and the tests.
+   false means code with no version, an export with no unit, a unit whose
+   code is gone, or a file in `.poetics/` that breaks the schemas or store
+   rules), then `poetics verify` and the tests.
    `poetics verify` prints the line range and new hash for any export whose
    unit is missing or behind, so you can fix each finding directly.

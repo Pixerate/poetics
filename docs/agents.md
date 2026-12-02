@@ -90,7 +90,10 @@ an ambiguous name is refused with its candidates.
 - `poetics_verify` checks a path `scope` (default: everything). `ok` is false
   when code has changed without a version (`stale`), has no unit
   (`untracked`), or a unit's code is gone (`missing`): run `poetics index`.
-  It also lists stored docs that differ from the code's TSDoc, notes whose
+  It is false too when a file in `.poetics/` breaks the schemas or the store
+  rules (`store`, [ADR 0033](decisions/0033-skills-name-only-poetics-commands.md)):
+  a unit file counts when its code is in scope, and the config, lock, notes
+  and unreadable unit files always do. It also lists stored docs that differ from the code's TSDoc, notes whose
   units changed since they were confirmed, units with no linked tests, and
   unresolved uses.
 - `poetics_signals` lists the issues and pull requests a unit's versions link,

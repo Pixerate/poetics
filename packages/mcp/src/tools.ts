@@ -95,7 +95,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "poetics_verify",
     access: "read",
-    description: "Unverified units, stale docs and unresolved edges in a scope. Run before finishing a task.",
+    description: "Unverified units, stale docs, unresolved edges and invalid store files in a scope. Run before finishing a task.",
     inputSchema: { type: "object", properties: { scope: { type: "string" } }, additionalProperties: false },
   },
   {

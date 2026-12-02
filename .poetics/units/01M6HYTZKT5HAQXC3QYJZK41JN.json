@@ -31,6 +31,31 @@
         "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
         "01M6HYTZKT9D85QBV9GNSR44Y8": "b3:a08aae35969126911157e8756c0b1c0e111eb793d3bb9af683062be00bd19124"
       }
+    },
+    {
+      "contentHash": "b3:1d8f8a0fcd6665cee3dc59a7c06a8ab1f2c1503048289ad52815e0e7a0eb988b",
+      "interfaceHash": "b3:7824b0a02ca5b9d82818a22a4d7fbcdc6796579ac544f117eedd6c353063cfe8",
+      "parent": "b3:e2e6ecb5ab0658b60d7e85aa8971377a305f7128199593005664a11c63981f8e",
+      "change": "interface",
+      "rationale": "Adds store: the problems the store check finds in .poetics/ files, so an agent working through the MCP server sees an invalid file as poetics verify on the command line does (ADR 0033).",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M6HYTZKT9D85QBV9GNSR44Y8": "b3:a08aae35969126911157e8756c0b1c0e111eb793d3bb9af683062be00bd19124",
+        "01M5XDBC7RWXY5VAHMN3WYVYY4": "b3:a0f02318e4a5f8f3691bd22b64b26ac0771045780bcb7d6461804b7a2296398a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "docs": "What is behind in a scope: code with no version, units with no code, stale docs and notes, unresolved uses.",
