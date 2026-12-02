@@ -14,9 +14,11 @@ export const COMMANDS: readonly CommandSpec[] = [
   { name: "changes", usage: "poetics changes [from] [to] [--impact]", summary: "Every recorded change between two refs and why, grouped by commit, removals included" },
   { name: "impact", usage: "poetics impact [ref]", summary: "Components whose closure changed since a branch or commit" },
   { name: "diff", usage: "poetics diff <unit> <a> <b>", summary: "Semantic diff between two versions of a unit" },
-  { name: "verify", usage: "poetics verify [--since <ref>]", summary: "List unverified units, stale docs and unresolved edges, and unrecorded changes since a ref; non-zero exit for CI" },
+  { name: "verify", usage: "poetics verify [--since <ref>]", summary: "Validate .poetics/ against the schemas and store rules, and list unverified units, stale docs, unresolved edges and unrecorded changes since a ref; non-zero exit for CI" },
   { name: "coverage", usage: "poetics coverage", summary: "How much of the codebase .poetics/ covers, against policy thresholds" },
   { name: "hash", usage: "poetics hash <file>[#name]", summary: "The indexer's content and interface hashes for the units in a file, for recording a version" },
   { name: "rehash", usage: "poetics rehash [--write] [--agent <tool> [--model <id>]]", summary: "Replace provisional git: hashes with b3: ones by appending rehash versions (ADR 0014); a dry run without --write" },
+  { name: "uid", usage: "poetics uid [count]", summary: "Print new uids (ULIDs) for hand-written unit and note files" },
+  { name: "gotchas", usage: "poetics gotchas [--check]", summary: "Generate GOTCHAS.md from .poetics/notes/, or with --check exit 1 if it is out of date" },
   { name: "docs", usage: "poetics docs sync", summary: "Write stored docs into TSDoc and @component comments" },
 ];

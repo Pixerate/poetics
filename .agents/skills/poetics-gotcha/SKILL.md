@@ -5,6 +5,9 @@ description: Use when something in a Poetics repo cost you real time and is like
 
 # Record a gotcha as a note
 
+`poetics` is the Poetics CLI; run it through your package manager
+(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+
 This skill is for problems met: gotchas, workarounds and invariants. For
 assumptions, considerations and planned work, see `poetics-change` step 8.
 
@@ -27,7 +30,7 @@ by hand as below.
    If a test, validator rule or config setting can catch it cheaply, add that
    first and point the note's `check` at it. If the cause can be removed
    outright, do that and skip the note.
-4. **Write `.poetics/notes/<id>.json`** with an id from `pnpm mint-uid`:
+4. **Write `.poetics/notes/<id>.json`** with an id from `poetics uid`:
 
    ```json
    {
@@ -61,12 +64,12 @@ by hand as below.
      `observedAt` (the unit's latest `contentHash`) so the note is flagged for
      re-checking when the unit changes.
    - Link the decision, issue or commit behind it in `links`.
-5. **Regenerate and check:** `pnpm gotchas`, then `pnpm validate`. Commit the
+5. **Regenerate and check:** `poetics gotchas`, then `poetics verify`. Commit the
    note, `GOTCHAS.md` and the fix together.
 
 ## Keeping notes true
 
-- `pnpm validate` and `poetics_verify` warn when an anchored unit has a newer
+- `poetics verify` and `poetics_verify` warn when an anchored unit has a newer
   version than `observedAt`. Re-check the note: if it still holds, call
   `poetics_record_note` with `confirm` and its id (or update `observedAt` by
   hand); if not, retire it.

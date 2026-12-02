@@ -5,6 +5,9 @@ description: Use when tracking down a regression in a Poetics repo, to walk a co
 
 # Find the unit version that changed behaviour
 
+`poetics` is the Poetics CLI; run it through your package manager
+(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+
 The Poetics MCP server answers steps 2 and 3; without it, see the fallback.
 
 1. **Start from evidence:** the failing test, stack trace or bug report. Map
@@ -27,4 +30,4 @@ The Poetics MCP server answers steps 2 and 3; without it, see the fallback.
 **Fallback without the server:** follow `deps` in the failing unit's newest
 version in `.poetics/units/<uid>.json`, recursively, and read each unit's
 versions since the known-good commit (`git log` on the unit file shows when
-entries were added); `pnpm poetics changes <from>` lists the range.
+entries were added); `poetics changes <from>` lists the range.

@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { isUid } from "@poetics/core";
 import { COMMANDS } from "./commands.ts";
 import { VERSION, run } from "./run.ts";
 import { FN_A, makeGitRepo, write } from "./test-helpers.ts";
@@ -158,6 +159,16 @@ describe("poetics CLI", () => {
       expect(JSON.parse((await execIn(root, "verify", "--json", "--since", "HEAD")).out)).toMatchObject({ findings: [] });
     });
 
+    it("validates the store against the schemas it ships, and exits 1 on an invalid file", async () => {
+      const root = await repo();
+      await write(root, ".poetics/config.json", JSON.stringify({ ...JSON.parse(config), bogus: true }));
+      const result = await execIn(root, "verify");
+      expect(result.code).toBe(1);
+      expect(result.err).toMatch(/error: store: \.poetics\/config\.json: \/ must NOT have additional properties/);
+      const report = JSON.parse((await execIn(root, "verify", "--json")).out) as { findings: Array<{ kind: string; severity: string }> };
+      expect(report.findings[0]).toMatchObject({ kind: "store", severity: "error" });
+    });
+
     it("exits 2 for bad arguments and unknown refs", async () => {
       const root = await repo();
       expect(JSON.parse((await execIn(root, "verify", "--since", "--json")).err)).toMatchObject({ error: "usage" });
@@ -165,6 +176,69 @@ describe("poetics CLI", () => {
       const unknown = await execIn(root, "verify", "--since", "nope", "--json");
       expect(unknown.code).toBe(2);
       expect(JSON.parse(unknown.err)).toMatchObject({ error: "invalid-argument", command: "verify" });
+    });
+  });
+
+  describe("uid", () => {
+    it("prints one uid by default and as many as asked, distinct, as text or JSON", async () => {
+      const one = await exec("uid");
+      expect(one.code).toBe(0);
+      expect(isUid(one.out)).toBe(true);
+      const { uids } = JSON.parse((await exec("uid", "3", "--json")).out) as { uids: string[] };
+      expect(uids).toHaveLength(3);
+      expect(new Set(uids).size).toBe(3);
+      expect(uids.every(isUid)).toBe(true);
+    });
+
+    it("exits 2 for a count that is not a positive integer, or extra arguments", async () => {
+      for (const argv of [["0"], ["x"], ["1.5"], ["2", "3"]]) {
+        expect(JSON.parse((await exec("uid", ...argv, "--json")).err)).toMatchObject({ error: "usage", command: "uid" });
+      }
+    });
+  });
+
+  describe("gotchas", () => {
+    const UID = "01JB8K0000000000000000000A";
+    const note = {
+      id: "01JB8N0000000000000000000N",
+      kind: "gotcha",
+      area: "tooling",
+      title: "Thing breaks",
+      symptoms: ["boom"],
+      cause: "Because.",
+      fix: "Don't.",
+      anchors: { units: [{ uid: UID }] },
+      status: "active",
+      actor: { kind: "human" },
+    };
+    const repo = async () => {
+      const root = await makeGitRepo(UID);
+      await write(root, ".poetics/notes/01JB8N0000000000000000000N.json", JSON.stringify(note));
+      return root;
+    };
+
+    it("--check fails before GOTCHAS.md is written, then passes, and fails again after a hand edit", async () => {
+      const root = await repo();
+      const before = await execIn(root, "gotchas", "--check");
+      expect(before.code).toBe(1);
+      expect(before.err).toMatch(/out of date/);
+
+      expect((await execIn(root, "gotchas")).out).toBe("GOTCHAS.md written.");
+      const written = await readFile(join(root, "GOTCHAS.md"), "utf8");
+      expect(written).toContain("### Thing breaks");
+      expect(written).toContain("- **Applies to:** `a`");
+      expect(JSON.parse((await execIn(root, "gotchas", "--check", "--json")).out)).toEqual({ file: "GOTCHAS.md", status: "up-to-date" });
+
+      await writeFile(join(root, "GOTCHAS.md"), "# edited by hand\n");
+      expect((await execIn(root, "gotchas", "--check")).code).toBe(1);
+    });
+
+    it("finds this repository's GOTCHAS.md up to date with its notes", async () => {
+      expect((await exec("gotchas", "--check")).code).toBe(0);
+    });
+
+    it("exits 2 for unknown arguments", async () => {
+      expect(JSON.parse((await exec("gotchas", "--write", "--json")).err)).toMatchObject({ error: "usage", command: "gotchas" });
     });
   });
 

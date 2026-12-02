@@ -106,12 +106,36 @@
           "ref": "docs/decisions/0012-open-items-as-notes.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:717ca555a9db2dc4f79effddadae7f5d5435bbcdba106f92ace5ecd7b6a368c1",
+      "interfaceHash": "b3:0d248d5abacb7e4e6dd1f1b799ebecfa7b69f781e25e604b1c35ab14295db503",
+      "parent": "b3:6b3baa66b27064ae7c284e2c17ad40742b1da4cd889932f426268f1aa3e9c185",
+      "change": "interface",
+      "rationale": "Adds the store kind: poetics verify reports the store check's problems as findings of their own kind, so a reader can tell an invalid file from an unrecorded change (ADR 0033).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "tests": [
     {
       "file": "packages/cli/src/change.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/run.test.ts",
+      "via": "explicit",
+      "name": "validates the store against the schemas it ships, and exits 1 on an invalid file"
     }
   ],
   "lineage": [

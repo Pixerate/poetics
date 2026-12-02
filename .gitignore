@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Copied from schemas/ by the store's build (ADR 0033)
+packages/store/schemas/
 coverage/
 *.tsbuildinfo
 .svelte-kit/

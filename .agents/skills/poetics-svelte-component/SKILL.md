@@ -29,4 +29,4 @@ and of the component: give each its own rationale.
   mirrored in the unit's `docs`.
 - Svelte 4 components (`export let`, events, slots) stay supported; convert them
   only when the task asks, and record that as an `interface` change.
-- Follow `poetics-change` to record the unit, and run `pnpm check` (`sv check`).
+- Follow `poetics-change` to record the unit, and run `sv check`.

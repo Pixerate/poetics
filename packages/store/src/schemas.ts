@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { ErrorObject, ValidateFunction } from "ajv";
 
@@ -28,18 +29,46 @@ export interface StoreValidator {
   adapterResponse(value: unknown): ValidationResult;
 }
 
+/** The schema files a store is validated against, shipped in this package's `schemas/` (ADR 0033). */
+export const SCHEMA_FILES = [
+  "unit.schema.json",
+  "note.schema.json",
+  "config.schema.json",
+  "lock.schema.json",
+  "adapter-request.schema.json",
+  "adapter-response.schema.json",
+] as const;
+
 /** Reads the unit, note, config, lock and adapter protocol schemas from a directory. */
 export async function loadSchemaSet(dir: string): Promise<SchemaSet> {
   const read = async (name: string): Promise<object> => JSON.parse(await readFile(join(dir, name), "utf8")) as object;
-  const [unit, note, config, lock, adapterRequest, adapterResponse] = await Promise.all([
-    read("unit.schema.json"),
-    read("note.schema.json"),
-    read("config.schema.json"),
-    read("lock.schema.json"),
-    read("adapter-request.schema.json"),
-    read("adapter-response.schema.json"),
-  ]);
-  return { unit, note, config, lock, adapterRequest, adapterResponse };
+  const [unit, note, config, lock, adapterRequest, adapterResponse] = await Promise.all(SCHEMA_FILES.map(read));
+  return { unit: unit!, note: note!, config: config!, lock: lock!, adapterRequest: adapterRequest!, adapterResponse: adapterResponse! };
+}
+
+/**
+ * The schemas this package ships, so a repository that installs Poetics can validate its store.
+ * The build copies them to `schemas/` beside `dist/`; run from source in this repository, they
+ * are read from the repository's own `schemas/` instead.
+ */
+export async function bundledSchemaDir(): Promise<string> {
+  // src/ and dist/ both sit one level below package.json.
+  const packaged = fileURLToPath(new URL("../schemas/", import.meta.url));
+  const repository = fileURLToPath(new URL("../../../schemas/", import.meta.url));
+  for (const dir of [packaged, repository]) {
+    try {
+      await access(join(dir, SCHEMA_FILES[0]));
+      return dir;
+    } catch {
+      // Not here; try the next place.
+    }
+  }
+  throw new Error(`@poetics/store has no schemas: looked in ${packaged} and ${repository}`);
+}
+
+/** The schemas this package ships, loaded. */
+export async function loadBundledSchemaSet(): Promise<SchemaSet> {
+  return loadSchemaSet(await bundledSchemaDir());
 }
 
 export function createValidator(schemas: SchemaSet): StoreValidator {

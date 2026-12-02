@@ -32,6 +32,28 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6ab880784aa6d11e0f19dd9c13108293bf5607f82098b8d76456fe5c07396e1f",
+      "interfaceHash": "b3:526a0af53a9ff257bd04366928c350e6720a1b81c69fc075c3ac13bddcf5d298",
+      "parent": "b3:0f4fe7ccdf48941ba761e40a2d27f5862214eeba09318348ebac2d6aac454e69",
+      "change": "behaviour",
+      "rationale": "Stops copying the schemas and writing validate and mint-uid scripts beside the deployed CLI: the deployed @poetics/store ships its schemas, and poetics verify and poetics uid do those jobs (ADR 0033).",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:364f9e1fd743e92a85af07d82da88f1c119294a7ef048d10e2b76100d29f9f4c"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
+        }
+      ]
     }
   ],
   "docs": "Builds Poetics and deploys the CLI and MCP server, with their dependencies,\ninto `home`, outside the checkout: nothing on the agent's PATH or in its\nworkspace links back to where the tasks are (ADR 0031).",
@@ -39,6 +61,11 @@
     {
       "file": "scripts/lib/agent-eval.test.ts",
       "via": "static"
+    },
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "explicit",
+      "name": "runs a task with nothing in the workspace or on PATH leading into the checkout"
     }
   ]
 }

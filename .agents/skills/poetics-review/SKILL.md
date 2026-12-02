@@ -5,13 +5,16 @@ description: Use when reviewing a diff or pull request in a Poetics repo, to lis
 
 # Review a change with Poetics
 
+`poetics` is the Poetics CLI; run it through your package manager
+(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+
 1. **Read what was recorded.** Call `poetics_changes` with `from` set to the
    base branch (`origin/<base>`) and `impact: true`: every recorded change and
    its rationale per commit, interface changes and removals first, commits that
    recorded nothing, and the units the changes reach. Without the server, run
-   `pnpm poetics changes origin/<base>`.
-2. **Run the checks:** `pnpm validate` and
-   `pnpm poetics:check --since origin/<base>`. Any error blocks the review.
+   `poetics changes origin/<base>`.
+2. **Run the checks:** `poetics verify --since origin/<base>`. Any error
+   blocks the review.
    `poetics_verify` (with a path `scope` to narrow it) lists the same gaps
    from the server: `stale` code with no version, `untracked` exports,
    `missing` code, stale docs and notes, units with no linked tests, and

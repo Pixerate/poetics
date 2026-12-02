@@ -302,12 +302,12 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect(agents).toContain("## Poetics");
   });
 
-  it("prepares the arm with Poetics: store, skills, scripts, and the setup patch recorded at the baseline", async () => {
+  it("prepares the arm with Poetics: store, skills, no scripts, and the setup patch recorded at the baseline", async () => {
     const { fixture, task, tools } = await fixtureAndTask();
     const workspace = await prepareWorkspace(task, "with", { fixture, tools });
     try {
-      const pkg = JSON.parse(readFileSync(join(workspace.root, "package.json"), "utf8")) as { scripts: Record<string, string> };
-      expect(pkg.scripts).toEqual(tools.scripts);
+      // The skills name only poetics commands, so the fixture's package.json is left alone (ADR 0033).
+      expect(readFileSync(join(workspace.root, "package.json"), "utf8")).toBe(readFileSync(join(fixture, "package.json"), "utf8"));
       expect(existsSync(join(workspace.root, ".agents/skills/poetics-change/SKILL.md"))).toBe(true);
       expect(readFileSync(join(workspace.root, "src/total.ts"), "utf8")).toContain("b, 1)");
       const total = [...workspace.units.values()].find((u) => u.name === "total");
@@ -388,9 +388,10 @@ describe("deployTools and a deployed fixture", { timeout: DEPLOY_TIMEOUT_MS }, (
         `const fs = require("fs"); const { execFileSync } = require("child_process");`,
         `const f = "src/lib/format-price.ts"; fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("/ 1000", "/ 100"));`,
         `execFileSync("poetics", ["index", "--write", "--rationale", "Fix the regression: the total was ten times too small."]);`,
-        // The fix reverts formatPrice to its first version's hash, which validate accepts (ADR 0032).
-        `execFileSync("pnpm", ["validate"]);`,
-        `if (execFileSync("pnpm", ["--silent", "mint-uid", "2"], { encoding: "utf8" }).trim().split("\\n").length !== 2) process.exit(6);`,
+        // The fix reverts formatPrice to its first version's hash, which the store check accepts (ADR 0032).
+        // verify validates against the schemas the deployed @poetics/store ships (ADR 0033).
+        `execFileSync("poetics", ["verify"]);`,
+        `if (execFileSync("poetics", ["uid", "2"], { encoding: "utf8" }).trim().split("\\n").length !== 2) process.exit(6);`,
         `fs.writeFileSync("node_modules/svelte/EVAL_PROBE", "written by an agent");`,
       ].join("\n"),
     );
@@ -404,7 +405,6 @@ describe("deployTools and a deployed fixture", { timeout: DEPLOY_TIMEOUT_MS }, (
       expect(existsSync(probe)).toBe(false);
       expect(linksInto(result.workspace!, REPO_ROOT)).toEqual([]);
       for (const shim of ["poetics", "poetics-mcp"]) expect(readFileSync(join(tools.bin, shim), "utf8")).not.toContain(REPO_ROOT);
-      expect(Object.values(tools.scripts).join(" ")).not.toContain(REPO_ROOT);
     } finally {
       rmSync(probe, { force: true });
       rmSync(base, { recursive: true, force: true });

@@ -66,8 +66,9 @@ exec your-agent-cli --non-interactive "$prompt" >&2
 
 Both arms get an `AGENTS.md` asking the agent to run `pnpm check`. In the arm with Poetics,
 `poetics` and `poetics-mcp` are first on the command's `PATH`, and the workspace has a store,
-`.agents/skills/`, a Poetics section in `AGENTS.md`, and the `pnpm` scripts the skills name
-(`poetics`, `poetics:check`, `validate`, `mint-uid`).
+`.agents/skills/` and a Poetics section in `AGENTS.md`. The skills name only `poetics` commands
+([ADR 0033](../../docs/decisions/0033-skills-name-only-poetics-commands.md)), so the workspace
+gets no scripts of its own.
 
 ## Task format
 

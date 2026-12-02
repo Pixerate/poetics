@@ -4,7 +4,9 @@
 - Date: 2026-11-30
 - Revised: 2026-12-01, after review: workspaces are isolated from the
   checkout, both arms get an `AGENTS.md`, and the protocol states the agent's
-  `PATH`. See [Revisions](#revisions).
+  `PATH`. 2026-12-02: the workspace gets no scripts
+  ([ADR 0033](0033-skills-name-only-poetics-commands.md)). See
+  [Revisions](#revisions).
 
 ## Context
 
@@ -95,9 +97,7 @@ have to rebuild the path to use them.
 `node_modules` included, into a throwaway git repository, and writes an
 `AGENTS.md` that asks the agent to run `pnpm check`. In the `with` arm it runs
 `poetics init --write`, copies the skills to `.agents/skills/`, adds a Poetics
-section to `AGENTS.md`, and gives the workspace `poetics`, `poetics:check`,
-`validate` and `mint-uid` scripts, because the skills name them. Then it
-commits, applies the setup patch (in the `with` arm, recording it with
+section to `AGENTS.md`. Then it commits, applies the setup patch (in the `with` arm, recording it with
 `poetics index --write`), and commits the baseline. The `without` arm gets the
 same fixture, `AGENTS.md` and patch, and nothing from Poetics, so the arms
 differ only by Poetics and its instructions.
@@ -147,7 +147,8 @@ and arm, the results give the runs, how many passed every check, the
   scripts (`pnpm validate`, `pnpm mint-uid`, `pnpm poetics:check`). The
   harness provides them, but a repository that adopts Poetics does not have
   them. `poetics init --agents` has to provide them, or the skills have to
-  name `poetics` commands.
+  name `poetics` commands. [ADR 0033](0033-skills-name-only-poetics-commands.md)
+  chose the second.
 - The harness lives in `scripts/` beside the gate and the backfill eval, as
   `pnpm eval:tasks`. The `@poetics/evals` package in the plan waits until
   someone outside this repository needs to run it.
@@ -171,3 +172,7 @@ and arm, the results give the runs, how many passed every check, the
   per session. Only the `with` arm had an `AGENTS.md`, so the arms differed by
   more than Poetics; both now get one. The protocol now states the agent's
   `PATH`, the patterns' flavour and case, and the open questions.
+- 2026-12-02: The skills now name only `poetics` commands
+  ([ADR 0033](0033-skills-name-only-poetics-commands.md)), so the harness no
+  longer gives the workspace `poetics`, `poetics:check`, `validate` and
+  `mint-uid` scripts.
