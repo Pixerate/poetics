@@ -1,6 +1,6 @@
 # 0032. A revert is a new version, and may repeat an earlier content hash
 
-- Status: Proposed
+- Status: Accepted (2026-12-03)
 - Date: 2026-12-01
 
 ## Context

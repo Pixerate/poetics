@@ -1,6 +1,6 @@
 # 0024. A rehash also follows an adapter rule change
 
-- Status: Accepted (2026-11-19); amended by [0032](0032-reverts-repeat-a-content-hash.md) (proposed): a revert may also repeat an earlier `contentHash`, though not the one straight before it
+- Status: Accepted (2026-11-19); amended by [0032](0032-reverts-repeat-a-content-hash.md) (2026-12-03): a revert may also repeat an earlier `contentHash`, though not the one straight before it
 - Date: 2026-11-14
 
 ## Context
