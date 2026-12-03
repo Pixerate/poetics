@@ -1,6 +1,6 @@
 # 0033. The skills name only `poetics` commands, and the store package ships its schemas
 
-- Status: Proposed
+- Status: Accepted (2026-12-03)
 - Date: 2026-12-02
 
 ## Context
