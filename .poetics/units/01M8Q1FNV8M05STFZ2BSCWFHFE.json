@@ -33,6 +33,29 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b36a5656138f01a66cc7243e55fd90e0251c9cb8c55a3e4167caad5fb919040a",
+      "interfaceHash": "b3:d93b665b79d1e2ee5a0a0539fea7468ec0c1a20063b6164119436106d8b7c3a9",
+      "parent": "b3:bcbd1ec953198296f1d910047bcbd87b1afafd3caee1faf780c9f510cda8da06",
+      "change": "interface",
+      "rationale": "Takes the session's sandbox and says in results.md whether the agent ran in one. A run without one could read the tasks' checks, so its results are not comparable (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7FZ4Q6FYM10H92923": "b3:098e8f77908b70fb9b3adf6d8efef4de350d3da7d7ec3676c33f30d488bd7178",
+        "01M8Q1FNV8TE36J2SGNQ48XPXH": "b3:1406c3fca6b68c9f90fa6135ef7bedecb2fb7f74db05d33406e0167be14df4f7"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
   "docs": "results.md: one row per task and arm, the agent's label, and what is judged rather than scored.",

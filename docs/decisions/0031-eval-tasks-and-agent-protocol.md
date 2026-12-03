@@ -5,8 +5,9 @@
 - Revised: 2026-12-01, after review: workspaces are isolated from the
   checkout, both arms get an `AGENTS.md`, and the protocol states the agent's
   `PATH`. 2026-12-02: the workspace gets no scripts
-  ([ADR 0033](0033-skills-name-only-poetics-commands.md)). See
-  [Revisions](#revisions).
+  ([ADR 0033](0033-skills-name-only-poetics-commands.md)). 2026-12-03: the
+  agent runs in a sandbox that hides the checkout
+  ([ADR 0034](0034-eval-agent-sandbox.md)). See [Revisions](#revisions).
 
 ## Context
 
@@ -162,6 +163,8 @@ and arm, the results give the runs, how many passed every check, the
     like the agent and kept out of the pass rate, or stay with people? (#136)
   - Should the session folder hide the checkout's path entirely, for example
     by packing Poetics with `pnpm pack` instead of deploying it? (#135)
+    Answered by [ADR 0034](0034-eval-agent-sandbox.md): the path may still
+    appear, but the sandbox makes it lead nowhere.
 
 ## Revisions
 
@@ -176,3 +179,8 @@ and arm, the results give the runs, how many passed every check, the
   ([ADR 0033](0033-skills-name-only-poetics-commands.md)), so the harness no
   longer gives the workspace `poetics`, `poetics:check`, `validate` and
   `mint-uid` scripts.
+- 2026-12-03: The first runs with a real agent showed that an agent with a
+  shell can find the checkout by searching, whatever it is linked to, and read
+  a task's checks. The harness now runs the agent in a sandbox that hides the
+  checkout and the other eval folders, and strips the checkout from its
+  environment ([ADR 0034](0034-eval-agent-sandbox.md)).

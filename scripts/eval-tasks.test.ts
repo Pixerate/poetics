@@ -32,6 +32,8 @@ describe("parseAgentConfig", () => {
   it("accepts a label, a command and a timeout", () => {
     expect(parseAgentConfig({ label: "mine", command: ["run-agent", "--quiet"], timeoutSeconds: 60 })).toEqual({ label: "mine", command: ["run-agent", "--quiet"], timeoutSeconds: 60 });
     expect(parseAgentConfig({ label: "mine", command: ["run-agent"] })).toEqual({ label: "mine", command: ["run-agent"] });
+    expect(parseAgentConfig({ label: "mine", command: ["run-agent"], sandbox: false })).toEqual({ label: "mine", command: ["run-agent"], sandbox: false });
+    expect(parseAgentConfig({ label: "mine", command: ["run-agent"], env: ["AGENT_API_KEY"] })).toEqual({ label: "mine", command: ["run-agent"], env: ["AGENT_API_KEY"] });
   });
 
   it("refuses a config with no label, no command or a bad timeout", () => {
@@ -42,5 +44,8 @@ describe("parseAgentConfig", () => {
     expect(() => parseAgentConfig({ label: "x", command: "run agent" })).toThrow("needs a command");
     expect(() => parseAgentConfig({ label: "x", command: ["a", 1] })).toThrow("needs a command");
     expect(() => parseAgentConfig({ label: "x", command: ["a"], timeoutSeconds: 0 })).toThrow("timeoutSeconds");
+    expect(() => parseAgentConfig({ label: "x", command: ["a"], sandbox: "no" })).toThrow("sandbox must be true or false");
+    expect(() => parseAgentConfig({ label: "x", command: ["a"], env: "AGENT_API_KEY" })).toThrow("env must be");
+    expect(() => parseAgentConfig({ label: "x", command: ["a"], env: ["NOT A NAME"] })).toThrow("env must be");
   });
 });

@@ -54,6 +54,28 @@
           "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:5d6a1df46f478f4b1340704823980e45332dfa43a71f1a61eb038d6cb2e68a00",
+      "interfaceHash": "b3:526a0af53a9ff257bd04366928c350e6720a1b81c69fc075c3ac13bddcf5d298",
+      "parent": "b3:6ab880784aa6d11e0f19dd9c13108293bf5607f82098b8d76456fe5c07396e1f",
+      "change": "behaviour",
+      "rationale": "Returns the deploy folder as root, so the sandbox can let the agent run the deployed tools (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:bce09b50e6a6afd3cf5814a2515bb2df54d21685c662a45dc7cabcb76adcd4b5"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
   "docs": "Builds Poetics and deploys the CLI and MCP server, with their dependencies,\ninto `home`, outside the checkout: nothing on the agent's PATH or in its\nworkspace links back to where the tasks are (ADR 0031).",

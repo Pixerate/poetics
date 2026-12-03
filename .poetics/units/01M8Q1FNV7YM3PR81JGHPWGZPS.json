@@ -29,7 +29,32 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:09b7b803b6115a278b6d95084d4e124ddfe5dac63a1fb6569b34899d94e074a0",
+      "interfaceHash": "b3:a2e7657e9d0ca742262fb6f68221ff542e45aa0569ab03e0eafd756c8d832a37",
+      "parent": "b3:efd1a7e42e126b5550c19acee8312402bb1f025f23345a5ea6e6240332b38a79",
+      "change": "interface",
+      "rationale": "Adds sandbox (default on) and env. A real agent searched its way to a task's checks, and another printed the harness's environment, API key included, to its model; so the agent is sandboxed and gets only the variables the user names (ADR 0034).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
-  "docs": "The agent to run, from the user's config: a label for results and an argv run without a shell."
+  "docs": "The agent to run, from the user's config: a label for results and an argv run without a shell.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "explicit"
+    }
+  ]
 }

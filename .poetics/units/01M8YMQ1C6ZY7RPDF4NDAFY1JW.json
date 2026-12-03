@@ -1,0 +1,40 @@
+{
+  "uid": "01M8YMQ1C6ZY7RPDF4NDAFY1JW",
+  "kind": "function",
+  "framework": "none",
+  "name": "sandboxFor",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c95b4b79a52899fef3f293430610e7952247632dc6daf321f1feb20ad6197516",
+      "interfaceHash": "b3:9653cd6be27ee1885fb43823603b12db14335850a86a4e640d50e4085cb3aa11",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Decides whether a run is sandboxed: on macOS unless the agent config turns it off, and nowhere else yet, so results can say which runs were (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7YM3PR81JGHPWGZPS": "b3:09b7b803b6115a278b6d95084d4e124ddfe5dac63a1fb6569b34899d94e074a0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The sandbox the agent runs in on this platform, or undefined where there is none or the config turns it off (ADR 0034).",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}
