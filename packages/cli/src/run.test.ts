@@ -151,7 +151,18 @@ describe("poetics CLI", () => {
       const result = await execIn(root, "verify");
       expect(result.code).toBe(1);
       expect(result.err).toContain("error: stale: src/a.ts");
-      expect(result.out).toMatch(/1 code file\(s\), 0 unit file\(s\) changed; 1 error\(s\), 0 warning\(s\)/);
+      expect(result.out).toMatch(/1 code file\(s\), 0 unit file\(s\) changed; 1 error\(s\), 0 warning\(s\)\.$/);
+    });
+
+    it("says that warnings do not fail it, only when there are some", async () => {
+      const root = await repo();
+      expect((await execIn(root, "verify")).out).not.toMatch(/Warnings do not fail verify/);
+      // A TODO with no reference is a warning and nothing else.
+      await write(root, "src/a.ts", `${FN_A}\n// TODO: tidy\n`);
+      const result = await execIn(root, "verify");
+      expect(result.code).toBe(0);
+      expect(result.err).toMatch(/^warning: unreferenced-todo: src\/a\.ts: /);
+      expect(result.out).toMatch(/0 error\(s\), 1 warning\(s\)\. Warnings do not fail verify; each says what would clear it, and some may be left as they are\.$/);
     });
 
     it("emits the report as JSON and compares with --since", async () => {

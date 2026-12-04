@@ -159,7 +159,12 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
       }
     }
     if (!version.links || version.links.length === 0) {
-      findings.push({ severity: "warning", kind: "no-links", file, message: `${unit.name}: new version cites no issue, task, decision or plan section` });
+      findings.push({
+        severity: "warning",
+        kind: "no-links",
+        file,
+        message: `${unit.name}: new version cites no issue, task, decision or plan section; add the one it came from to the version's links, e.g. {"kind":"github-issue","ref":"#123"} (poetics_record_rationale takes links), or leave it if nothing tracked asked for the change`,
+      });
     }
     // Rehash rationale is the same for every unit by design.
     if (version.change !== "rehash" && (rationaleCounts.get(version.rationale) ?? 0) >= 3) {
@@ -167,19 +172,24 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
         severity: "warning",
         kind: "repeated-rationale",
         file,
-        message: `${unit.name}: the same rationale is used for ${rationaleCounts.get(version.rationale)} units; say what changed for this one`,
+        message: `${unit.name}: the same rationale is used for ${rationaleCounts.get(version.rationale)} units; say what changed for this one in its version's rationale (poetics_record_rationale)`,
       });
     }
     if (version.change === "behaviour" || version.change === "interface") {
       const tests = unit.tests ?? [];
       if (tests.length === 0) {
-        findings.push({ severity: "warning", kind: "unverified", file, message: `${unit.name}: ${version.change} change but the unit has no linked tests` });
+        findings.push({
+          severity: "warning",
+          kind: "unverified",
+          file,
+          message: `${unit.name}: ${version.change} change but the unit has no linked tests; write a test for it if there is none, and link it in the unit's tests (poetics_link_test)`,
+        });
       } else if (!tests.some((test) => changedPaths.has(test.file))) {
         findings.push({
           severity: "warning",
           kind: "unverified",
           file,
-          message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")})`,
+          message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")}); add a test for the change there, or link the test that covers it (poetics_link_test)`,
         });
       }
     }
@@ -191,7 +201,7 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
           severity: "warning",
           kind: "callers-not-updated",
           file,
-          message: `${unit.name}: ${version.change === "removed" ? "removed" : "interface changed"} but its dependent ${caller.name} got no version`,
+          message: `${unit.name}: ${version.change === "removed" ? "removed" : "interface changed"} but its dependent ${caller.name} got no version; check ${caller.name} still works with it, or leave it if it needed no change`,
         });
       }
     }

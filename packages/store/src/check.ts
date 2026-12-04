@@ -86,7 +86,7 @@ export async function checkStore(paths: StorePaths, validator: StoreValidator): 
     if (!removed) {
       for (const dep of Object.keys(unit.versions.at(-1)?.deps ?? {})) {
         const target = units.get(dep)?.unit;
-        if (target && isRemoved(target)) warning(file, `depends on ${target.name} (${dep}), which has been removed`);
+        if (target && isRemoved(target)) warning(file, `depends on ${target.name} (${dep}), which has been removed; stop using it, or record a version that says why it stays`);
       }
     }
     for (const entry of unit.lineage ?? []) {

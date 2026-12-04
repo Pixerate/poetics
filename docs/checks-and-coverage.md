@@ -46,15 +46,15 @@ before you commit.
 | `deleted-unit` | error | A unit file was deleted. Restore it and append a `removed` version instead ([ADR 0010](decisions/0010-removed-versions.md)). |
 | `missing-lineage` | error | A unit's name or location changed without a new `lineage` entry. |
 | `lone-match` | warning | `poetics index` paired a unit only because it was its file's one leftover unit on each side (`via: "lone"`, [ADR 0028](decisions/0028-lone-pair-in-a-file.md)). Check it is the same unit; if not, declare which is which with lineage ([ADR 0029](decisions/0029-inferred-lineage-says-how.md)). |
-| `no-links` | warning | A new version cites no issue, task, decision or plan section. |
+| `no-links` | warning | A new version cites no issue, task, decision or plan section. Add the one it came from to the version's `links`. Leave it if nothing tracked asked for the change. |
 | `repeated-rationale` | warning | Three or more new versions share one rationale. Say what changed for each unit. |
-| `unverified` | warning | A `behaviour` or `interface` version, but none of the unit's linked tests changed (or it has none). |
-| `callers-not-updated` | warning | An `interface` or `removed` version, but units depending on it got no version. |
+| `unverified` | warning | A `behaviour` or `interface` version, but none of the unit's linked tests changed (or it has none). Add a test for the change, or link the test that covers it. |
+| `callers-not-updated` | warning | An `interface` or `removed` version, but units depending on it got no version. Check each still works with it; leave it if it needed no change. |
 | `unreferenced-todo` | warning | The change adds a `TODO`, `FIXME` or `HACK` comment that references nothing. Write `TODO(#123)` for a tracker item or `TODO(note:<id>)` for a note ([ADR 0012](decisions/0012-open-items-as-notes.md)). |
 | `unchecked-assumption` | warning | The change records or edits an active `assumption` note with no `check`. Add the test, validator rule or command that would confirm or refute it. |
 | `changed-rehash` | error | A new `rehash` version, but the code changed since its parent, or its hash is not the code's. A rehash only re-records unchanged code ([ADR 0014](decisions/0014-rehash-versions.md), [ADR 0024](decisions/0024-rehash-after-rule-changes.md)). |
 
-Exit code 1 on any error. A unit whose latest version has a `b3:` hash is
+Exit code 1 on any error. Warnings never fail the check: each message says what would clear it, and some may be left as they are. A unit whose latest version has a `b3:` hash is
 compared with the hash of its normalised syntax tree, so formatting and
 comment-only edits never show as `stale`. A unit still on a provisional `git:`
 hash is compared with the hash of its raw text, as recorded before the rehash

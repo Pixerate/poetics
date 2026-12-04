@@ -244,7 +244,7 @@ describe("runAgent", () => {
     expect(result).toMatchObject({ ok: false, error: "timed out after 1 s" });
     expect(performance.now() - started).toBeLessThan(10_000);
     const pid = Number(readFileSync(join(root, "pid"), "utf8"));
-    expect(() => process.kill(pid, 0)).toThrow();
+    expect(await ended(pid)).toBe(true);
   });
 
   it("fails on a timeout, a missing program and an empty command", async () => {
@@ -256,6 +256,22 @@ describe("runAgent", () => {
     expect(await runAgent({ label: "t", command: [] }, request(root), { path: "" })).toEqual({ ok: false, error: "the agent command is empty", ms: 0, report: {} });
   });
 });
+
+/**
+ * Whether `pid` ends within five seconds. A killed process lingers as a zombie until whatever adopted it reaps
+ * it, which takes a moment, and signal 0 still reaches a zombie; on Linux, a zombie counts as ended.
+ */
+async function ended(pid: number): Promise<boolean> {
+  for (const until = performance.now() + 5_000; performance.now() < until; await new Promise((r) => setTimeout(r, 50))) {
+    try {
+      process.kill(pid, 0);
+      if (process.platform === "linux" && /^\d+ \(.*\) Z/.test(readFileSync(`/proc/${pid}/stat`, "utf8"))) return true;
+    } catch {
+      return true;
+    }
+  }
+  return false;
+}
 
 describe("the agent's sandbox and environment (ADR 0034)", () => {
   const darwin = process.platform === "darwin";

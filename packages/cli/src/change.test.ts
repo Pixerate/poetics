@@ -52,7 +52,22 @@ describe("checkChange", () => {
     const root = await makeGitRepo(UID);
     await write(root, "src/a.ts", `${FN_A2}\n`);
     await writeUnitFile(root, appendVersion(unitFor(UID, "a", FN_A), FN_A2, { links: [] }));
-    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual(["warning:no-links", "warning:unverified"]);
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(kinds(report)).toEqual(["warning:no-links", "warning:unverified"]);
+    // Each warning says what clears it, so an agent need not read the CLI's source to find out.
+    expect(report.findings[0]!.message).toMatch(/add the one it came from to the version's links, e\.g\. \{"kind":"github-issue","ref":"#123"\}.*or leave it if nothing tracked asked for the change$/);
+    expect(report.findings[1]!.message).toMatch(/none of its linked tests changed \(src\/a\.test\.ts\); add a test for the change there, or link the test that covers it \(poetics_link_test\)$/);
+  });
+
+  it("tells a behaviour change with no linked tests to write and link one", async () => {
+    const root = await makeGitRepo(UID);
+    await write(root, "src/a.ts", `${FN_A2}\n`);
+    await writeUnitFile(root, appendVersion(unitFor(UID, "a", FN_A, { tests: [] }), FN_A2));
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(kinds(report)).toEqual(["warning:unverified"]);
+    expect(report.findings[0]!.message).toBe(
+      "a: behaviour change but the unit has no linked tests; write a test for it if there is none, and link it in the unit's tests (poetics_link_test)",
+    );
   });
 
   it("flags new exports without units, including in new files", async () => {
@@ -99,7 +114,7 @@ describe("checkChange", () => {
     await writeUnitFile(root, appendVersion(unitFor(UID, "a", FN_A), "", { contentHash: REMOVED_CONTENT_HASH, change: "removed" }));
     const report = await checkChange(root, "HEAD", SCOPE);
     expect(kinds(report)).toEqual(["warning:callers-not-updated"]);
-    expect(report.findings[0]!.message).toBe("a: removed but its dependent b got no version");
+    expect(report.findings[0]!.message).toBe("a: removed but its dependent b got no version; check b still works with it, or leave it if it needed no change");
   });
 
   it("flags edits to earlier versions", async () => {
@@ -203,7 +218,9 @@ describe("checkChange", () => {
       unit.versions[0]!.rationale = "Misc changes";
       await writeUnitFile(root, unit);
     }
-    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual(Array(3).fill("warning:repeated-rationale"));
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(kinds(report)).toEqual(Array(3).fill("warning:repeated-rationale"));
+    expect(report.findings[0]!.message).toBe("c: the same rationale is used for 3 units; say what changed for this one in its version's rationale (poetics_record_rationale)");
   });
 
   describe("rehash versions", () => {
