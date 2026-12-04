@@ -2,14 +2,14 @@
 // `pnpm eval:tasks [--agent <config.json>] [--only id] [--arms with,without] [--runs N] [--keep] [--echo]`.
 // Runs each task in evals/tasks/ against its fixture through the configured agent command,
 // with and without Poetics, and writes evals/tasks/results.md and results.json.
-// The agent config (default evals/tasks/agent.json, gitignored) is {"label", "command", "timeoutSeconds"?}.
+// The agent config (default evals/tasks/agent.json, gitignored) is {"label", "command", "timeoutSeconds"?, "sandbox"?, "env"?}.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARMS, deployTools, formatResults, loadTasks, runTask, stageFixture, summarise } from "./lib/agent-eval.ts";
+import { ARMS, deployTools, formatResults, loadTasks, runTask, sandboxFor, stageFixture, summarise } from "./lib/agent-eval.ts";
 import type { AgentConfig, Arm, RunResult } from "./lib/agent-eval.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,7 +60,17 @@ export function parseAgentConfig(raw: unknown): AgentConfig {
   if (config.timeoutSeconds !== undefined && (typeof config.timeoutSeconds !== "number" || config.timeoutSeconds <= 0)) {
     throw new Error("timeoutSeconds must be a positive number");
   }
-  return { label: config.label, command: config.command, ...(config.timeoutSeconds !== undefined ? { timeoutSeconds: config.timeoutSeconds } : {}) };
+  if (config.sandbox !== undefined && typeof config.sandbox !== "boolean") throw new Error("sandbox must be true or false");
+  if (config.env !== undefined && (!Array.isArray(config.env) || config.env.some((name) => typeof name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)))) {
+    throw new Error("env must be an array of environment variable names");
+  }
+  return {
+    label: config.label,
+    command: config.command,
+    ...(config.timeoutSeconds !== undefined ? { timeoutSeconds: config.timeoutSeconds } : {}),
+    ...(config.sandbox !== undefined ? { sandbox: config.sandbox } : {}),
+    ...(config.env !== undefined ? { env: config.env } : {}),
+  };
 }
 
 if (import.meta.main) {
@@ -81,7 +91,10 @@ if (import.meta.main) {
     console.error(args.only ? `No task ${args.only}` : "No tasks");
     process.exit(2);
   }
-  // Poetics and the fixtures are deployed outside the checkout, so no workspace can reach the tasks (ADR 0031).
+  // Poetics and the fixtures are deployed outside the checkout, so no workspace can reach the tasks (ADR 0031),
+  // and the agent runs in a sandbox that hides the checkout where the platform has one (ADR 0034).
+  const sandbox = sandboxFor(agent);
+  if (!sandbox) console.error("The agent will run without a sandbox, so it can read the tasks' checks; results.md will say so (ADR 0034).");
   const session = await mkdtemp(join(tmpdir(), "poetics-eval-session-"));
   const results: Array<RunResult & { workspace?: string }> = [];
   try {
@@ -92,7 +105,7 @@ if (import.meta.main) {
       for (const arm of args.arms) {
         for (let run = 1; run <= args.runs; run++) {
           console.error(`${task.id} (${arm}, run ${run}/${args.runs})…`);
-          const result = await runTask(task, arm, run, agent, { fixture, tools, keep: args.keep, echo: args.echo });
+          const result = await runTask(task, arm, run, agent, { fixture, tools, checkout: REPO_ROOT, keep: args.keep, echo: args.echo });
           const failed = [...result.checks, ...result.poetics].filter((c) => !c.passed);
           console.error(`  ${result.passed ? "passed" : "failed"}${result.agent.error ? `: agent ${result.agent.error}` : ""}${failed.map((c) => `\n  ✗ ${c.name}${c.detail ? `: ${c.detail}` : ""}`).join("")}`);
           if (result.workspace) console.error(`  kept ${result.workspace}`);
@@ -107,7 +120,7 @@ if (import.meta.main) {
   const date = new Date().toISOString().slice(0, 10);
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
   const summaries = summarise(results);
-  const meta = { date, commit, agent: agent.label, runs: args.runs };
+  const meta = { date, commit, agent: agent.label, runs: args.runs, sandbox: sandbox ?? "none" };
   await writeFile(join(TASKS, "results.json"), `${JSON.stringify({ ...meta, command: agent.command, summaries, results }, null, 2)}\n`);
   await writeFile(join(TASKS, "results.md"), formatResults(summaries, tasks, meta));
   console.log(formatResults(summaries, tasks, meta));

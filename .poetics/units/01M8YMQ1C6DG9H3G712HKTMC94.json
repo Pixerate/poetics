@@ -1,0 +1,37 @@
+{
+  "uid": "01M8YMQ1C6DG9H3G712HKTMC94",
+  "kind": "function",
+  "framework": "none",
+  "name": "agentEnv",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:89c06b85fe4e7bf2cf5737e62efababf60b53b0a06d4607efecf7876886707ab",
+      "interfaceHash": "b3:83e0e687bbab7a2fccb00e18d25a5567c08cc3873fe74474355c60df9ff8e7bd",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "An agent printed its environment, including the API key and email of the session that started the harness, to its model; pnpm's INIT_CWD, npm_* and PATH also led an agent to the checkout. So only basic variables, the locale and those the config names pass, never one naming the checkout (ADR 0034).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The agent's environment: only the basic variables, the locale, and the ones\nthe agent config names, never anything that names the checkout. The\nharness's environment can hold credentials of whatever started it, and an\nagent that prints its environment sends them to its model. pnpm also points\n`INIT_CWD` and `npm_*` at the checkout and puts its `node_modules/.bin` on\nPATH, which would lead the agent straight to the tasks' checks (ADR 0034).",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

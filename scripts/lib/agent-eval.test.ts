@@ -8,6 +8,7 @@ import type { Unit } from "@poetics/core";
 import {
   AGENT_PROTOCOL,
   BASE_AGENTS_MD,
+  agentEnv,
   deployTools,
   formatResults,
   prepareWorkspace,
@@ -16,6 +17,8 @@ import {
   runAgent,
   runChecks,
   runTask,
+  sandboxFor,
+  sandboxProfile,
   sourceTools,
   stageFixture,
   summarise,
@@ -213,6 +216,36 @@ describe("runAgent", () => {
     expect(result).toMatchObject({ ok: false, error: "exited with 3: out of budget" });
   });
 
+  it("gives the agent only the basic environment and the variables its config names", async () => {
+    const root = await mkdtemp(join(tmpdir(), "poetics-eval-agent-"));
+    process.env.POETICS_EVAL_SECRET = "must not reach the agent";
+    process.env.POETICS_EVAL_NEEDED = "the agent's key";
+    try {
+      const script = `require("fs").writeFileSync("env.json", JSON.stringify(process.env));`;
+      const result = await runAgent({ label: "t", command: node(script), env: ["POETICS_EVAL_NEEDED"] }, request(root), { path: process.env.PATH ?? "" });
+      expect(result.ok).toBe(true);
+      const env = JSON.parse(readFileSync(join(root, "env.json"), "utf8")) as Record<string, string>;
+      expect(env.POETICS_EVAL_SECRET).toBeUndefined();
+      expect(env.POETICS_EVAL_NEEDED).toBe("the agent's key");
+      expect(env.HOME).toBe(process.env.HOME);
+    } finally {
+      delete process.env.POETICS_EVAL_SECRET;
+      delete process.env.POETICS_EVAL_NEEDED;
+    }
+  });
+
+  it("ends what the command started when it times out", async () => {
+    const root = await mkdtemp(join(tmpdir(), "poetics-eval-agent-"));
+    // A wrapper that starts its agent as a child, which holds the output open, and waits for it.
+    const agent = `const c = require("child_process").spawn(process.execPath, ["-e", "require('fs').writeFileSync('pid', String(process.pid)); setTimeout(() => {}, 60000)"], { stdio: "inherit" }); c.on("exit", () => {});`;
+    const started = performance.now();
+    const result = await runAgent({ label: "t", command: node(agent), timeoutSeconds: 1 }, request(root), { path: process.env.PATH ?? "" });
+    expect(result).toMatchObject({ ok: false, error: "timed out after 1 s" });
+    expect(performance.now() - started).toBeLessThan(10_000);
+    const pid = Number(readFileSync(join(root, "pid"), "utf8"));
+    expect(() => process.kill(pid, 0)).toThrow();
+  });
+
   it("fails on a timeout, a missing program and an empty command", async () => {
     const root = await mkdtemp(join(tmpdir(), "poetics-eval-agent-"));
     const slow = await runAgent({ label: "t", command: node("setTimeout(() => {}, 10000)"), timeoutSeconds: 0.2 }, request(root), { path: process.env.PATH ?? "" });
@@ -220,6 +253,85 @@ describe("runAgent", () => {
     const missing = await runAgent({ label: "t", command: ["/no/such/agent"] }, request(root), { path: "" });
     expect(missing.ok).toBe(false);
     expect(await runAgent({ label: "t", command: [] }, request(root), { path: "" })).toEqual({ ok: false, error: "the agent command is empty", ms: 0, report: {} });
+  });
+});
+
+describe("the agent's sandbox and environment (ADR 0034)", () => {
+  const darwin = process.platform === "darwin";
+
+  it("sandboxes on macOS unless the config turns it off", () => {
+    expect(sandboxFor({ label: "a", command: ["a"] }, "darwin")).toBe("sandbox-exec");
+    expect(sandboxFor({ label: "a", command: ["a"], sandbox: false }, "darwin")).toBeUndefined();
+    expect(sandboxFor({ label: "a", command: ["a"] }, "linux")).toBeUndefined();
+  });
+
+  it("writes a profile that hides some folders, then allows others back, quoting paths", () => {
+    const profile = sandboxProfile({ hide: ["/repo"], hidePrefixes: ["/tmp/eval."], allow: ["/tmp/run", '/tmp/a "b"'] });
+    expect(profile.split("\n")).toEqual([
+      "(version 1)",
+      "(allow default)",
+      '(deny file-read* file-write* (subpath "/repo") (regex "^/tmp/eval\\\\."))',
+      '(allow file-read* file-write* (subpath "/tmp/run") (subpath "/tmp/a \\"b\\""))',
+      '(allow file-read-metadata (literal "/tmp") (literal "/"))',
+    ]);
+  });
+
+  it("passes only the basic variables, the locale and the ones the config names, none naming the checkout", () => {
+    const env = agentEnv(
+      {
+        HOME: "/home/u",
+        LANG: "en_GB.UTF-8",
+        LC_ALL: "C",
+        SOME_API_KEY: "secret",
+        SOME_TOKEN: "secret",
+        AGENT_API_KEY: "needed",
+        INIT_CWD: "/repo",
+        npm_package_json: "/repo/package.json",
+        SHELL: "/repo/bin/sh",
+        USER: "u",
+        TERM: "/repository-not",
+        PATH: "/ignored",
+      },
+      { checkouts: ["/repo"], path: "/eval-bin:/repo/node_modules/.bin:/repo:/usr/bin::/repository/bin", tmp: "/run/tmp", pass: ["AGENT_API_KEY"] },
+    );
+    expect(env).toEqual({
+      HOME: "/home/u",
+      LANG: "en_GB.UTF-8",
+      LC_ALL: "C",
+      AGENT_API_KEY: "needed",
+      USER: "u",
+      TERM: "/repository-not",
+      PATH: "/eval-bin:/usr/bin:/repository/bin",
+      TMPDIR: "/run/tmp",
+    });
+  });
+
+  it.runIf(darwin)("keeps the agent out of the checkout and other eval folders, but not its own", async () => {
+    const home = await mkdtemp(join(tmpdir(), "poetics-eval-sandbox-"));
+    const tools = await mkdtemp(join(tmpdir(), "poetics-eval-sandbox-tools-"));
+    const other = await mkdtemp(join(tmpdir(), "poetics-eval-sandbox-other-"));
+    await mkdir(join(home, "work"));
+    await writeFile(join(tools, "tool.txt"), "tool");
+    await writeFile(join(other, "answer.txt"), "answer");
+    const tryRead = (path: string) => `(() => { try { return fs.readFileSync(${JSON.stringify(path)}, "utf8"); } catch (e) { return e.code; } })()`;
+    const script = [
+      `const fs = require("fs");`,
+      `const seen = { checkout: ${tryRead(join(REPO_ROOT, "evals/tasks/feature-sale-badge/task.json"))}, other: ${tryRead(join(other, "answer.txt"))}, tool: ${tryRead(join(tools, "tool.txt"))},`,
+      `  tmpdir: require("os").tmpdir(), init: process.env.INIT_CWD ?? null };`,
+      `fs.writeFileSync(require("path").join(seen.tmpdir, "scratch"), "ok");`,
+      // macOS tools such as mktemp ignore TMPDIR and write to the system temporary directory, which stays usable.
+      `require("child_process").execFileSync("/usr/bin/mktemp");`,
+      `fs.writeFileSync("seen.json", JSON.stringify(seen));`,
+    ].join("\n");
+    try {
+      const request: AgentRequest = { protocol: AGENT_PROTOCOL, task: { id: "t", kind: "feature" }, arm: "without", prompt: "Look.", workdir: join(home, "work") };
+      const result = await runAgent({ label: "t", command: node(script) }, request, { path: process.env.PATH ?? "", isolate: { checkout: REPO_ROOT, home, tools } });
+      expect(result.error).toBeUndefined();
+      const seen = JSON.parse(readFileSync(join(home, "work", "seen.json"), "utf8")) as Record<string, string | null>;
+      expect(seen).toEqual({ checkout: "EPERM", other: "EPERM", tool: "tool", tmpdir: join(realpathSync(home), "tmp"), init: null });
+    } finally {
+      for (const dir of [home, tools, other]) rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -267,7 +379,7 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
 
   it("sets up the arm with Poetics, runs the agent and scores both checks and the store", async () => {
     const { fixture, task, tools } = await fixtureAndTask();
-    const result = await runTask(task, "with", 1, { label: "fixer", command: fixer }, { fixture, tools });
+    const result = await runTask(task, "with", 1, { label: "fixer", command: fixer, sandbox: false }, { fixture, tools, checkout: REPO_ROOT });
     expect(result.agent).toMatchObject({ ok: true, report: { tokens: { input: 50, output: 5 } } });
     expect(result.checks).toEqual([{ name: "starts from zero", passed: true }]);
     expect(result.poetics).toEqual([
@@ -287,7 +399,7 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
         `fs.writeFileSync("src/total.ts", fs.readFileSync("src/total.ts", "utf8").replace("b, 1)", "b, 0)"));`,
       ].join("\n"),
     );
-    const result = await runTask(task, "without", 1, { label: "probe", command: probe }, { fixture, tools, keep: true });
+    const result = await runTask(task, "without", 1, { label: "probe", command: probe, sandbox: false }, { fixture, tools, checkout: REPO_ROOT, keep: true });
     expect(result.agent.ok).toBe(true);
     expect(result.poetics).toEqual([]);
     expect(result.passed).toBe(true);
@@ -296,7 +408,7 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
 
   it("gives the arm with Poetics the base AGENTS.md plus a Poetics section", async () => {
     const { fixture, task, tools } = await fixtureAndTask();
-    const result = await runTask(task, "with", 1, { label: "idle", command: node("") }, { fixture, tools, keep: true });
+    const result = await runTask(task, "with", 1, { label: "idle", command: node(""), sandbox: false }, { fixture, tools, checkout: REPO_ROOT, keep: true });
     const agents = readFileSync(join(result.workspace!, "AGENTS.md"), "utf8");
     expect(agents.startsWith(BASE_AGENTS_MD)).toBe(true);
     expect(agents).toContain("## Poetics");
@@ -332,7 +444,7 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
 
   it("fails a run whose agent did nothing, with the reasons", async () => {
     const { fixture, task, tools } = await fixtureAndTask();
-    const result = await runTask(task, "with", 1, { label: "idle", command: node("") }, { fixture, tools });
+    const result = await runTask(task, "with", 1, { label: "idle", command: node(""), sandbox: false }, { fixture, tools, checkout: REPO_ROOT });
     expect(result.passed).toBe(false);
     expect(result.checks[0]).toMatchObject({ passed: false, detail: expect.stringContaining("does not match") });
     expect(result.poetics[1]).toEqual({ name: "total gets a version naming the bug", passed: false, detail: "no version added" });
@@ -393,11 +505,13 @@ describe("deployTools and a deployed fixture", { timeout: DEPLOY_TIMEOUT_MS }, (
         `execFileSync("poetics", ["verify"]);`,
         `if (execFileSync("poetics", ["uid", "2"], { encoding: "utf8" }).trim().split("\\n").length !== 2) process.exit(6);`,
         `fs.writeFileSync("node_modules/svelte/EVAL_PROBE", "written by an agent");`,
+        // On macOS the deployed tools work in the sandbox, and the checkout is out of reach (ADR 0034).
+        `if (process.platform === "darwin") { let read = true; try { fs.readFileSync(${JSON.stringify(join(REPO_ROOT, "package.json"))}); } catch { read = false; } if (read) process.exit(7); }`,
       ].join("\n"),
     );
     let workspace: string | undefined;
     try {
-      const result = await runTask(task!, "with", 1, { label: "fixer", command: agent }, { fixture, tools, keep: true });
+      const result = await runTask(task!, "with", 1, { label: "fixer", command: agent }, { fixture, tools, checkout: REPO_ROOT, keep: true });
       workspace = result.workspace;
       expect(result.agent.error).toBeUndefined();
       expect(result.checks.every((c) => c.passed)).toBe(true);
@@ -434,11 +548,17 @@ describe("summarise and formatResults", () => {
 
   it("names the agent and lists what is judged rather than scored", () => {
     const summaries = summarise([run("with", true, 1500), run("without", false, 500)]);
-    const text = formatResults(summaries, [{ id: "t", judged: ["the agent names the cause"] } as EvalTask], { date: "2026-11-30", commit: "abcdef1234", agent: "local-agent", runs: 1 });
+    const text = formatResults(summaries, [{ id: "t", judged: ["the agent names the cause"] } as EvalTask], { date: "2026-11-30", commit: "abcdef1234", agent: "local-agent", runs: 1, sandbox: "sandbox-exec" });
     expect(text).toContain("agent **local-agent**");
     expect(text).toContain("`abcdef1`");
     expect(text).toContain("| t | with | 1/1 | 1/1 | — | 1.5 s |");
     expect(text).toContain("| t | without | 0/1 | — | — | 0.5 s |");
     expect(text).toContain("- t: the agent names the cause");
+    expect(text).toContain("in a sandbox (sandbox-exec) that hid the checkout");
+  });
+
+  it("says when the agent ran without a sandbox (ADR 0034)", () => {
+    const text = formatResults(summarise([run("with", true, 1500)]), [], { date: "2026-12-03", commit: "abcdef1234", agent: "local-agent", runs: 1, sandbox: "none" });
+    expect(text).toContain("**The agent ran without a sandbox, so it could read the tasks' checks**");
   });
 });

@@ -35,6 +35,35 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:2bdae16522c10b2b65c0cbba242ee6bb34e8633682b4e6214d0a6e9f7af8ea63",
+      "interfaceHash": "b3:cbf850c3c1d6a17215f650b3f5a285b571c82256f30d833216d66501fe9d428c",
+      "parent": "b3:239682f20e17b101f74099ece38d6168f1f8bfedf8576917b9689aeeb95baafb",
+      "change": "interface",
+      "rationale": "Gives the agent an allowlisted environment and, when isolated, its own TMPDIR and a sandbox-exec profile hiding the checkout and other eval folders. Runs it in its own process group and ends the group on timeout or exit: a wrapper's agent had run on long past the limit (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7YM3PR81JGHPWGZPS": "b3:09b7b803b6115a278b6d95084d4e124ddfe5dac63a1fb6569b34899d94e074a0",
+        "01M8Q1FNV74YG7CXDW15V96WQQ": "b3:a8285796d012a8b02d1fae3e611349945f7d60659848fae416a1e66d01be71d5",
+        "01M8Q1FNV7P2QJZWAYRVRTV4KP": "b3:a89c2ea119c779772902ca463af91ab49ba80dcf7701841c885c8f06904f63f1",
+        "01M8YMQ1C6HBFZM35TJV8AJ4E2": "b3:fc1640a976170ae29efecbbf4b43dd275a2f0ca56180506dfe38f369bba7e3b0",
+        "01M8YMQ1C6DG9H3G712HKTMC94": "b3:89c06b85fe4e7bf2cf5737e62efababf60b53b0a06d4607efecf7876886707ab",
+        "01M8Q1FNV8KWETBWH3N5JQ52FR": "b3:b56328451f78998e9802c825ca9d130c3652d9ec778551e892e2fd4fbd781304",
+        "01M8YMQ1C6ZY7RPDF4NDAFY1JW": "b3:c95b4b79a52899fef3f293430610e7952247632dc6daf321f1feb20ad6197516",
+        "01M8YMQ1C6BM6FE7BHT05521TN": "b3:d21e4fc701b3b83104fc61f70d7476d9b4c4af8ad4082b32e18e53c3844199aa"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
   "docs": "Runs the agent command once, with the request on stdin, in the workspace.",

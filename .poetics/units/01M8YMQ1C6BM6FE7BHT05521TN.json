@@ -1,0 +1,37 @@
+{
+  "uid": "01M8YMQ1C6BM6FE7BHT05521TN",
+  "kind": "function",
+  "framework": "none",
+  "name": "sandboxProfile",
+  "location": {
+    "file": "scripts/lib/agent-eval.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d21e4fc701b3b83104fc61f70d7476d9b4c4af8ad4082b32e18e53c3844199aa",
+      "interfaceHash": "b3:ab5fc6a20269efd40291b7bd722723824bc12acc92532d67d79e3cef4eb000f8",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Hides folders rather than allowing a list, because a runtime reads its own config from places Poetics cannot know (ADR 0023). Eval folders in the temp dir are hidden by prefix, not the whole dir, since macOS mktemp ignores TMPDIR; parents of allowed folders stay stat-able for Node's realpath (ADR 0034).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A macOS sandbox profile that hides the folders in `hide`, and every path\nstarting with one of `hidePrefixes`, apart from the folders in `allow`, from\nreading and writing. Everything else stays as the user's account has it, so\nthe agent's runtime keeps its own configuration and temporary files\n(ADR 0034). The last matching rule wins. The folders above an allowed one\nmay be stat-ed but not listed or read, since resolving a real path, as Node\ndoes for every script it runs, stats each of them.",
+  "tests": [
+    {
+      "file": "scripts/lib/agent-eval.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -31,8 +31,9 @@ local command. Commit a run deliberately, and only compare runs made by the same
 ## The agent command
 
 Poetics names no runtime or model ([ADR 0023](../../docs/decisions/0023-agent-runtimes.md)).
-`agent.json` gives a `label` for the results, a `command` run without a shell, and an
-optional `timeoutSeconds` (default 900). The command usually is a small wrapper script
+`agent.json` gives a `label` for the results, a `command` run without a shell, an
+optional `timeoutSeconds` (default 900), an optional `sandbox` (default `true`; see below), and an
+optional `env`: the names of environment variables the agent's runtime needs, such as its API key. The command usually is a small wrapper script
 around whatever agent CLI you use. It runs in the task's workspace and reads one request
 on stdin:
 
@@ -63,6 +64,30 @@ request=$(cat)
 prompt=$(printf '%s' "$request" | jq -r .prompt)
 exec your-agent-cli --non-interactive "$prompt" >&2
 ```
+
+## The sandbox
+
+An agent with a shell can read any file its user can, including the tasks' checks in this
+checkout. So on macOS the harness runs the agent command through `sandbox-exec`, with a profile
+that hides the checkout and every `poetics-eval-` folder in the system temporary directory, apart
+from the run's own folder and the deployed tools ([ADR 0034](../../docs/decisions/0034-eval-agent-sandbox.md)). Everything else,
+such as the agent's own configuration and the network, is as your account has it. The agent's
+`TMPDIR` is a folder inside its run.
+
+The agent's environment holds only `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `TERM`, `TZ`, the
+`LC_*` locale, `PATH` (without any folder inside the checkout), `TMPDIR`, and the variables
+`agent.json` lists in `env`. Nothing else from the shell that runs `pnpm eval:tasks` reaches the
+agent, so its credentials stay out of the agent's output and its model. If your agent's runtime
+reads a key from the environment, list it in `env`.
+
+When the agent times out or exits, the harness ends everything it started, so a wrapper's agent or
+an MCP server cannot outlive the run.
+
+Elsewhere, or with `"sandbox": false` in `agent.json`, the agent runs without a sandbox, and
+`results.md` says so. Don't compare those runs with sandboxed ones. The network stays open, and
+this repository is public, so still read what each run did before trusting its result.
+
+## What each arm gets
 
 Both arms get an `AGENTS.md` asking the agent to run `pnpm check`. In the arm with Poetics,
 `poetics` and `poetics-mcp` are first on the command's `PATH`, and the workspace has a store,

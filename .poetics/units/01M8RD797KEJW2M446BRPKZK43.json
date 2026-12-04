@@ -54,6 +54,28 @@
           "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b52820153f7aec22d009ab575e75b057ab22cabd22ffcea12f870d1f7d96856c",
+      "interfaceHash": "b3:526a0af53a9ff257bd04366928c350e6720a1b81c69fc075c3ac13bddcf5d298",
+      "parent": "b3:e1aad6eb2d31f33d176151213713db6910fcf448ddce3ee97a5878943df37a7a",
+      "change": "behaviour",
+      "rationale": "Returns its folder as root to fit PoeticsTools. Its tools run from the checkout, so tests that use them turn the sandbox off (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7RBS4RJECFNQHCFC6": "b3:bce09b50e6a6afd3cf5814a2515bb2df54d21685c662a45dc7cabcb76adcd4b5"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
   "docs": "Runs Poetics from this checkout's source. The shims and scripts lead into\nthe checkout, where the tasks and their answers are, so this is for the\nharness's own tests only (ADR 0031).",

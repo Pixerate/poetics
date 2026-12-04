@@ -3,10 +3,10 @@
 // scores each run with checks the harness runs itself. It names no runtime or
 // model (ADR 0023).
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { constants, existsSync } from "node:fs";
+import { constants, existsSync, mkdirSync, realpathSync } from "node:fs";
 import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import type { LineageKind, Unit } from "@poetics/core";
 import { parseUnit, readUnitFiles, storePaths } from "@poetics/store";
@@ -47,6 +47,10 @@ export interface AgentConfig {
   label: string;
   command: string[];
   timeoutSeconds?: number;
+  /** False runs the agent without the sandbox that hides the checkout (ADR 0034). Default true. */
+  sandbox?: boolean;
+  /** Names of environment variables the agent's runtime needs, such as its API key, passed on beside the basic ones (ADR 0034). */
+  env?: string[];
 }
 
 /** The version of the request format, so an agent command can refuse one it does not know. */
@@ -77,6 +81,8 @@ export interface PoeticsTools {
   cli: string[];
   /** The skills, copied to the workspace's `.agents/skills/`. */
   skills: string;
+  /** The folder the tools are deployed in, which the sandboxed agent may read (ADR 0034). */
+  root: string;
 }
 
 export interface CheckResult {
@@ -115,7 +121,7 @@ export async function sourceTools(repo: string, home: string): Promise<PoeticsTo
   const cli = [...node, join(repo, "packages/cli/src/bin.ts")];
   const bin = join(home, "bin");
   await writeShims(bin, { poetics: cli, "poetics-mcp": [...node, join(repo, "packages/mcp/src/bin.ts")] });
-  return { bin, cli, skills: join(repo, ".agents/skills") };
+  return { bin, cli, skills: join(repo, ".agents/skills"), root: home };
 }
 
 function pnpm(args: readonly string[], cwd: string): void {
@@ -137,7 +143,7 @@ export async function deployTools(repo: string, home: string): Promise<PoeticsTo
   const cli = [process.execPath, join(home, "cli", "dist", "bin.js")];
   const bin = join(home, "bin");
   await writeShims(bin, { poetics: cli, "poetics-mcp": [process.execPath, join(home, "mcp", "dist", "bin.js")] });
-  return { bin, cli, skills: join(home, "skills") };
+  return { bin, cli, skills: join(home, "skills"), root: home };
 }
 
 /**
@@ -327,24 +333,122 @@ export function parseAgentReport(stdout: string): AgentReport {
   return {};
 }
 
+/** The sandbox the agent runs in on this platform, or undefined where there is none or the config turns it off (ADR 0034). */
+export function sandboxFor(config: AgentConfig, platform: NodeJS.Platform = process.platform): "sandbox-exec" | undefined {
+  return config.sandbox !== false && platform === "darwin" ? "sandbox-exec" : undefined;
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const sbplString = (path: string) => `"${path.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+
+/**
+ * A macOS sandbox profile that hides the folders in `hide`, and every path
+ * starting with one of `hidePrefixes`, apart from the folders in `allow`, from
+ * reading and writing. Everything else stays as the user's account has it, so
+ * the agent's runtime keeps its own configuration and temporary files
+ * (ADR 0034). The last matching rule wins. The folders above an allowed one
+ * may be stat-ed but not listed or read, since resolving a real path, as Node
+ * does for every script it runs, stats each of them.
+ */
+export function sandboxProfile(paths: { hide: readonly string[]; hidePrefixes?: readonly string[]; allow: readonly string[] }): string {
+  const parents = new Set<string>();
+  for (const path of paths.allow) {
+    for (let at = dirname(path); at !== dirname(at); at = dirname(at)) parents.add(at);
+    parents.add("/");
+  }
+  const rule = (kind: string, paths: Iterable<string>) => [...paths].map((p) => `(${kind} ${sbplString(p)})`).join(" ");
+  return [
+    "(version 1)",
+    "(allow default)",
+    `(deny file-read* file-write* ${[rule("subpath", paths.hide), ...(paths.hidePrefixes ?? []).map((p) => `(regex ${sbplString(`^${escapeRegExp(p)}`)})`)].join(" ")})`,
+    `(allow file-read* file-write* ${rule("subpath", paths.allow)})`,
+    `(allow file-read-metadata ${rule("literal", parents)})`,
+  ].join("\n");
+}
+
+/** What every agent gets from the harness's environment, whatever its runtime: who and where the user is, and how to print. */
+export const BASE_AGENT_ENV: readonly string[] = ["HOME", "USER", "LOGNAME", "SHELL", "LANG", "TERM", "TZ"];
+
+/**
+ * The agent's environment: only the basic variables, the locale, and the ones
+ * the agent config names, never anything that names the checkout. The
+ * harness's environment can hold credentials of whatever started it, and an
+ * agent that prints its environment sends them to its model. pnpm also points
+ * `INIT_CWD` and `npm_*` at the checkout and puts its `node_modules/.bin` on
+ * PATH, which would lead the agent straight to the tasks' checks (ADR 0034).
+ */
+export function agentEnv(env: NodeJS.ProcessEnv, options: { checkouts: readonly string[]; path: string; tmp?: string; pass?: readonly string[] }): NodeJS.ProcessEnv {
+  // A value names the checkout when its path appears whole, not as the start of a longer name.
+  const names = (value: string) =>
+    options.checkouts.some((c) => {
+      for (let at = value.indexOf(c); at !== -1; at = value.indexOf(c, at + 1)) if (!/[\w.-]/.test(value[at + c.length] ?? "")) return true;
+      return false;
+    });
+  const inside = (dir: string) => options.checkouts.some((c) => dir === c || dir.startsWith(c + sep));
+  const pass = new Set([...BASE_AGENT_ENV, ...(options.pass ?? [])]);
+  const result: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (value === undefined || name === "PATH" || !(pass.has(name) || /^LC_/.test(name)) || names(value)) continue;
+    result[name] = value;
+  }
+  result.PATH = options.path.split(":").filter((dir) => dir !== "" && !inside(dir)).join(":");
+  if (options.tmp !== undefined) result.TMPDIR = options.tmp;
+  return result;
+}
+
+/** What the agent may not see, and the folders it works in, for the sandbox (ADR 0034). */
+export interface Isolation {
+  /** The checkout, which holds every task's checks. */
+  checkout: string;
+  /** The run's own folder, holding the workspace; the agent's TMPDIR goes in it. */
+  home: string;
+  /** The deployed tools. */
+  tools: string;
+}
+
 /** Runs the agent command once, with the request on stdin, in the workspace. */
 export function runAgent(
   config: AgentConfig,
   request: AgentRequest,
-  options: { path: string; echo?: boolean },
+  options: { path: string; echo?: boolean; isolate?: Isolation },
 ): Promise<{ ok: boolean; error?: string; ms: number; report: AgentReport }> {
-  const [program, ...args] = config.command;
-  if (!program) return Promise.resolve({ ok: false, error: "the agent command is empty", ms: 0, report: {} });
+  if (config.command.length === 0) return Promise.resolve({ ok: false, error: "the agent command is empty", ms: 0, report: {} });
+  let command = config.command;
+  let env = agentEnv(process.env, { checkouts: [], path: options.path, pass: config.env ?? [] });
+  if (options.isolate) {
+    const real = (path: string) => realpathSync(path);
+    const { checkout, home, tools } = options.isolate;
+    const tmp = join(real(home), "tmp");
+    mkdirSync(tmp, { recursive: true });
+    env = agentEnv(process.env, { checkouts: [...new Set([checkout, real(checkout)])], path: options.path, tmp, pass: config.env ?? [] });
+    if (sandboxFor(config) === "sandbox-exec") {
+      // Every eval folder in the temporary directory, which holds other runs' workspaces and the staged fixtures.
+      // Not the whole directory: macOS tools such as mktemp write there whatever TMPDIR says.
+      const profile = sandboxProfile({ hide: [real(checkout)], hidePrefixes: [join(real(tmpdir()), "poetics-eval-")], allow: [real(home), real(tools)] });
+      command = ["/usr/bin/sandbox-exec", "-p", profile, ...config.command];
+    }
+  }
+  const [program, ...args] = command as [string, ...string[]];
   const timeoutMs = (config.timeoutSeconds ?? 900) * 1000;
   const started = performance.now();
   return new Promise((done) => {
-    const child = spawn(program, args, { cwd: request.workdir, env: { ...process.env, PATH: options.path }, stdio: ["pipe", "pipe", "pipe"] });
+    // Its own process group, so a timeout ends whatever the command started too, not only the command:
+    // a wrapper's agent would otherwise run on, holding the output open, long after the limit.
+    const child = spawn(program, args, { cwd: request.workdir, env, stdio: ["pipe", "pipe", "pipe"], detached: true });
+    const killGroup = () => {
+      try {
+        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // The group has already gone.
+      }
+    };
     let out = "";
     let err = "";
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGKILL");
+      killGroup();
     }, timeoutMs);
     child.stdout.on("data", (chunk: Buffer) => (out += chunk));
     child.stderr.on("data", (chunk: Buffer) => {
@@ -357,6 +461,8 @@ export function runAgent(
       done({ ok, ms, report: parseAgentReport(out), ...(error ? { error } : {}) });
     };
     child.on("error", (error) => finish(false, error.message));
+    // Once the command is done, anything it left running, such as an MCP server, goes too.
+    child.on("exit", killGroup);
     child.on("close", (code) => {
       if (timedOut) return finish(false, `timed out after ${config.timeoutSeconds ?? 900} s`);
       if (code !== 0) return finish(false, `exited with ${code}${err.trim() ? `: ${err.trim().split("\n").at(-1)}` : ""}`);
@@ -446,7 +552,7 @@ export async function runTask(
   arm: Arm,
   run: number,
   agent: AgentConfig,
-  options: { fixture: string; tools: PoeticsTools; keep?: boolean; echo?: boolean },
+  options: { fixture: string; tools: PoeticsTools; checkout: string; keep?: boolean; echo?: boolean },
 ): Promise<RunResult & { workspace?: string }> {
   const workspace = await prepareWorkspace(task, arm, options);
   try {
@@ -458,7 +564,8 @@ export async function runTask(
       workdir: workspace.root,
       ...(arm === "with" ? { mcp: { command: [join(options.tools.bin, "poetics-mcp")] } } : {}),
     };
-    const result = await runAgent(agent, request, { path: workspace.path, ...(options.echo ? { echo: true } : {}) });
+    const isolate = { checkout: options.checkout, home: workspace.home, tools: options.tools.root };
+    const result = await runAgent(agent, request, { path: workspace.path, isolate, ...(options.echo ? { echo: true } : {}) });
     const checks = await runChecks(task.checks, workspace.root);
     const poetics = arm === "with" ? await checkExpectations(task.poetics ?? [], workspace, options.tools) : [];
     return {
@@ -511,11 +618,19 @@ export function summarise(results: readonly RunResult[]): Summary[] {
 }
 
 /** results.md: one row per task and arm, the agent's label, and what is judged rather than scored. */
-export function formatResults(summaries: readonly Summary[], tasks: readonly EvalTask[], meta: { date: string; commit: string; agent: string; runs: number }): string {
+export function formatResults(
+  summaries: readonly Summary[],
+  tasks: readonly EvalTask[],
+  meta: { date: string; commit: string; agent: string; runs: number; sandbox: string },
+): string {
+  const sandbox =
+    meta.sandbox === "none"
+      ? " **The agent ran without a sandbox, so it could read the tasks' checks** (ADR 0034)."
+      : ` The agent ran in a sandbox (${meta.sandbox}) that hid the checkout.`;
   const lines = [
     "# Eval task results",
     "",
-    `${meta.date}, Poetics at \`${meta.commit.slice(0, 7)}\`, agent **${meta.agent}**, ${meta.runs} run(s) per task and arm. Results from different agents are not comparable.`,
+    `${meta.date}, Poetics at \`${meta.commit.slice(0, 7)}\`, agent **${meta.agent}**, ${meta.runs} run(s) per task and arm. Results from different agents are not comparable.${sandbox}`,
     "",
     "| Task | Arm | Passed | Poetics expectations | Mean tokens | Mean time |",
     "| --- | --- | --- | --- | --- | --- |",

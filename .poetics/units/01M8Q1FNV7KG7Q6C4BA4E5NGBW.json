@@ -32,6 +32,28 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:9d3f61db8acdde90eb8f90fbee106e6876d757bf83d9ce469615b11d8624e1f1",
+      "interfaceHash": "b3:668366066244fd791ffe3ce14414db95938113875b008521b0da28dbace14267",
+      "parent": "b3:316ef9ae42958808fb4e3a33321f437060a7636f4bd8cdac4ee785ada0382571",
+      "change": "behaviour",
+      "rationale": "Accepts an optional sandbox boolean, to run an agent without the sandbox that hides the checkout, and an optional env list of variable names the agent's runtime needs; rejects other types (ADR 0034).",
+      "deps": {
+        "01M8Q1FNV7YM3PR81JGHPWGZPS": "b3:09b7b803b6115a278b6d95084d4e124ddfe5dac63a1fb6569b34899d94e074a0"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0034-eval-agent-sandbox.md"
+        }
+      ]
     }
   ],
   "docs": "The agent config, checked: a label and a non-empty argv of strings.",
