@@ -10,7 +10,7 @@ import { adaptersFor, indexReport, readTextsWith, readsAny } from "./adapters.ts
 import type { AdaptedUnit, CodeAdapter } from "./adapters.ts";
 import { REMOVED_CONTENT_HASH, isRemoved, matchIdentities, mintUid } from "@poetics/core";
 import type { Actor, ChangeClass, CodeUnit, Hash, LineageDeclaration, LineageEntry, Link, QueuedMatch, RejectedDeclaration, TrackedUnit, Unit, Version } from "@poetics/core";
-import { appendVersion, createMatcher, createUnit, filesInScope, parseUnit, readUnitFiles, reclassifyUnit, relinkTests, relocateUnit, storePaths } from "@poetics/store";
+import { appendVersion, createMatcher, createUnit, filesInScope, linkTest, parseUnit, readUnitFiles, reclassifyUnit, relinkTests, relocateUnit, storePaths } from "@poetics/store";
 import type { PoeticsConfig, StoreLayout } from "@poetics/store";
 import { changesSince, git, showAt } from "./git.ts";
 import { rulesRehash } from "./rehash.ts";
@@ -59,6 +59,13 @@ export interface PlannedRelink {
   tests: Array<{ from: string; to: string }>;
 }
 
+/** A test file added or changed since the base that names a unit already recorded beside it: a new static link. */
+export interface PlannedLink {
+  uid: string;
+  key: string;
+  test: string;
+}
+
 export interface IndexPlan {
   /** The commit the code was compared with; null in a repository with no commits yet. */
   base: string | null;
@@ -73,6 +80,7 @@ export interface IndexPlan {
   created: Unit[];
   removed: PlannedVersion[];
   relinks: PlannedRelink[];
+  linked: PlannedLink[];
   reclassified: PlannedReclassification[];
   queued: QueuedMatch[];
   /** Declarations the code disagrees with, and why. Nothing is written for them. */
@@ -100,7 +108,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     .sort((a, b) => (a.uid < b.uid ? -1 : 1));
   const units = live.filter((unit) => indexable(unit.location.file));
 
-  const plan: IndexPlan = { base, rationale, fresh: 0, moves: [], versions: [], created: [], removed: [], relinks: [], reclassified: [], queued: [], rejected: [] };
+  const plan: IndexPlan = { base, rationale, fresh: 0, moves: [], versions: [], created: [], removed: [], relinks: [], linked: [], reclassified: [], queued: [], rejected: [] };
   if (notRead.length > 0) plan.notRead = [...notRead].sort();
   // A declared unit goes through matching even when its old place still has code, as a split's original does.
   const declared = new Set((options.declarations ?? []).flatMap((declaration) => declaration.uids));
@@ -262,11 +270,23 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     const key = movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`;
     plan.relinks.push({ uid: unit.uid, key, tests: files.map((from) => ({ from, to: renamed.get(from)! })) });
   }
+  // 5. A test file added or edited since the base, beside a unit it names, is linked the way a new unit's is:
+  // writing the test is how a change gets one, and nothing else would link it.
+  const touched = new Set((since?.changes ?? []).filter((change) => change.status !== "D").map((change) => change.path));
+  const removedNow = new Set(plan.removed.map((entry) => entry.uid));
+  for (const unit of units) {
+    if (removedNow.has(unit.uid)) continue;
+    const key = movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`;
+    const test = siblingTest(root, key.slice(0, key.lastIndexOf("#")), unit.name);
+    if (test === undefined || !touched.has(test) || (unit.tests ?? []).some((link) => link.file === test)) continue;
+    plan.linked.push({ uid: unit.uid, key, test });
+  }
   const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
   plan.moves.sort(byKey);
   plan.versions.sort(byKey);
   plan.removed.sort(byKey);
   plan.relinks.sort(byKey);
+  plan.linked.sort(byKey);
   plan.reclassified.sort(byKey);
   plan.created.sort((a, b) => byKey({ key: `${a.location.file}#${a.name}` }, { key: `${b.location.file}#${b.name}` }));
   return plan;
@@ -280,8 +300,9 @@ export async function applyIndex(root: string, plan: IndexPlan, actor: Actor, la
   for (const { uid, version } of [...plan.versions, ...plan.removed]) await appendVersion(ctx, uid, { ...version, actor });
   for (const unit of plan.created) await createUnit(ctx, unit, layout);
   for (const { uid, tests } of plan.relinks) await relinkTests(ctx, uid, new Map(tests.map(({ from, to }) => [from, to])));
+  for (const { uid, test } of plan.linked) await linkTest(ctx, uid, { file: test, via: "static" });
   for (const { uid, to } of plan.reclassified) await reclassifyUnit(ctx, uid, to);
-  return new Set([...plan.moves, ...plan.versions, ...plan.removed, ...plan.relinks, ...plan.reclassified].map((entry) => entry.uid)).size + plan.created.length;
+  return new Set([...plan.moves, ...plan.versions, ...plan.removed, ...plan.relinks, ...plan.linked, ...plan.reclassified].map((entry) => entry.uid)).size + plan.created.length;
 }
 
 /** The plan for people: one line per unit, then a summary. `written` is set after a write. */
@@ -294,12 +315,13 @@ export function formatIndexPlan(plan: IndexPlan, written?: number): string {
   for (const unit of plan.created) lines.push(`+ ${unit.location.file}#${unit.name} (${unit.kind}, new uid ${unit.uid})`);
   for (const { key } of plan.removed) lines.push(`- ${key} removed`);
   for (const { key, tests } of plan.relinks) lines.push(`= ${key} tests: ${tests.map(({ from, to }) => `${from} -> ${to}`).join(", ")}`);
+  for (const { key, test } of plan.linked) lines.push(`= ${key} tests: + ${test}`);
   for (const { key, from, to } of plan.reclassified) lines.push(`* ${key} ${from.kind} (${from.framework}) -> ${to.kind} (${to.framework})`);
   for (const q of plan.queued) lines.push(`? ${q.reason}: ${q.uids.join(", ")} -> ${q.keys.join(", ")}; declare which is which with lineage (poetics-refactor)`);
   for (const file of plan.notRead ?? []) lines.push(`! ${file} not read by its adapter; its units are left as they were`);
   for (const r of plan.rejected) lines.push(`! declared ${r.declaration.kind} of ${r.declaration.uids.join(", ")} rejected: ${r.reason}`);
   if (plan.rationale === undefined && needsRationale(plan)) lines.push("No rationale yet: pass --rationale, or commit with a message first.");
-  const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.reclassified.length} reclassified, ${plan.queued.length} queued, ${plan.fresh} up to date`;
+  const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.linked.length} linked, ${plan.reclassified.length} reclassified, ${plan.queued.length} queued, ${plan.fresh} up to date`;
   lines.push(written === undefined ? `Would record: ${counts}. Run with --write to record it.` : `Recorded ${written} unit file(s): ${counts}.`);
   return lines.join("\n");
 }
@@ -343,6 +365,7 @@ export async function declareLineage(
     created: plan.created.filter((unit) => unit.lineage?.some((entry) => entry.kind === "split" && entry.uids?.some((uid) => uids.has(uid)))),
     removed: plan.removed.filter((entry) => entry.mergedInto !== undefined && uids.has(entry.uid)),
     relinks: [],
+    linked: [],
     reclassified: plan.reclassified.filter((entry) => uids.has(entry.uid)),
     queued: [],
   };
@@ -371,12 +394,19 @@ function newUnit(root: string, uid: string, at: AdaptedUnit): Unit {
     versions: [{ contentHash: at.contentHash, interfaceHash: at.interfaceHash, parent: null, change: "created", actor: { kind: "human" }, rationale: "" }],
   };
   if (at.docs !== undefined) unit.docs = at.docs;
-  // A sibling test file that names the unit is a static link, the convention AGENTS.md asks for.
-  const test = at.span.file.replace(/\.(tsx?|mts|cts)$/, ".test.$1");
-  if (test !== at.span.file && existsSync(join(root, test)) && readFileSync(join(root, test), "utf8").includes(at.name)) {
-    unit.tests = [{ file: test, via: "static" }];
-  }
+  const test = siblingTest(root, at.span.file, at.name);
+  if (test !== undefined) unit.tests = [{ file: test, via: "static" }];
   return unit;
+}
+
+/**
+ * The test file beside `file` (`a.ts` -> `a.test.ts`, `A.svelte` -> `A.test.ts`) when it exists and names `name`:
+ * a static link, the convention AGENTS.md asks for.
+ */
+function siblingTest(root: string, file: string, name: string): string | undefined {
+  const test = file.endsWith(".svelte") ? file.replace(/\.svelte$/, ".test.ts") : file.replace(/\.(tsx?|mts|cts)$/, ".test.$1");
+  if (test === file || !existsSync(join(root, test))) return undefined;
+  return readFileSync(join(root, test), "utf8").includes(name) ? test : undefined;
 }
 
 /** `since` resolved to a commit with the files changed from it, or null when it is `HEAD` and nothing is committed yet. */

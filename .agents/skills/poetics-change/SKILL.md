@@ -21,7 +21,10 @@ classified `behaviour`; say so in the rationale). The steps below are what it
 does, and what to do by hand.
 
 1. **Make the code change**, and add or update unit tests for it. Every change
-   ships with tests (see `AGENTS.md`).
+   ships with tests (see `AGENTS.md`). A test file beside the unit that names
+   it (`a.ts` and `a.test.ts`, `A.svelte` and `A.test.ts`) is linked by
+   `poetics index`; link a test anywhere else in the unit's `tests` with
+   `"via": "explicit"`.
 2. **Classify it** for each unit you touched:
    - `interface` — the public signature changed (parameters, return type,
      props, events, snippets, default prop values). Breaking for callers.

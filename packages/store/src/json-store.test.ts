@@ -127,8 +127,35 @@ describe("appendVersion", () => {
 describe("validated writes", () => {
   it("are stubs until phase 2", () => {
     const ctx = { paths: storePaths("/repo"), actor: { kind: "human" } as const };
-    expect(() => linkTest(ctx, UID_A, { file: "a.test.ts", via: "explicit" })).toThrow(NotImplementedError);
     expect(() => setDocs(ctx, UID_A, "docs", hash("1"))).toThrow(NotImplementedError);
+  });
+});
+
+describe("linkTest", () => {
+  const human = { kind: "human" } as const;
+
+  it("adds a link after the unit's others, leaving its versions as they are", async () => {
+    const existing = { file: "src/other.test.ts", via: "explicit" as const };
+    const root = await makeRepo([makeUnit(UID_A, { tests: [existing] })]);
+    await linkTest({ paths: storePaths(root), actor: human }, UID_A, { file: "src/a.test.ts", via: "static" });
+    const unit = await readUnit(storePaths(root), UID_A);
+    expect(unit.tests).toEqual([existing, { file: "src/a.test.ts", via: "static" }]);
+    expect(unit.versions).toEqual(makeUnit(UID_A).versions);
+  });
+
+  it("links a unit with no tests, and writes nothing for a link it already has", async () => {
+    const root = await makeRepo([makeUnit(UID_A)]);
+    const ctx = { paths: storePaths(root), actor: human };
+    await linkTest(ctx, UID_A, { file: "src/a.test.ts", via: "static" });
+    await linkTest(ctx, UID_A, { file: "src/a.test.ts", via: "explicit" });
+    expect((await readUnit(storePaths(root), UID_A)).tests).toEqual([{ file: "src/a.test.ts", via: "static" }]);
+  });
+
+  it("refuses a removed unit", async () => {
+    const removed = makeUnit(UID_B);
+    removed.versions.push({ contentHash: REMOVED_CONTENT_HASH, provisional: true, parent: removed.versions[0]!.contentHash, change: "removed", actor: human, rationale: "Gone." });
+    const root = await makeRepo([removed]);
+    await expect(linkTest({ paths: storePaths(root), actor: human }, UID_B, { file: "src/b.test.ts", via: "static" })).rejects.toThrow("its latest version is removed");
   });
 });
 

@@ -76,6 +76,37 @@
           "ref": "docs/plan.md#mcp-server-poeticsmcp"
         }
       ]
+    },
+    {
+      "contentHash": "b3:63e815da06da694d128b8252437b5a7240af1b5c3142fb96ba02f8fed8b55cbd",
+      "interfaceHash": "b3:199f1f698c35e331adc1fd17fa7e098a663bcaba924d4cad0f27f0394416d03e",
+      "parent": "b3:54eab1d247bc092b7cf47e0049e1d898bb1cd6f70ffb5545e108e08ce543d5d7",
+      "change": "behaviour",
+      "rationale": "Its own plan sets the new `linked` field empty: a declaration records identity only, and poetics index links tests on its next run.",
+      "deps": {
+        "01M6HXEYDED92BHH3BZYQMFFK4": "b3:37cb54914aed27ece350007160b9a2f0640d1710b8706dad4fb2229e0f899b43",
+        "01M6HXEYDEF480EDP3WX2271SV": "b3:947119cca169fc103a36a91b7450ddcaed892d30c2d46f2be86988aa084f60d0",
+        "01M6HXEYDDNG0KFMNFYRAH0DBY": "b3:7fba29621de90f7be07b7125696d94321e7040cfc35b51dfa9e135182ed844f1",
+        "01M6HXEYDE1M8H5FYVN16JC6C2": "b3:7656eae0e7b65a2deb8e6c60f5d9c04ed5d0683fc790f230583c01beb680c32a",
+        "01M6HXEYDEZ9Z7E3V1R9FWEZ91": "b3:7cb0688235904db6956ee11ed6256dfa04a42e239ddfee0412fcf042040ed13d",
+        "01M6HS3HPGW693T6MZB6ZGQRPY": "b3:9cd4df3e6ee7292cfd2e53dfc32f56b827ec6eef6d8b9592b4b8c0b263bd7054",
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:70c14390e38dd905b37b4d2b7fa6f38fe76fa18e35f83a6744977d39865eee00",
+        "01M5XDBC8F5TCR82AMFQY7887B": "b3:4b77b80d7c475adf67fb1a140b6473be9f5969533ffac8eee96d8adc3ed3b64d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
   "docs": "Records a rename, move, split or merge; rejected if the diff disagrees.",

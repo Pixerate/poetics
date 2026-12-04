@@ -1,0 +1,31 @@
+{
+  "uid": "01M90VRR1KJ6FN6QT15YBQTD89",
+  "kind": "type",
+  "framework": "none",
+  "name": "PlannedLink",
+  "location": {
+    "file": "packages/cli/src/indexing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9e610776545c7c95b7d6753c6fd9ab8a0f9aac352a45b9b29a8d509ce12d2a3e",
+      "interfaceHash": "b3:7a29e25f2ecd62d16a96f1f87e0925612b14d95527a13f7b82cee92d4c49471d",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "A new static link poetics index will record: the unit, its key and the test file beside it.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A test file added or changed since the base that names a unit already recorded beside it: a new static link."
+}

@@ -327,8 +327,21 @@ function committedVersions(root: string, relativePath: string): number {
   return (JSON.parse(raw) as Unit).versions.length;
 }
 
-export function linkTest(_ctx: WriteContext, _uid: string, _link: TestLink): Promise<void> {
-  return notImplemented("linkTest");
+/**
+ * Links a test to a unit. A link to the same file and test name is already
+ * there, so nothing is written. Versions are untouched: a link says where the
+ * unit is tested, not how its code changed.
+ */
+export async function linkTest(ctx: WriteContext, uid: string, link: TestLink): Promise<void> {
+  const file = await readUnitFile(ctx.paths, uid);
+  const unit = parseUnit(file);
+  const fail = (reason: string): never => {
+    throw new Error(`Cannot link a test to ${uid}: ${reason}`);
+  };
+  if (isRemoved(unit)) fail("its latest version is removed");
+  const tests = unit.tests ?? [];
+  if (tests.some((test) => test.file === link.file && test.name === link.name)) return;
+  await writeUnit(ctx, file.path, { ...unit, tests: [...tests, link] }, fail);
 }
 
 export function setDocs(_ctx: WriteContext, _uid: string, _docs: string, _against: Hash): Promise<void> {

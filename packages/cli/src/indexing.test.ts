@@ -281,6 +281,58 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect((await planIndex(root, CONFIG)).relinks).toEqual([]);
   });
 
+  it("links a test written beside a unit after the unit was recorded, and only that one", async () => {
+    const root = await seeded({ "src/price.ts": PRICE, "src/cart.ts": TOTAL, "src/cart.test.ts": "// says nothing about it\n" });
+    const before = await store(root);
+    expect(before.get("formatPrice")!.tests).toBeUndefined();
+    expect(before.get("total")!.tests).toBeUndefined();
+    // A new sibling test that names formatPrice; an edit to cart.test.ts that still does not name total.
+    await write(root, "src/price.test.ts", `import { formatPrice } from "./price.ts";\n`);
+    await write(root, "src/cart.test.ts", "// still says nothing about it\n");
+    const plan = await planIndex(root, CONFIG);
+    expect(plan.linked).toEqual([{ uid: before.get("formatPrice")!.uid, key: "src/price.ts#formatPrice", test: "src/price.test.ts" }]);
+    expect(formatIndexPlan(plan)).toContain("= src/price.ts#formatPrice tests: + src/price.test.ts");
+    expect(formatIndexPlan(plan)).toContain("0 relinked, 1 linked, 0 reclassified");
+
+    // A link changes no code, so it needs no rationale.
+    expect(await applyIndex(root, plan, human)).toBe(1);
+    const after = await store(root);
+    expect(after.get("formatPrice")!.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
+    expect(after.get("formatPrice")!.versions).toEqual(before.get("formatPrice")!.versions);
+    // Recorded, so a second run links nothing.
+    expect((await planIndex(root, CONFIG)).linked).toEqual([]);
+  });
+
+  it("does not link a sibling test the change did not touch", async () => {
+    const root = await seeded({ "src/price.ts": PRICE });
+    // Written and committed by hand, outside poetics index.
+    await write(root, "src/price.test.ts", `import { formatPrice } from "./price.ts";\n`);
+    runGit(root, "add", "-A");
+    runGit(root, "commit", "-q", "-m", "Test");
+    expect((await planIndex(root, CONFIG)).linked).toEqual([]);
+  });
+
+  it("links a Svelte component's test beside it, at creation and when written later", async () => {
+    const root = await mkdtemp(join(tmpdir(), "poetics-index-svelte-"));
+    runGit(root, "init", "-q", "-b", "main");
+    const config = { adapters: ["typescript", "svelte"], include: ["src/**/*.{ts,svelte}"], exclude: ["**/*.test.ts"] };
+    await write(root, ".poetics/config.json", JSON.stringify({ version: 1, ...config }));
+    await write(root, ".gitignore", ".poetics/cache/\n");
+    const tag = `<script lang="ts">\n  let { label }: { label: string } = $props();\n</script>\n\n<b>{label}</b>\n`;
+    await write(root, "src/Tag.svelte", tag);
+    await write(root, "src/Tag.test.ts", `import Tag from "./Tag.svelte";\n`);
+    await write(root, "src/Badge.svelte", tag);
+    const first = await planIndex(root, config, { rationale: "Seed" });
+    expect(first.created.find((u) => u.name === "Tag")!.tests).toEqual([{ file: "src/Tag.test.ts", via: "static" }]);
+    expect(first.created.find((u) => u.name === "Badge")!.tests).toBeUndefined();
+    await applyIndex(root, first, human);
+    runGit(root, "add", "-A");
+    runGit(root, "commit", "-q", "-m", "Seed");
+
+    await write(root, "src/Badge.test.ts", `import Badge from "./Badge.svelte";\n`);
+    expect((await planIndex(root, config)).linked.map((l) => [l.key, l.test])).toEqual([["src/Badge.svelte#Badge", "src/Badge.test.ts"]]);
+  });
+
   it("leaves units a person already recorded alone", async () => {
     const root = await seeded({ "src/price.ts": PRICE });
     const unit = (await store(root)).get("formatPrice")!;
