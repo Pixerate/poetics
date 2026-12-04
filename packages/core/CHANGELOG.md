@@ -1,5 +1,11 @@
 # @poetics/core
 
+## 0.14.0
+
+### Minor Changes
+
+- [#150](https://github.com/Pixerate/poetics/pull/150) [`5a024bc`](https://github.com/Pixerate/poetics/commit/5a024bc99f1002e1cce5c80decdd4cc4b75bb311) Thanks [@surrealroad](https://github.com/surrealroad)! - The MCP server serves `poetics_set_docs` (ADR 0035). It writes a unit's docs as its doc comment in the source: a TSDoc block above the declaration that keeps existing tags, or a Svelte component's `<!-- @component -->` comment. It then stores them with the new unit field `docsAgainst`, the `contentHash` of the latest version. The CLI exports `writeDocs` and `withDocComment`. The store's `setDocs` is implemented, the unit schema gains `docsAgainst`, and `checkStore` reports a `docsAgainst` that matches none of the unit's versions.
+
 ## 0.13.0
 
 ### Minor Changes
