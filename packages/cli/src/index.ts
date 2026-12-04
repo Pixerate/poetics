@@ -23,7 +23,7 @@ export { VERSION, run } from "./run.ts";
 export type { RehashEntry, RehashPlan } from "./rehash.ts";
 export { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 export type { IndexOptions, IndexPlan, PlannedMove, PlannedReclassification, PlannedRelink, PlannedVersion } from "./indexing.ts";
-export { applyIndex, declareLineage, formatIndexPlan, hasWrites, needsRationale, planIndex } from "./indexing.ts";
+export { applyIndex, declareLineage, formatIndexPlan, hasWrites, indexWriteCommand, needsRationale, planIndex } from "./indexing.ts";
 export type { BackfillPlan, DraftOptions, Evidence, PrehistoryEntry, PrehistoryPlan, TrackerOptions } from "./backfill.ts";
 export { applyBackfill, applyPrehistory, formatBackfillPlan, formatPrehistoryPlan, hasBackfill, planBackfill, planPrehistory } from "./backfill.ts";
 export { RateLimitedError, connectGitHub, createGitHubTracker, githubRepoOf, githubToken } from "./github.ts";

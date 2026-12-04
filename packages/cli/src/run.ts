@@ -266,7 +266,7 @@ async function index(args: readonly string[], io: Io, json: boolean, root: strin
     return 2;
   }
   const written = write ? await applyIndex(root, plan, actorOf(parsed.values), config.store?.layout) : 0;
-  io.out(json ? JSON.stringify({ ...plan, written }) : formatIndexPlan(plan, write ? written : undefined));
+  io.out(json ? JSON.stringify({ ...plan, written }) : formatIndexPlan(plan, write ? written : undefined, args));
   return plan.queued.length > 0 ? 1 : 0;
 }
 

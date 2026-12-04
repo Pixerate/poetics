@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Unit } from "@poetics/core";
-import { applyIndex, declareLineage, formatIndexPlan, planIndex } from "./indexing.ts";
+import { applyIndex, declareLineage, formatIndexPlan, indexWriteCommand, planIndex } from "./indexing.ts";
 import { runGit, write } from "./test-helpers.ts";
 
 const CONFIG = { include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] };
@@ -294,7 +294,8 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect(formatIndexPlan(plan)).toContain("= src/price.ts#formatPrice tests: + src/price.test.ts");
     expect(formatIndexPlan(plan)).toContain("0 relinked, 1 linked, 0 reclassified");
 
-    // A link changes no code, so it needs no rationale.
+    // A link changes no code, so the command it gives asks for no rationale.
+    expect(formatIndexPlan(plan).split("\n").at(-1)).toMatch(/To record it, run: poetics index --write$/);
     expect(await applyIndex(root, plan, human)).toBe(1);
     const after = await store(root);
     expect(after.get("formatPrice")!.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
@@ -470,5 +471,24 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
       { kind: "github-issue", ref: "#9" },
       { kind: "github-issue", ref: "Pixerate/other#3" },
     ]);
+  });
+});
+
+describe("indexWriteCommand", () => {
+  const plan = (rationale: string | undefined, versionRationale: string) =>
+    ({ base: null, rationale, fresh: 0, moves: [], versions: [{ uid: "u", key: "src/a.ts#a", version: { rationale: versionRationale } }], created: [], removed: [], relinks: [], linked: [], reclassified: [], queued: [], rejected: [] }) as unknown as Parameters<typeof indexWriteCommand>[0];
+
+  it("adds --write to the dry run's own arguments, and a rationale to fill in when one is needed", () => {
+    expect(indexWriteCommand(plan(undefined, ""))).toBe('poetics index --write --rationale "<why>"');
+    expect(indexWriteCommand(plan(undefined, ""), ["--since", "main", "--agent", "gemini-cli"])).toBe('poetics index --since main --agent gemini-cli --write --rationale "<why>"');
+  });
+
+  it("asks for no rationale when the plan has one or needs none", () => {
+    expect(indexWriteCommand(plan("From the commit", ""))).toBe("poetics index --write");
+    expect(indexWriteCommand(plan(undefined, "Its own"))).toBe("poetics index --write");
+  });
+
+  it("keeps a rationale already given, quoted for the shell, and does not repeat --write", () => {
+    expect(indexWriteCommand(plan("Fix it's total", ""), ["--write", "--rationale", "Fix it's total"])).toBe("poetics index --rationale 'Fix it'\\''s total' --write");
   });
 });
