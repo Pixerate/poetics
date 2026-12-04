@@ -118,6 +118,12 @@ The write tools are served too, every write attributed to the calling agent
   and rejected with the reason when the code disagrees. It writes identity
   only: places and lineage, split parts and merged removals, each with its own
   rationale. `poetics index` records any code change afterwards.
+- `poetics_link_test` links a test to a unit with `"via": "explicit"`: `file`
+  is the test file, repo-relative, and `name` the test in it (leave it out when
+  the whole file tests the unit). Use it for a test that is not beside its
+  unit, since `poetics index` links only those. It refuses a file that is not
+  in the repository, writes nothing for a link the unit already has, leaves
+  versions alone and returns the unit's links.
 - `poetics_record_note` records a note, anchored at its units' current
   versions, or with `confirm` re-confirms one, and regenerates `GOTCHAS.md`
   when the repository keeps one. A gotcha, workaround or invariant takes
@@ -132,7 +138,7 @@ server uses GitHub when `origin` is on github.com and a token is found
 references and say under `missing` why titles and text are absent. Nothing is
 cached, so states are current.
 
-`poetics_link_test` and `poetics_set_docs` are still stubs.
+`poetics_set_docs` is still a stub.
 
 To try it from a checkout, register it with your MCP client:
 

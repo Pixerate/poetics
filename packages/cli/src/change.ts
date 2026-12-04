@@ -182,14 +182,14 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
           severity: "warning",
           kind: "unverified",
           file,
-          message: `${unit.name}: ${version.change} change but the unit has no linked tests; write a test beside it that names it (${unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`))}) and run poetics index --write to link it, or add the test that covers it to the unit's tests with "via": "explicit"`,
+          message: `${unit.name}: ${version.change} change but the unit has no linked tests; write a test beside it that names it (${unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`))}) and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")`,
         });
       } else if (!tests.some((test) => changedPaths.has(test.file))) {
         findings.push({
           severity: "warning",
           kind: "unverified",
           file,
-          message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")}); add a test for the change there, or add the test that covers it to the unit's tests with "via": "explicit"`,
+          message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")}); add a test for the change there, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")`,
         });
       }
     }

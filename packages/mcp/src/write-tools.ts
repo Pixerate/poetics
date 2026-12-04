@@ -1,13 +1,13 @@
 // Handlers for the write tools. Every write is append-only and attributed to
 // the calling agent's session; arguments come from an agent, so each handler
 // checks what it reads, and declarations are checked against the code.
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { isAbsolute, join, posix } from "node:path";
 import { declareLineage } from "@poetics/cli";
 import { NOTE_KINDS, OPEN_ITEM_KINDS, mintUid } from "@poetics/core";
-import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, UnitKind } from "@poetics/core";
-import { buildGotchas, confirmNote, createNote, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore } from "@poetics/store";
+import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, TestLink, UnitKind } from "@poetics/core";
+import { buildGotchas, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore } from "@poetics/store";
 import type { Unit } from "@poetics/core";
 import type { CodeView } from "./code.ts";
 import type { ReadContext } from "./read-tools.ts";
@@ -49,6 +49,15 @@ export async function callWriteTool(ctx: WriteToolContext, name: string, args: R
         removed: result.removed.map(({ uid, mergedInto }) => ({ uid, mergedInto })),
         next: "Run poetics index to record any code changes, then poetics_record_rationale for each new version.",
       };
+    }
+    case "poetics_link_test": {
+      const unit = await resolveUnit(ctx, text(args, "unit"));
+      const link: TestLink = { file: testFile(ctx.paths.root, text(args, "file")), via: "explicit" };
+      if (args["name"] !== undefined) link.name = text(args, "name");
+      const had = (unit.tests ?? []).some((test) => test.file === link.file && test.name === link.name);
+      await linkTest(store, unit.uid, link);
+      const updated = await readUnit(ctx.paths, unit.uid);
+      return { uid: unit.uid, name: unit.name, linked: link, added: !had, tests: updated.tests ?? [] };
     }
     case "poetics_record_note": {
       const confirm = args["confirm"];
@@ -110,6 +119,15 @@ async function refreshGotchas(root: string): Promise<"updated" | "none"> {
   if (!existsSync(path)) return "none";
   await writeFile(path, await buildGotchas(root));
   return "updated";
+}
+
+/** A test file as a repo-relative POSIX path, refused unless it is a file inside the repository. */
+function testFile(root: string, given: string): string {
+  const file = posix.normalize(given.replaceAll("\\", "/"));
+  if (isAbsolute(given) || file.startsWith("../") || file === "..") throw new Error(`file must be a path inside the repository, not ${given}`);
+  const path = join(root, file);
+  if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`No test file at ${file}: write the test first, then link it`);
+  return file;
 }
 
 /** A `file#name` place, with the kind the code there has, so a type and a function are told apart. */
