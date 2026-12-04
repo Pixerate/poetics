@@ -101,6 +101,38 @@
           "ref": "#45"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7656eae0e7b65a2deb8e6c60f5d9c04ed5d0683fc790f230583c01beb680c32a",
+      "interfaceHash": "b3:4ff59d8cecaad15cee428aba6830bbdd2d5e46a195b570de3c773ba934a6441d",
+      "parent": "b3:6dfe143c1727cad43a9898cae7e6c0551fba324c61a4da0b16b7cffa99c481a4",
+      "change": "behaviour",
+      "rationale": "Writes the planned links with linkTest and counts their units among the files changed. A link writes only tests, so it needs no rationale.",
+      "deps": {
+        "01M6HXEYDED92BHH3BZYQMFFK4": "b3:37cb54914aed27ece350007160b9a2f0640d1710b8706dad4fb2229e0f899b43",
+        "01M6NQZ6JW3B0N2SP8YF9M6YF2": "b3:45042c8779fd7387e905af2d91ffa33b3bfef6401015111e03819afd6f476d5a",
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01M5XDBC8AHR2H46K5QP50Q2KF": "b3:5e969e449753e15d4f3b6c002d64d33563529f661d39de0d75aca22a99128ff2",
+        "01M6HXEYDEHEF6JER5T7XB6K4Y": "b3:4d194b8a3592eb2bf128175d15179e25845cb0f2e8700d2e4d01bff705b61087",
+        "01M5XDBC8DHT3EBNGTKXH26WR3": "b3:7c2bc6fa00675dd576f0711cd5d4439667b2a4cc4960e2920912104bfc41d408",
+        "01M6NQZ6JW6JEKZQ5TV3QH8WM6": "b3:251a9b6b3dab27525f08403891208b930a1ce39b3085eb9a2f042463b5a0de6f",
+        "01M6HZ4DBE2N5B73MXYQ6CV959": "b3:af0018ad445c70217e5f2bef708286cef7b499c3804adc0f830585fbefdab90f",
+        "01M6HXEYDEEHFMA6N5AKHBQFVV": "b3:9b18bb5cd3af69e7ecb5d3e356b4447e8a7186f808033a6c0b7236dfde58c61b",
+        "01M5XDBC8F5TCR82AMFQY7887B": "b3:4b77b80d7c475adf67fb1a140b6473be9f5969533ffac8eee96d8adc3ed3b64d",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
   "docs": "Writes the plan as `actor`. Queued units are left as they are. Returns how many unit files changed.",

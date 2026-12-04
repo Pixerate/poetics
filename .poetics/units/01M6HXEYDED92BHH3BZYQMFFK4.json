@@ -153,6 +153,35 @@
           "ref": "packages/cli/src/command-adapter.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:37cb54914aed27ece350007160b9a2f0640d1710b8706dad4fb2229e0f899b43",
+      "interfaceHash": "b3:dec448d13fb4284a6a408f415e3e37aee282d85cc98ee48f53b4caeed8b984e9",
+      "parent": "b3:654d96c06aab3913ec5ceeb26e90101a80229799a268fb7b553d7e68ad1f6c51",
+      "change": "interface",
+      "rationale": "Adds `linked`, the new static links to plan: a test file added or changed beside a unit that names it. Before, only a new unit's sibling test was linked, so a test written later for an existing unit never was.",
+      "deps": {
+        "01M90VRR1KJ6FN6QT15YBQTD89": "b3:9e610776545c7c95b7d6753c6fd9ab8a0f9aac352a45b9b29a8d509ce12d2a3e",
+        "01M6HXEYDEF480EDP3WX2271SV": "b3:947119cca169fc103a36a91b7450ddcaed892d30c2d46f2be86988aa084f60d0",
+        "01M6NQZ6JW8HM11W9KRMJH13TN": "b3:fab640d2bd82a3d4943f7f3c23bd2202113dcd2c67a72629a08aff922427bc53",
+        "01M6HZ4DBDVEJA4N2ZJYCX5X1N": "b3:31b7206d7076f2d7d5878247a7a3785c9637f12c4c8a496e25987432304806f3",
+        "01M6HXEYDDNG0KFMNFYRAH0DBY": "b3:7fba29621de90f7be07b7125696d94321e7040cfc35b51dfa9e135182ed844f1",
+        "01M6HS3HPGYWMWK3G2C5QGX42V": "b3:b01c420143755699106604d3591dec24f8d811280b57bc85787783b2fead310a",
+        "01M6HS3HPG5W8T9PQ096AKTAJV": "b3:466355f301d2bad0a3d75b1c6c9bf41934839f117d37e8e554871060099aeaec",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
   "docs": "Everything poetics index would record, plus the matches it leaves queued.",

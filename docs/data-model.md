@@ -304,6 +304,12 @@ Test links follow their files: when git reports a file in a live unit's
 path, whether or not the unit itself moved. A test file moved without git
 seeing the rename (deleted and re-added unstaged) is not followed.
 
+A test file beside a unit that names it (`a.ts` and `a.test.ts`, or
+`A.svelte` and `A.test.ts`) is linked with `"via": "static"`: when the unit is
+created, and when the test file is added or changed since `--since` and the
+unit has no link to it yet. Linking writes only `tests`, so it needs no
+rationale. Tests anywhere else are linked by hand, with `"via": "explicit"`.
+
 Whatever is left over is created or removed. Matches carry the lineage entries
 (`move`, `rename`, `merge`) their unit files should gain. An entry from a
 similarity or lone match also records how it was found, with `via`
