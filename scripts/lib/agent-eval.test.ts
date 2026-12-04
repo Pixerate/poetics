@@ -48,6 +48,15 @@ describe("loadTasks", () => {
     for (const task of tasks) expect(task.prompt.length).toBeGreaterThan(0);
   });
 
+  it("runs each fixture's tests in every shipped task, so a change that breaks them fails", async () => {
+    const tasks = await loadTasks(join(REPO_ROOT, "evals", "tasks"), SCHEMA);
+    for (const task of tasks) {
+      expect(task.checks, task.id).toContainEqual({ name: "the tests pass", run: ["node_modules/.bin/vitest", "run"] });
+      const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "evals", "fixtures", task.fixture, "package.json"), "utf8")) as { scripts?: Record<string, string> };
+      expect(pkg.scripts?.test, task.fixture).toBe("vitest run");
+    }
+  });
+
   it("reads the prompt and drops $schema", async () => {
     const dir = await mkdtemp(join(tmpdir(), "poetics-eval-tasks-"));
     await write(dir, "t/task.json", JSON.stringify({ $schema: "x", id: "t", fixture: "f", kind: "feature", checks: [{ name: "ok", file: "a", exists: false }] }));

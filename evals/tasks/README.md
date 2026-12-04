@@ -89,7 +89,8 @@ this repository is public, so still read what each run did before trusting its r
 
 ## What each arm gets
 
-Both arms get an `AGENTS.md` asking the agent to run `pnpm check`. In the arm with Poetics,
+Both arms get an `AGENTS.md` asking the agent to test what it changes and to run `pnpm check`
+and `pnpm test`. In the arm with Poetics,
 `poetics` and `poetics-mcp` are first on the command's `PATH`, and the workspace has a store,
 `.agents/skills/` and a Poetics section in `AGENTS.md`. The skills name only `poetics` commands
 ([ADR 0033](../../docs/decisions/0033-skills-name-only-poetics-commands.md)), so the workspace
