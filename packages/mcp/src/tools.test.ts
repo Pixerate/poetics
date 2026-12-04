@@ -57,7 +57,7 @@ describe("createServer", () => {
   it("rejects unknown tools and stubs the ones it cannot answer yet", async () => {
     const server = createServer({ root: "." });
     await expect(server.callTool("nope", {})).rejects.toThrow("Unknown tool: nope");
-    await expect(server.callTool("poetics_link_test", { unit: "x", file: "x.test.ts" })).rejects.toThrow(NotImplementedError);
+    await expect(server.callTool("poetics_set_docs", { unit: "x", docs: "x" })).rejects.toThrow(NotImplementedError);
   });
 
   it("advertises only the tools it answers", () => {
@@ -78,6 +78,7 @@ describe("createServer", () => {
       "poetics_notes",
       "poetics_record_rationale",
       "poetics_declare_lineage",
+      "poetics_link_test",
       "poetics_record_note",
     ]);
   });

@@ -54,6 +54,40 @@ describe("poetics_record_rationale", () => {
   });
 });
 
+describe("poetics_link_test", () => {
+  it("links a test that is not beside its unit, explicitly and once, without touching its versions", async () => {
+    const root = await repo({ "src/a.ts": TOTAL("total"), "test/pricing.test.ts": "// tests total\n" });
+    const before = (await units(root)).get("total")!;
+    const server = createServer({ root, session });
+    const result = await server.callTool("poetics_link_test", { unit: "total", file: "./test/pricing.test.ts", name: "totals a basket" });
+    const link = { file: "test/pricing.test.ts", name: "totals a basket", via: "explicit" };
+    expect(result).toEqual({ uid: before.uid, name: "total", linked: link, added: true, tests: [link] });
+    const after = (await units(root)).get("total")!;
+    expect(after.tests).toEqual([link]);
+    expect(after.versions).toEqual(before.versions);
+
+    await expect(server.callTool("poetics_link_test", { unit: before.uid, file: "test/pricing.test.ts", name: "totals a basket" })).resolves.toMatchObject({ added: false, tests: [link] });
+    // The same file without a test name is a different link: the whole file tests the unit.
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: "test/pricing.test.ts" })).resolves.toMatchObject({
+      linked: { file: "test/pricing.test.ts", via: "explicit" },
+      added: true,
+      tests: [link, { file: "test/pricing.test.ts", via: "explicit" }],
+    });
+  });
+
+  it("refuses a test file that is missing, a directory or outside the repository, and an unknown unit", async () => {
+    const root = await repo({ "src/a.ts": TOTAL("total") });
+    const server = createServer({ root, session });
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: "src/a.test.ts" })).rejects.toThrow("No test file at src/a.test.ts");
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: "src" })).rejects.toThrow("No test file at src");
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: "../outside.test.ts" })).rejects.toThrow("inside the repository");
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: join(root, "src/a.ts") })).rejects.toThrow("inside the repository");
+    await expect(server.callTool("poetics_link_test", { unit: "total", file: "src/a.ts", name: "" })).rejects.toThrow("name must be a non-empty string");
+    await expect(server.callTool("poetics_link_test", { unit: "nothing", file: "src/a.ts" })).rejects.toThrow();
+    expect((await units(root)).get("total")!.tests).toBeUndefined();
+  });
+});
+
 // Each test indexes a workspace and checks lineage against the code, which can pass Vitest's 5s default when the whole
 // suite runs at once.
 const SLOW_TIMEOUT_MS = 30_000;

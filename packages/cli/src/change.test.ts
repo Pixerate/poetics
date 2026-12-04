@@ -56,7 +56,7 @@ describe("checkChange", () => {
     expect(kinds(report)).toEqual(["warning:no-links", "warning:unverified"]);
     // Each warning says what clears it, so an agent need not read the CLI's source to find out.
     expect(report.findings[0]!.message).toMatch(/add the one it came from to the version's links, e\.g\. \{"kind":"github-issue","ref":"#123"\}.*or leave it if nothing tracked asked for the change$/);
-    expect(report.findings[1]!.message).toMatch(/none of its linked tests changed \(src\/a\.test\.ts\); add a test for the change there, or add the test that covers it to the unit's tests with "via": "explicit"$/);
+    expect(report.findings[1]!.message).toMatch(/none of its linked tests changed \(src\/a\.test\.ts\); add a test for the change there, or link the test that covers it with poetics_link_test \(by hand: the unit's tests, "via": "explicit"\)$/);
   });
 
   it("tells a behaviour change with no linked tests to write and link one", async () => {
@@ -66,7 +66,7 @@ describe("checkChange", () => {
     const report = await checkChange(root, "HEAD", SCOPE);
     expect(kinds(report)).toEqual(["warning:unverified"]);
     expect(report.findings[0]!.message).toBe(
-      'a: behaviour change but the unit has no linked tests; write a test beside it that names it (src/a.test.ts) and run poetics index --write to link it, or add the test that covers it to the unit\'s tests with "via": "explicit"',
+      'a: behaviour change but the unit has no linked tests; write a test beside it that names it (src/a.test.ts) and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit\'s tests, "via": "explicit")',
     );
   });
 
