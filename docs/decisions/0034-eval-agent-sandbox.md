@@ -1,6 +1,6 @@
 # 0034. The eval harness runs the agent in a sandbox that hides the checkout
 
-- Status: Proposed
+- Status: Accepted (2026-12-04)
 - Date: 2026-12-03
 
 ## Context

@@ -40,6 +40,6 @@ new record here.
 | [0031](0031-eval-tasks-and-agent-protocol.md) | Eval tasks are scored by checks the harness runs, and the agent command speaks JSON | Accepted |
 | [0032](0032-reverts-repeat-a-content-hash.md) | A revert is a new version, and may repeat an earlier content hash | Accepted |
 | [0033](0033-skills-name-only-poetics-commands.md) | The skills name only `poetics` commands, and the store package ships its schemas | Accepted |
-| [0034](0034-eval-agent-sandbox.md) | The eval harness runs the agent in a sandbox that hides the checkout | Proposed |
+| [0034](0034-eval-agent-sandbox.md) | The eval harness runs the agent in a sandbox that hides the checkout | Accepted |
 
 New records copy [`template.md`](template.md).
