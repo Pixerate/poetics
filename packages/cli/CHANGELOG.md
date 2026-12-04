@@ -1,5 +1,13 @@
 # @poetics/cli
 
+## 0.15.1
+
+### Patch Changes
+
+- [#145](https://github.com/Pixerate/poetics/pull/145) [`e6ba63f`](https://github.com/Pixerate/poetics/commit/e6ba63f210e8206684ad3729960371cd35d53daf) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics verify`'s warnings now say what clears each one. The no-links, unverified, repeated-rationale and callers-not-updated warnings, and the store's warning for a dependency on a removed unit, name the links or test to add, the MCP tool that records it, and when the warning may be left. When there are warnings, the summary line says they do not fail verify.
+- Updated dependencies [[`e6ba63f`](https://github.com/Pixerate/poetics/commit/e6ba63f210e8206684ad3729960371cd35d53daf)]:
+  - @poetics/store@0.10.1
+
 ## 0.15.0
 
 ### Minor Changes

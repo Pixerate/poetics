@@ -1,5 +1,13 @@
 # @poetics/mcp
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`e6ba63f`](https://github.com/Pixerate/poetics/commit/e6ba63f210e8206684ad3729960371cd35d53daf)]:
+  - @poetics/cli@0.15.1
+  - @poetics/store@0.10.1
+
 ## 0.6.0
 
 ### Minor Changes
