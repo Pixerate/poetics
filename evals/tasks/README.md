@@ -87,6 +87,12 @@ Elsewhere, or with `"sandbox": false` in `agent.json`, the agent runs without a 
 `results.md` says so. Don't compare those runs with sandboxed ones. The network stays open, and
 this repository is public, so still read what each run did before trusting its result.
 
+Turn off your agent's web search and fetch tools in its wrapper. An agent that is unsure what
+"done" means looks for the task: with the checkout hidden, Gemini CLI agents searched the web for
+the prompt's wording and the fixture's package name, which can lead to this repository's checks
+and, even when it does not, can use up the run's time. How to turn them off depends on the
+runtime, so the harness leaves it to the wrapper ([ADR 0023](../../docs/decisions/0023-agent-runtimes.md)).
+
 ## What each arm gets
 
 Both arms get an `AGENTS.md` asking the agent to test what it changes and to run `pnpm check`
