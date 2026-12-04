@@ -213,7 +213,7 @@ Docs are stored on the unit and written back into source on demand with `poetics
 - **React and TypeScript:** a TSDoc block above the function or component.
 - **Svelte:** the `<!-- @component -->` comment that Svelte's language tools already show on hover.
 
-Because the stored docs are tied to a version, Poetics can flag docs as stale when a unit's interface changes but its docs do not.
+Because the stored docs are tied to a version, Poetics can flag docs as stale when a unit's interface changes but its docs do not. `poetics_set_docs` writes one unit's doc comment and its stored docs together, against its latest version ([ADR 0035](decisions/0035-set-docs-writes-source.md)).
 
 ## Developer workflow and tooling
 

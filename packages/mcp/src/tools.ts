@@ -168,7 +168,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "poetics_set_docs",
     access: "write",
-    description: "Updates a unit's docs, tied to its current version so they can be flagged stale later.",
+    description:
+      "Sets a unit's docs: writes them as its doc comment in the source (TSDoc, or a Svelte component's @component comment, keeping existing tags) and stores them against its latest version. Run poetics index first if its code changed; refused for files only an out-of-process adapter reads.",
     inputSchema: {
       type: "object",
       properties: { unit: unitRef, docs: { type: "string" } },

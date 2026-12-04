@@ -1,6 +1,5 @@
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { NotImplementedError } from "@poetics/core";
 import { createServer } from "./server.ts";
 import { DATA_NOT_INSTRUCTIONS, TOOLS, findTool } from "./tools.ts";
 
@@ -54,10 +53,8 @@ describe("TOOLS", () => {
 });
 
 describe("createServer", () => {
-  it("rejects unknown tools and stubs the ones it cannot answer yet", async () => {
-    const server = createServer({ root: "." });
-    await expect(server.callTool("nope", {})).rejects.toThrow("Unknown tool: nope");
-    await expect(server.callTool("poetics_set_docs", { unit: "x", docs: "x" })).rejects.toThrow(NotImplementedError);
+  it("rejects unknown tools", async () => {
+    await expect(createServer({ root: "." }).callTool("nope", {})).rejects.toThrow("Unknown tool: nope");
   });
 
   it("advertises only the tools it answers", () => {
@@ -79,6 +76,7 @@ describe("createServer", () => {
       "poetics_record_rationale",
       "poetics_declare_lineage",
       "poetics_link_test",
+      "poetics_set_docs",
       "poetics_record_note",
     ]);
   });

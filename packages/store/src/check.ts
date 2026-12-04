@@ -92,6 +92,9 @@ export async function checkStore(paths: StorePaths, validator: StoreValidator): 
     for (const entry of unit.lineage ?? []) {
       for (const uid of entry.uids ?? []) if (!units.has(uid)) warning(file, `lineage refers to unknown unit ${uid}`);
     }
+    if (unit.docsAgainst !== undefined && !unit.versions.some((version) => version.contentHash === unit.docsAgainst)) {
+      error(file, `docsAgainst ${unit.docsAgainst} is not the contentHash of any of its versions`);
+    }
     for (const test of removed ? [] : (unit.tests ?? [])) {
       if (!(await exists(join(paths.root, test.file)))) error(file, `linked test ${test.file} does not exist`);
     }
