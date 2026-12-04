@@ -155,7 +155,8 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
     for (const finding of result.findings) io.err(`${finding.severity}: ${finding.kind}: ${finding.file}: ${finding.message}`);
     io.out(
       `Poetics verify since ${since} (${result.base.slice(0, 7)}): ${result.changedCodeFiles.length} code file(s), ` +
-        `${result.changedUnits} unit file(s) changed; ${errors} error(s), ${result.findings.length - errors} warning(s).`,
+        `${result.changedUnits} unit file(s) changed; ${errors} error(s), ${result.findings.length - errors} warning(s).` +
+        (result.findings.length > errors ? " Warnings do not fail verify; each says what would clear it, and some may be left as they are." : ""),
     );
   }
   return errors > 0 ? 1 : 0;

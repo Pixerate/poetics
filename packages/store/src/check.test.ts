@@ -126,7 +126,7 @@ describe("checkStore", () => {
     const caller = makeUnit(UID_B, { versions: [{ ...makeUnit(UID_B).versions[0]!, deps: { [UID_A]: hash("1") } }] });
     const result = await check(await makeRepo([gone, caller]));
     expect(result.problems).toEqual([
-      { severity: "warning", file: `.poetics/units/${UID_B}.json`, message: `depends on formatRange (${UID_A}), which has been removed` },
+      { severity: "warning", file: `.poetics/units/${UID_B}.json`, message: `depends on formatRange (${UID_A}), which has been removed; stop using it, or record a version that says why it stays` },
     ]);
   });
 
