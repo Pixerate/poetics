@@ -1,5 +1,16 @@
 # @poetics/cli
 
+## 0.16.0
+
+### Minor Changes
+
+- [#148](https://github.com/Pixerate/poetics/pull/148) [`a1e2774`](https://github.com/Pixerate/poetics/commit/a1e2774b80d3f07cd5a0ace73ba14b004db91554) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics index` links a test file added or changed beside a unit that names it (`a.ts` and `a.test.ts`, `A.svelte` and `A.test.ts`), as it already did when creating a unit, and reports it as `= <unit> tests: + <file>` with a `linked` count. `IndexPlan` gains `linked`. The store's `linkTest` is implemented. The `unverified` warnings now name the sibling test path to write, instead of the `poetics_link_test` MCP tool, which is still a stub.
+
+### Patch Changes
+
+- Updated dependencies [[`a1e2774`](https://github.com/Pixerate/poetics/commit/a1e2774b80d3f07cd5a0ace73ba14b004db91554)]:
+  - @poetics/store@0.10.2
+
 ## 0.15.1
 
 ### Patch Changes
