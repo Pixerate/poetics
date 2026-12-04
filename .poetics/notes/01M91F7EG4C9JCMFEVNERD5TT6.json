@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/note.schema.json",
+  "id": "01M91F7EG4C9JCMFEVNERD5TT6",
+  "kind": "gotcha",
+  "area": "schemas",
+  "title": "The bundled-schemas test fails after pulling a schema change, until the packages are rebuilt",
+  "symptoms": [
+    "FAIL  packages/store/src/schemas.test.ts > bundled schemas > are found beside the package, or in the repository when run from source, and match the repository's",
+    "AssertionError: expected '{\\n  \"$schema\": \"https://json-schema.…' to be '{\\n  \"$schema\": \"https://json-schema.…' // Object.is equality"
+  ],
+  "cause": "packages/store/schemas/ is a gitignored copy of schemas/ that the build makes, and bundledSchemaDir prefers it to the repository's schemas/ even when run from source. After a pull that changes a schema, the copy is stale until something builds. pnpm preflight builds last, so its tests compare against the old copy; a test that builds the packages may refresh it during the same run, so a second run passes.",
+  "fix": "Run pnpm build after pulling a schema change, then rerun the tests. The test's failure message now says so.",
+  "anchors": {
+    "units": [{ "uid": "01M8TV4ZEGWF9QKX0JMJY8EKSM", "observedAt": "b3:9e3c8c0947549f261204cd48ceff62a0b69f88caa212c0c597eb61408aa1a51f" }],
+    "paths": ["packages/store/schemas", "packages/store/src/schemas.test.ts"],
+    "commands": ["pnpm preflight", "pnpm test"]
+  },
+  "check": { "kind": "test", "ref": "packages/store/src/schemas.test.ts", "name": "are found beside the package, or in the repository when run from source, and match the repository's" },
+  "status": "active",
+  "actor": { "kind": "agent", "tool": "claude-code", "model": "claude-opus-5-5", "reviewed": false }
+}

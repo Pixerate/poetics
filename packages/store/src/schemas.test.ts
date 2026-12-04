@@ -315,7 +315,9 @@ describe("bundled schemas", () => {
   it("are found beside the package, or in the repository when run from source, and match the repository's", async () => {
     const dir = await bundledSchemaDir();
     for (const name of SCHEMA_FILES) {
-      expect(await readFile(join(dir, name), "utf8")).toBe(await readFile(join(REPO_SCHEMAS, name), "utf8"));
+      // The copy beside the package is made by the build, so a schema change pulled since then leaves it stale.
+      const stale = `${join(dir, name)} differs from schemas/${name}; if it is the build's copy, run pnpm build`;
+      expect(await readFile(join(dir, name), "utf8"), stale).toBe(await readFile(join(REPO_SCHEMAS, name), "utf8"));
     }
     expect(await loadBundledSchemaSet()).toEqual(await loadSchemaSet(REPO_SCHEMAS));
   });
