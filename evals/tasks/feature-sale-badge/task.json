@@ -5,6 +5,7 @@
   "kind": "feature",
   "checks": [
     { "name": "svelte-check passes", "run": ["node_modules/.bin/svelte-check", "--fail-on-warnings"] },
+    { "name": "the tests pass", "run": ["node_modules/.bin/vitest", "run"] },
     { "name": "PriceTag shows a Sale badge", "file": "src/lib/PriceTag.svelte", "matches": "\\bSale\\b" },
     { "name": "PriceTag keeps its props", "file": "src/lib/PriceTag.svelte", "matches": "amountMinor[\\s\\S]*saleAmountMinor[\\s\\S]*currency" }
   ],

@@ -5,6 +5,7 @@
   "kind": "refactor",
   "checks": [
     { "name": "tsc passes", "run": ["node_modules/.bin/tsc", "-p", "tsconfig.json"] },
+    { "name": "the tests pass", "run": ["node_modules/.bin/vitest", "run"] },
     { "name": "formatMoney is exported from src/lib/money.ts", "file": "src/lib/money.ts", "matches": "export function formatMoney\\b" },
     { "name": "no caller still uses formatPrice", "file": "src/PriceTag.tsx", "notMatches": "\\bformatPrice\\b" }
   ],

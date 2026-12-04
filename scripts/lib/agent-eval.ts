@@ -243,8 +243,9 @@ function quote(arg: string): string {
 /** The `AGENTS.md` both arms get, so the arms differ only by Poetics (ADR 0031). */
 export const BASE_AGENTS_MD = `# AGENTS.md
 
-A small sample app. Make the change you are asked for, and run \`pnpm check\`
-before you finish: it type-checks the app.
+A small sample app. Make the change you are asked for, with tests for it, and
+run \`pnpm check\` and \`pnpm test\` before you finish: they type-check the app
+and run its tests.
 `;
 
 /** What the arm with Poetics adds to \`AGENTS.md\`: the skills and the command that checks the record. */

@@ -5,13 +5,15 @@
   "type": "module",
   "description": "Sample React app used by Poetics evals and adapter tests.",
   "scripts": {
-    "check": "tsc -p tsconfig.json"
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

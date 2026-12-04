@@ -9,6 +9,7 @@
   },
   "checks": [
     { "name": "svelte-check passes", "run": ["node_modules/.bin/svelte-check", "--fail-on-warnings"] },
+    { "name": "the tests pass", "run": ["node_modules/.bin/vitest", "run"] },
     { "name": "formatPrice divides by 100 again", "file": "src/lib/format-price.ts", "matches": "amountMinor / 100\\b" },
     { "name": "the division by 1000 is gone", "file": "src/lib/format-price.ts", "notMatches": "/ 1000\\b" }
   ],
