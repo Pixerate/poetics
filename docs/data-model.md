@@ -31,6 +31,16 @@ calls it or not. That is how a component's version names the child versions it
 contains. A child moved out of its component (into a `.ts` file, say) keeps its
 uid and loses its `owner`; one moved into a component gains it.
 
+### Docs
+
+`docs` holds the unit's doc comment: its TSDoc, or a Svelte component's
+`<!-- @component -->` comment. It is copied from the code when the unit is
+created. `poetics_set_docs` writes a new doc comment into the source and stores
+the same text, with `docsAgainst` set to the `contentHash` of the latest version
+([ADR 0035](decisions/0035-set-docs-writes-source.md)). Doc comments never
+change a content hash, so new docs need no new version. Stored docs that differ
+from the code's are listed as stale by `poetics verify`.
+
 ## Versions
 
 `versions` is an append-only array, oldest first. Each entry has:
@@ -86,6 +96,7 @@ validate as you type.
   and a note anchored to a unit stays confirmed through rehash versions;
 - `location.file`, linked test files, `owner` and `deps` all point at things that
   exist (unknown lineage uids are warnings);
+- `docsAgainst` is the `contentHash` of one of the unit's versions;
 - lock pins refer to known units;
 - `removed` is only ever the last version ([ADR 0010](decisions/0010-removed-versions.md)).
 
@@ -308,7 +319,8 @@ A test file beside a unit that names it (`a.ts` and `a.test.ts`, or
 `A.svelte` and `A.test.ts`) is linked with `"via": "static"`: when the unit is
 created, and when the test file is added or changed since `--since` and the
 unit has no link to it yet. Linking writes only `tests`, so it needs no
-rationale. Tests anywhere else are linked by hand, with `"via": "explicit"`.
+rationale. Tests anywhere else are linked with `"via": "explicit"`, by the
+`poetics_link_test` MCP tool or by hand.
 
 Whatever is left over is created or removed. Matches carry the lineage entries
 (`move`, `rename`, `merge`) their unit files should gain. An entry from a

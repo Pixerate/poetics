@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { NotImplementedError, REMOVED_CONTENT_HASH } from "@poetics/core";
+import { REMOVED_CONTENT_HASH } from "@poetics/core";
 import type { Hash, Version } from "@poetics/core";
 import {
   appendVersion,
@@ -124,10 +124,28 @@ describe("appendVersion", () => {
   });
 });
 
-describe("validated writes", () => {
-  it("are stubs until phase 2", () => {
-    const ctx = { paths: storePaths("/repo"), actor: { kind: "human" } as const };
-    expect(() => setDocs(ctx, UID_A, "docs", hash("1"))).toThrow(NotImplementedError);
+describe("setDocs", () => {
+  const human = { kind: "human" } as const;
+
+  it("stores trimmed docs against the latest version, leaving versions and tests as they are", async () => {
+    const tests = [{ file: "src/lib.test.ts", via: "static" as const }];
+    const root = await makeRepo([makeUnit(UID_A, { docs: "Old.", tests })]);
+    const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
+    await setDocs({ paths: storePaths(root), actor: human, validator }, UID_A, "  Sums the items.\n", hash("1"));
+    const unit = await readUnit(storePaths(root), UID_A);
+    expect(unit).toMatchObject({ docs: "Sums the items.", docsAgainst: hash("1"), tests });
+    expect(unit.versions).toEqual(makeUnit(UID_A).versions);
+  });
+
+  it("refuses docs written against an older version, empty docs and a removed unit, and writes nothing", async () => {
+    const removed = makeUnit(UID_B);
+    removed.versions.push({ contentHash: REMOVED_CONTENT_HASH, provisional: true, parent: hash("1"), change: "removed", actor: human, rationale: "Gone" });
+    const root = await makeRepo([makeUnit(UID_A, { docs: "Old." }), removed]);
+    const ctx = { paths: storePaths(root), actor: human };
+    await expect(setDocs(ctx, UID_A, "New.", hash("2"))).rejects.toThrow(`its latest version is ${hash("1")}; run poetics index first`);
+    await expect(setDocs(ctx, UID_A, "  ", hash("1"))).rejects.toThrow("the docs are empty");
+    await expect(setDocs(ctx, UID_B, "New.", REMOVED_CONTENT_HASH)).rejects.toThrow("its latest version is removed");
+    expect(await readUnit(storePaths(root), UID_A)).toEqual(makeUnit(UID_A, { docs: "Old." }));
   });
 });
 

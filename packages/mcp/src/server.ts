@@ -43,6 +43,7 @@ const SERVED = new Set([
   "poetics_declare_lineage",
   "poetics_record_note",
   "poetics_link_test",
+  "poetics_set_docs",
   "poetics_changes",
   "poetics_context_pack",
   "poetics_impact",

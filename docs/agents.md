@@ -124,6 +124,15 @@ The write tools are served too, every write attributed to the calling agent
   unit, since `poetics index` links only those. It refuses a file that is not
   in the repository, writes nothing for a link the unit already has, leaves
   versions alone and returns the unit's links.
+- `poetics_set_docs` sets a unit's docs: it writes them as the doc comment in
+  the source (a TSDoc block above the declaration, keeping its `@param` and
+  other tags, or a Svelte component's `<!-- @component -->` comment), then
+  stores them with `docsAgainst`, the latest version's `contentHash`
+  ([ADR 0035](decisions/0035-set-docs-writes-source.md)). A doc comment never
+  changes a content hash, so there is nothing to index afterwards. It refuses a
+  unit whose code changed since its latest version (run `poetics index`
+  first), docs containing `*/` (or `-->` for a component), and files only an
+  out-of-process adapter reads.
 - `poetics_record_note` records a note, anchored at its units' current
   versions, or with `confirm` re-confirms one, and regenerates `GOTCHAS.md`
   when the repository keeps one. A gotcha, workaround or invariant takes
@@ -137,8 +146,6 @@ server uses GitHub when `origin` is on github.com and a token is found
 (`GITHUB_TOKEN`, else `gh auth token`); otherwise the tools keep the
 references and say under `missing` why titles and text are absent. Nothing is
 cached, so states are current.
-
-`poetics_set_docs` is still a stub.
 
 To try it from a checkout, register it with your MCP client:
 

@@ -41,5 +41,6 @@ new record here.
 | [0032](0032-reverts-repeat-a-content-hash.md) | A revert is a new version, and may repeat an earlier content hash | Accepted |
 | [0033](0033-skills-name-only-poetics-commands.md) | The skills name only `poetics` commands, and the store package ships its schemas | Accepted |
 | [0034](0034-eval-agent-sandbox.md) | The eval harness runs the agent in a sandbox that hides the checkout | Accepted |
+| [0035](0035-set-docs-writes-source.md) | Setting a unit's docs writes its doc comment in the source | Accepted |
 
 New records copy [`template.md`](template.md).

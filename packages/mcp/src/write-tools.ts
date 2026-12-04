@@ -4,10 +4,10 @@
 import { existsSync, statSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { isAbsolute, join, posix } from "node:path";
-import { declareLineage } from "@poetics/cli";
+import { declareLineage, writeDocs } from "@poetics/cli";
 import { NOTE_KINDS, OPEN_ITEM_KINDS, mintUid } from "@poetics/core";
 import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, TestLink, UnitKind } from "@poetics/core";
-import { buildGotchas, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore } from "@poetics/store";
+import { buildGotchas, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore, setDocs } from "@poetics/store";
 import type { Unit } from "@poetics/core";
 import type { CodeView } from "./code.ts";
 import type { ReadContext } from "./read-tools.ts";
@@ -58,6 +58,18 @@ export async function callWriteTool(ctx: WriteToolContext, name: string, args: R
       await linkTest(store, unit.uid, link);
       const updated = await readUnit(ctx.paths, unit.uid);
       return { uid: unit.uid, name: unit.name, linked: link, added: !had, tests: updated.tests ?? [] };
+    }
+    case "poetics_set_docs": {
+      const unit = await resolveUnit(ctx, text(args, "unit"));
+      const docs = text(args, "docs").trim();
+      const latest = unit.versions.at(-1)!.contentHash;
+      const code = ctx.code ? (await ctx.code()).byUid.get(unit.uid) : undefined;
+      if (!code) throw new Error(`No code for ${unit.name} at ${unit.location.file}: run poetics index to record where it is, then set its docs`);
+      if (code.contentHash !== latest) throw new Error(`${unit.name} has changed since its latest version: run poetics index to record the change, then set its docs`);
+      // The source first: the code wins when it and the store disagree (ADR 0001, ADR 0035).
+      await writeDocs(ctx.paths.root, await readConfig(ctx.paths.root), code, docs);
+      await setDocs(store, unit.uid, docs, latest);
+      return { uid: unit.uid, name: unit.name, file: code.span.file, docs, against: latest };
     }
     case "poetics_record_note": {
       const confirm = args["confirm"];

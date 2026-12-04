@@ -1,0 +1,44 @@
+{
+  "uid": "01M90YDHGC1ZKC3C72TBG9SPXE",
+  "kind": "type",
+  "framework": "none",
+  "name": "DocTarget",
+  "location": {
+    "file": "packages/cli/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:93b57857281dd922a6ca3df532539ebe24dc8be7c3481758318f79e2c84987ea",
+      "interfaceHash": "b3:2963a3601d0cc1324593ad035c42c7613ae04bede919077a3ab0e93edddb3789",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Names what the doc writer needs about a unit (its key, kind, framework and span), so an indexed unit or a unit read from text can be passed as is.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e"
+      }
+    }
+  ],
+  "docs": "Where a unit's doc comment goes: what an adapter read about it.",
+  "tests": [
+    {
+      "file": "packages/cli/src/docs.test.ts",
+      "via": "static"
+    }
+  ]
+}

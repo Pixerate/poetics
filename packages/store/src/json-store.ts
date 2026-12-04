@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { isRemoved, notImplemented } from "@poetics/core";
+import { isRemoved } from "@poetics/core";
 import type { Hash, LineageEntry, Link, Note, TestLink, Unit, Version } from "@poetics/core";
 import { unitFilePath } from "./paths.ts";
 import type { StoreLayout, StorePaths } from "./paths.ts";
@@ -344,6 +344,20 @@ export async function linkTest(ctx: WriteContext, uid: string, link: TestLink): 
   await writeUnit(ctx, file.path, { ...unit, tests: [...tests, link] }, fail);
 }
 
-export function setDocs(_ctx: WriteContext, _uid: string, _docs: string, _against: Hash): Promise<void> {
-  return notImplemented("setDocs");
+/**
+ * Stores a unit's docs, tied to the version they were written against, which
+ * must be its latest (ADR 0035). Versions are untouched: doc comments never
+ * change a content hash.
+ */
+export async function setDocs(ctx: WriteContext, uid: string, docs: string, against: Hash): Promise<void> {
+  const file = await readUnitFile(ctx.paths, uid);
+  const unit = parseUnit(file);
+  const fail = (reason: string): never => {
+    throw new Error(`Cannot set the docs of ${uid}: ${reason}`);
+  };
+  if (isRemoved(unit)) fail("its latest version is removed");
+  if (docs.trim() === "") fail("the docs are empty");
+  const latest = unit.versions.at(-1)!.contentHash;
+  if (latest !== against) fail(`they were written against ${against}, but its latest version is ${latest}; run poetics index first`);
+  await writeUnit(ctx, file.path, { ...unit, docs: docs.trim(), docsAgainst: against }, fail);
 }

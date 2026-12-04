@@ -108,6 +108,8 @@ export interface Unit {
   prehistory?: Version[];
   lineage?: LineageEntry[];
   docs?: string;
+  /** The `contentHash` of the version `docs` were last written against (ADR 0035). */
+  docsAgainst?: Hash;
   tests?: TestLink[];
 }
 

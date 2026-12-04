@@ -88,6 +88,41 @@ describe("poetics_link_test", () => {
   });
 });
 
+describe("poetics_set_docs", () => {
+  it("writes the doc comment in the source and stores the docs against the latest version, with nothing left to index", async () => {
+    const root = await repo({ "src/a.ts": `/**\n * Old.\n * @param items - the basket\n */\n${TOTAL("total")}` });
+    const before = (await units(root)).get("total")!;
+    const server = createServer({ root, session });
+    const against = before.versions.at(-1)!.contentHash;
+    await expect(server.callTool("poetics_set_docs", { unit: "total", docs: "Totals a basket, adding the rate." })).resolves.toEqual({
+      uid: before.uid,
+      name: "total",
+      file: "src/a.ts",
+      docs: "Totals a basket, adding the rate.",
+      against,
+    });
+    expect(await readFile(join(root, "src/a.ts"), "utf8")).toBe(`/**\n * Totals a basket, adding the rate.\n *\n * @param items - the basket\n */\n${TOTAL("total")}`);
+    const after = (await units(root)).get("total")!;
+    expect(after).toMatchObject({ docs: "Totals a basket, adding the rate.", docsAgainst: against });
+    expect(after.versions).toEqual(before.versions);
+    // A doc comment never changes a content hash, so there is nothing for poetics index to record.
+    const plan = await planIndex(root, CONFIG, { rationale: "Docs" });
+    expect([...plan.versions, ...plan.created, ...plan.removed]).toEqual([]);
+    await expect(server.callTool("poetics_verify", {})).resolves.toMatchObject({ staleDocs: [] });
+  });
+
+  it("refuses code changed since its latest version and docs that would end the comment, and writes nothing", async () => {
+    const root = await repo({ "src/a.ts": TOTAL("total") });
+    const server = createServer({ root, session });
+    await expect(server.callTool("poetics_set_docs", { unit: "total", docs: "Ends */ early." })).rejects.toThrow("cannot contain */");
+    const changed = TOTAL("total").replace("sum += item;", "sum += item * 2;");
+    await write(root, "src/a.ts", changed);
+    await expect(server.callTool("poetics_set_docs", { unit: "total", docs: "Doubles." })).rejects.toThrow("run poetics index to record the change");
+    expect(await readFile(join(root, "src/a.ts"), "utf8")).toBe(changed);
+    expect((await units(root)).get("total")!.docs).toBeUndefined();
+  });
+});
+
 // Each test indexes a workspace and checks lineage against the code, which can pass Vitest's 5s default when the whole
 // suite runs at once.
 const SLOW_TIMEOUT_MS = 30_000;

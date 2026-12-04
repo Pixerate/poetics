@@ -203,6 +203,8 @@ describe("checkStore", () => {
       location: { file: "src/missing.ts" },
       tests: [{ file: "src/missing.test.ts", via: "explicit" }],
       lineage: [{ kind: "merge", uids: [UID_B] }],
+      docs: "Docs.",
+      docsAgainst: hash("9"),
     });
     unit.versions[0]!.deps = { [UID_B]: hash("1") };
     const result = await check(await makeRepo([unit]));
@@ -213,6 +215,7 @@ describe("checkStore", () => {
         `dependency ${UID_B} is not a known unit`,
         `lineage refers to unknown unit ${UID_B}`,
         "linked test src/missing.test.ts does not exist",
+        `docsAgainst ${hash("9")} is not the contentHash of any of its versions`,
       ]),
     );
     expect(result.problems.find((p) => p.message.startsWith("lineage"))?.severity).toBe("warning");

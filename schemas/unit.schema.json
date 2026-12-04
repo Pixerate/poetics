@@ -42,6 +42,10 @@
       "items": { "$ref": "#/$defs/lineage" }
     },
     "docs": { "type": "string" },
+    "docsAgainst": {
+      "$ref": "#/$defs/hash",
+      "description": "contentHash of the version the docs were last written against, by poetics_set_docs (ADR 0035)."
+    },
     "tests": {
       "type": "array",
       "items": { "$ref": "#/$defs/testLink" }

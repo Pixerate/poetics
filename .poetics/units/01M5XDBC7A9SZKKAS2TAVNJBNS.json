@@ -77,6 +77,39 @@
         "model": "claude-opus-5-5",
         "reviewed": false
       }
+    },
+    {
+      "contentHash": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+      "interfaceHash": "b3:68a8bccbeb8a71a777e571ce855d578707db0ae9fd87392a80cc1c3a4b6038ec",
+      "parent": "b3:dfa070a577e8bd3dfd1388dc7639ad14c8ea64dc5c276455a100c9b50fd916c8",
+      "change": "interface",
+      "rationale": "Gains docsAgainst, the contentHash of the version a unit's docs were last written against, so docs set through poetics_set_docs are tied to a version and a later check can flag them stale once the interface moves on.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "deps": {
+        "01M5XDBC70JB43RTKH94WY8G3Y": "b3:1419cb39f916dcbc7e91f3734c3e306bd762134ffc1fa2d1e7238cc039432b17",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC777RN8YV0NBHRBXR3Y": "b3:e736eac66b93050f25d43a5612bfbf3bf7725b89c6ddc0bb2f66a9a567a64cde",
+        "01M5XDBC78NTWPRZAK3APY6PXR": "b3:caf1dacf5c4f34cfc778bf77fc31ef7437ff7250eba442c11fa80e651acd83cb",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5XDBC6Z8PGANPEC147TCK3S": "b3:310b05240b0bddfa9d2b156478f247c373bc198d7422bdd196ed64e36ca04387",
+        "01M5XDBC7991T7FK30Z1W1B7JS": "b3:23d0ee9c574cc1a3fa3aeb7efeaab059f426d816e897ffdeca5b4573953b2876",
+        "01M5XDBC75MMR8696T4BHXT1FB": "b3:7d88d88c102f9f2563d74adff4670da467c8661e028d838eca4298e5d1387a6b"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      }
     }
   ],
   "docs": "The shape of one `.poetics/units/<uid>.json` file.",

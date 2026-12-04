@@ -26,7 +26,7 @@ and of the component: give each its own rationale.
 - **Avoid `<svelte:component this={x}>`** and dynamic component maps where an
   explicit component works; they become unresolved edges.
 - **Docs** live in a `<!-- @component -->` comment at the top of the file,
-  mirrored in the unit's `docs`.
+  mirrored in the unit's `docs`; `poetics_set_docs` writes both.
 - Svelte 4 components (`export let`, events, slots) stay supported; convert them
   only when the task asks, and record that as an `interface` change.
 - Follow `poetics-change` to record the unit, and run `sv check`.

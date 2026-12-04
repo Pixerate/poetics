@@ -1,0 +1,44 @@
+{
+  "uid": "01M90YDHGCPP9XBKZ8N2XMWABM",
+  "kind": "function",
+  "framework": "none",
+  "name": "withDocComment",
+  "location": {
+    "file": "packages/cli/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2efb67a764a5853685d070f33233a335282c93947a8d47aed9af8d3aed056c36",
+      "interfaceHash": "b3:7c99ac0cb4fdb4d4931bbf50d520624d8b5156b1e8f26dbfe11c3e6ea3a8eae1",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Puts docs into a file's text as the unit's doc comment: a TSDoc block above the declaration, keeping existing tags, or a Svelte component's @component comment. A pure function, so the comment shapes are tested without a repository.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "deps": {
+        "01M90YDHGC1ZKC3C72TBG9SPXE": "b3:93b57857281dd922a6ca3df532539ebe24dc8be7c3481758318f79e2c84987ea"
+      }
+    }
+  ],
+  "docs": "`text` with `docs` as the doc comment of `target`, replacing the one it has.",
+  "tests": [
+    {
+      "file": "packages/cli/src/docs.test.ts",
+      "via": "static"
+    }
+  ]
+}
