@@ -150,7 +150,8 @@ export async function deployTools(repo: string, home: string): Promise<PoeticsTo
  * A fixture ready to copy into workspaces, under `stage`. One with dependencies
  * is deployed from the repository's lockfile with its own node_modules, so a
  * workspace never links into the checkout and an agent that installs or edits a
- * package changes only its own copy. One with none is copied as it is.
+ * package changes only its own copy, and its lockfile is already as pnpm will
+ * rewrite it. One with none is copied as it is.
  */
 export async function stageFixture(repo: string, fixtures: string, name: string, stage: string): Promise<string> {
   const source = join(fixtures, name);
@@ -159,7 +160,12 @@ export async function stageFixture(repo: string, fixtures: string, name: string,
   if (!existsSync(source)) throw new Error(`fixture ${name} not found`);
   const pkg = JSON.parse(await readFile(join(source, "package.json"), "utf8")) as { name: string; dependencies?: object; devDependencies?: object };
   const hasDependencies = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length > 0;
-  if (hasDependencies) pnpm(["--filter", pkg.name, "deploy", "--prefer-offline", target], repo);
+  if (hasDependencies) {
+    pnpm(["--filter", pkg.name, "deploy", "--prefer-offline", target], repo);
+    // pnpm adds its own version to a deployed lockfile the first time any command runs there. Run one now, so an
+    // agent's first `pnpm check` does not leave a lockfile change it then spends turns on.
+    pnpm(["--version"], target);
+  }
   else await cp(source, target, { recursive: true, filter: (src) => !/[/\\](node_modules|dist|\.poetics)([/\\]|$)/.test(src.slice(source.length)) });
   return target;
 }
