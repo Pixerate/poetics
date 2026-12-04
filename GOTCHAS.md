@@ -84,6 +84,15 @@ Problems that cost someone time, and how to get past them. Each entry is a note 
 - **Caught by:** test `scripts/lib/agent-eval.test.ts` (runs a task with nothing in the workspace or on PATH leading into the checkout)
 - **Note:** `01M8RD8Y90T3HN8NA0TH6PD62B`
 
+### A deployed package's lockfile changes the first time any pnpm command runs in it
+
+- **Symptom:** ` M pnpm-lock.yaml`
+- **Cause:** pnpm 12 records its own version in the lockfile (a document listing packageManagerDependencies and the @pnpm/exe builds). `pnpm deploy` writes a lockfile without it, so the first pnpm command run in the deployed folder, even `pnpm --version`, rewrites the lockfile to add it.
+- **Fix:** Run `pnpm --version` in the folder right after deploying it, before it is committed or copied. stageFixture in the eval harness does this, so an eval agent's `pnpm check` leaves the lockfile alone.
+- **Applies to:** `pnpm deploy`, `pnpm eval:tasks`, `scripts/lib/agent-eval.ts`, `stageFixture`
+- **Caught by:** test `scripts/lib/agent-eval.test.ts` (runs a task with nothing in the workspace or on PATH leading into the checkout)
+- **Note:** `01M90AZF7W52H24CKFMBAZS415`
+
 ## Node, type stripping and modules
 
 ### Workspace imports resolve to `dist/` and fail before a build

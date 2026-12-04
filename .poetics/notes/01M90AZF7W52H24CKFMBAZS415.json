@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/note.schema.json",
+  "id": "01M90AZF7W52H24CKFMBAZS415",
+  "kind": "gotcha",
+  "area": "tooling",
+  "title": "A deployed package's lockfile changes the first time any pnpm command runs in it",
+  "symptoms": [
+    " M pnpm-lock.yaml"
+  ],
+  "cause": "pnpm 12 records its own version in the lockfile (a document listing packageManagerDependencies and the @pnpm/exe builds). `pnpm deploy` writes a lockfile without it, so the first pnpm command run in the deployed folder, even `pnpm --version`, rewrites the lockfile to add it.",
+  "fix": "Run `pnpm --version` in the folder right after deploying it, before it is committed or copied. stageFixture in the eval harness does this, so an eval agent's `pnpm check` leaves the lockfile alone.",
+  "anchors": {
+    "units": [
+      {
+        "uid": "01M8RD797MAT5FTBGKCD2GZG9H",
+        "observedAt": "b3:7e7ef49125541cb1d16b50658725ed83035bbdaa364cb2aefa1423b54eadbc65"
+      }
+    ],
+    "paths": [
+      "scripts/lib/agent-eval.ts"
+    ],
+    "commands": [
+      "pnpm deploy",
+      "pnpm eval:tasks"
+    ]
+  },
+  "check": {
+    "kind": "test",
+    "ref": "scripts/lib/agent-eval.test.ts",
+    "name": "runs a task with nothing in the workspace or on PATH leading into the checkout"
+  },
+  "status": "active",
+  "actor": {
+    "kind": "agent",
+    "tool": "claude-code",
+    "model": "claude-opus-5-5",
+    "reviewed": false
+  }
+}

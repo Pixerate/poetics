@@ -29,6 +29,25 @@
           "ref": "#25"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7e7ef49125541cb1d16b50658725ed83035bbdaa364cb2aefa1423b54eadbc65",
+      "interfaceHash": "b3:77f1255fe8105b682b34e9f95497fed87e1dc8daad8794379f013b1f431576d2",
+      "parent": "b3:8c6ee18ef97c552d3a0b63e0fa55c93b3774119286fcb601e115d8b792443fc2",
+      "change": "behaviour",
+      "rationale": "Run pnpm once in a deployed fixture, so its lockfile already holds the pnpm version pnpm adds on a deployed lockfile's first command. Without it, an eval agent's first `pnpm check` left a pnpm-lock.yaml change it had not made, and agents spent turns on it in every run.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
   "docs": "A fixture ready to copy into workspaces, under `stage`. One with dependencies\nis deployed from the repository's lockfile with its own node_modules, so a\nworkspace never links into the checkout and an agent that installs or edits a\npackage changes only its own copy. One with none is copied as it is.",

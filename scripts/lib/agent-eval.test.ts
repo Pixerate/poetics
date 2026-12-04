@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -492,6 +493,10 @@ describe("deployTools and a deployed fixture", { timeout: DEPLOY_TIMEOUT_MS }, (
     const base = await mkdtemp(join(tmpdir(), "poetics-eval-deploy-"));
     const tools = await deployTools(REPO_ROOT, join(base, "tools"));
     const fixture = await stageFixture(REPO_ROOT, join(REPO_ROOT, "evals", "fixtures"), "svelte-app", join(base, "stage"));
+    // Running a script must not change the staged lockfile, or every agent starts with a change it did not make.
+    const lockfile = readFileSync(join(fixture, "pnpm-lock.yaml"), "utf8");
+    expect(spawnSync("pnpm", ["check"], { cwd: fixture, encoding: "utf8" }).status).toBe(0);
+    expect(readFileSync(join(fixture, "pnpm-lock.yaml"), "utf8")).toBe(lockfile);
     const [task] = (await loadTasks(join(REPO_ROOT, "evals", "tasks"), SCHEMA)).filter((t) => t.id === "regression-cart-total");
     const probe = join(REPO_ROOT, "evals/fixtures/svelte-app/node_modules/svelte/EVAL_PROBE");
     // Fixes the regression and records it through the deployed tools, then tries to write into its node_modules.
