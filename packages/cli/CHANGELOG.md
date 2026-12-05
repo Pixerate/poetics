@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.20.0
+
+### Minor Changes
+
+- [#153](https://github.com/Pixerate/poetics/pull/153) [`02b9816`](https://github.com/Pixerate/poetics/commit/02b98161baf75f1d8ea7de25900c366b0e9f488a) Thanks [@surrealroad](https://github.com/surrealroad)! - Add `poetics docs sync [--write]`: writes each unit's stored docs as its TSDoc or `@component` comment where the code has none, lists units whose comment differs from the stored docs, and never overwrites a comment (ADR 0036). Exports `planDocsSync`, `applyDocsSync` and `formatDocsSync`.
+
 ## 0.19.0
 
 ### Minor Changes
