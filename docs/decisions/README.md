@@ -42,5 +42,6 @@ new record here.
 | [0033](0033-skills-name-only-poetics-commands.md) | The skills name only `poetics` commands, and the store package ships its schemas | Accepted |
 | [0034](0034-eval-agent-sandbox.md) | The eval harness runs the agent in a sandbox that hides the checkout | Accepted |
 | [0035](0035-set-docs-writes-source.md) | Setting a unit's docs writes its doc comment in the source | Accepted |
+| [0036](0036-docs-sync-fills-gaps.md) | `poetics docs sync` fills gaps and never overwrites a doc comment | Accepted |
 
 New records copy [`template.md`](template.md).

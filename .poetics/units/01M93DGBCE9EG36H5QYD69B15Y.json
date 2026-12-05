@@ -1,0 +1,44 @@
+{
+  "uid": "01M93DGBCE9EG36H5QYD69B15Y",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatDocsSync",
+  "location": {
+    "file": "packages/cli/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:3472be1669cb098da8746792baa302c186eef6e9262dc2f01d7f64ef99fa1c60",
+      "interfaceHash": "b3:1fb240cd9559405db3bffd0be20d293ad3eac0a2f263882844061dd9b3e9d198",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "New: the text output of poetics docs sync, one line per write, difference or skip and a summary line, in the style of poetics rehash (ADR 0036).",
+      "deps": {
+        "01M93DGBCDQ74KEX4BFT03GH33": "b3:058420e1277178befb0fe9080d1389e6e46e02252cab6f0ff69f0ecd718281a8"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0036-docs-sync-fills-gaps.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
+    }
+  ],
+  "docs": "The dry-run or result text of `poetics docs sync`.",
+  "tests": [
+    {
+      "file": "packages/cli/src/docs.test.ts",
+      "via": "static"
+    }
+  ]
+}

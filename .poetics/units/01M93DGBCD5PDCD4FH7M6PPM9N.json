@@ -1,0 +1,58 @@
+{
+  "uid": "01M93DGBCD5PDCD4FH7M6PPM9N",
+  "kind": "function",
+  "framework": "none",
+  "name": "planDocsSync",
+  "location": {
+    "file": "packages/cli/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:160605143a867423880618c9e3a46489b06918c555fafbbd26caa76fcad727b4",
+      "interfaceHash": "b3:175cecc9befea88aef86aac6a4d8e7caeedd2ef51f2b2351baa1714b0dd8bea7",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "New: compares each live unit's stored docs with its doc comment and checks every comment it would write by reading it back, so the dry run lists only writes that will succeed. It fills gaps only: a comment the code has is never a write, and docs written against an earlier interface are skipped (ADR 0036).",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e",
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:a705f5fca81e172f8c6fa9aaeb584ce4924db2abead9b3829478772d82bd2d24",
+        "01M7MRHZ80MC7SFVMXQFYDD0JR": "b3:50ed63fb25c1fb51d3d64c06de822841fd975b2a7a850f24b39ac0acbac7b084",
+        "01M7MRHZ809787T2DQ62Z6K76X": "b3:157ecd025c4183a40df306e42186505b1ecc56c4f17ca72165e66aad6c522a3e",
+        "01M7MRHZ81AHZQ6SJ5VYY46RZC": "b3:0141931e30dc7d4efcb850ac9ddc3ff4feb3ebe1f8746ce4a60ec0561258c39b",
+        "01M90YDHGC1ZKC3C72TBG9SPXE": "b3:93b57857281dd922a6ca3df532539ebe24dc8be7c3481758318f79e2c84987ea",
+        "01M93DGBCDQ74KEX4BFT03GH33": "b3:058420e1277178befb0fe9080d1389e6e46e02252cab6f0ff69f0ecd718281a8",
+        "01M90YDHGCPP9XBKZ8N2XMWABM": "b3:2efb67a764a5853685d070f33233a335282c93947a8d47aed9af8d3aed056c36",
+        "01M934TB6P29CH8Y7AJASBTSAR": "b3:bc9806b69ff2863916fb3c95bda20ffe8e544b14e59e4c4e5a78377a33a8173f",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:70c14390e38dd905b37b4d2b7fa6f38fe76fa18e35f83a6744977d39865eee00",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0036-docs-sync-fills-gaps.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
+    }
+  ],
+  "docs": "Compares every live unit's stored docs with its doc comment, and checks each comment it would write.",
+  "tests": [
+    {
+      "file": "packages/cli/src/docs.test.ts",
+      "via": "static"
+    }
+  ]
+}
