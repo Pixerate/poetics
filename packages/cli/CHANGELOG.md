@@ -1,5 +1,20 @@
 # @poetics/cli
 
+## 0.19.0
+
+### Minor Changes
+
+- [#152](https://github.com/Pixerate/poetics/pull/152) [`c154f3c`](https://github.com/Pixerate/poetics/commit/c154f3ca734f95f168ed08182a68f73e5102a51f) Thanks [@surrealroad](https://github.com/surrealroad)! - Docs left behind by an interface change are flagged (ADR 0035). `poetics verify` warns `stale-docs` when an `interface` version follows the version a unit's docs were written against (`docsAgainst`, or the unit's first version when it has none). `poetics_verify` lists those docs under `staleDocs` with `reason: "interface-changed"`, and docs that differ from the code's with `reason: "differs"`. `@poetics/core` exports `docsOutdated`.
+
+### Patch Changes
+
+- Updated dependencies [[`c154f3c`](https://github.com/Pixerate/poetics/commit/c154f3ca734f95f168ed08182a68f73e5102a51f)]:
+  - @poetics/core@0.15.0
+  - @poetics/adapter-react@0.3.19
+  - @poetics/adapter-typescript@0.6.11
+  - @poetics/store@0.11.1
+  - @poetics/adapter-svelte@0.7.11
+
 ## 0.18.0
 
 ### Minor Changes
