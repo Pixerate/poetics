@@ -1,5 +1,12 @@
 # @poetics/mcp
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [[`530d4fe`](https://github.com/Pixerate/poetics/commit/530d4feeb92065442334f01862c5989163517157)]:
+  - @poetics/cli@0.18.0
+
 ## 0.8.0
 
 ### Minor Changes

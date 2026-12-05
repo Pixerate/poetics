@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.18.0
+
+### Minor Changes
+
+- [#151](https://github.com/Pixerate/poetics/pull/151) [`530d4fe`](https://github.com/Pixerate/poetics/commit/530d4feeb92065442334f01862c5989163517157) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics index` ends a dry run with the whole command that records it: the dry run's own arguments plus `--write`, and `--rationale "<why>"` when a version needs one. A plan with nothing to write says "Nothing to record". `formatIndexPlan` takes the dry run's arguments, and `indexWriteCommand` is exported.
+
 ## 0.17.0
 
 ### Minor Changes
