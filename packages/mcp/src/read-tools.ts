@@ -2,7 +2,7 @@
 // through the SQLite index, and from the code through the TypeScript indexer
 // when the context offers it.
 import type { DatabaseSync } from "node:sqlite";
-import { NOTE_KINDS, impactOf, isProblemNote, isRemoved, notImplemented } from "@poetics/core";
+import { NOTE_KINDS, docsOutdated, impactOf, isProblemNote, isRemoved, notImplemented } from "@poetics/core";
 import type { TrackedIssue } from "@poetics/core";
 import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
 import { changesBetween, checkStore, createValidator, dependentsOf, getUnit, loadBundledSchemaSet, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
@@ -353,7 +353,8 @@ export interface VerifyReport {
   stale: Array<{ uid: Uid; name: string; file: string; recorded: Hash; code: Hash }>;
   untracked: Array<{ name: string; kind: string; file: string; contentHash: Hash }>;
   missing: Array<{ uid: Uid; name: string; file: string }>;
-  staleDocs: Array<{ uid: Uid; name: string; file: string; stored: string; code: string }>;
+  /** `differs`: the stored docs are not the code's. `interface-changed`: the interface changed after the version they were written against (ADR 0035). */
+  staleDocs: Array<{ uid: Uid; name: string; file: string; stored: string; code: string; reason: "differs" | "interface-changed" }>;
   staleNotes: Array<{ id: string; title: string; units: Uid[] }>;
   untested: Array<{ uid: Uid; name: string; file: string }>;
   unresolved: ImpactReport["unresolved"];
@@ -383,7 +384,9 @@ export async function verifyScope(ctx: ReadContext, view: CodeView, scope = ""):
     if (recorded !== code.contentHash) report.stale.push({ uid, name: unit.name, file: code.span.file, recorded, code: code.contentHash });
     // TSDoc wraps where stored docs do not, so only words count.
     if (unit.docs !== undefined && code.docs !== undefined && unit.docs.replace(/\s+/g, " ").trim() !== code.docs.replace(/\s+/g, " ").trim()) {
-      report.staleDocs.push({ uid, name: unit.name, file: code.span.file, stored: unit.docs, code: code.docs });
+      report.staleDocs.push({ uid, name: unit.name, file: code.span.file, stored: unit.docs, code: code.docs, reason: "differs" });
+    } else if (docsOutdated(unit)) {
+      report.staleDocs.push({ uid, name: unit.name, file: code.span.file, stored: unit.docs!, code: code.docs ?? "", reason: "interface-changed" });
     }
     if ((unit.tests ?? []).length === 0) report.untested.push({ uid, name: unit.name, file: code.span.file });
   }

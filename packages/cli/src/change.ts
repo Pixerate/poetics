@@ -27,6 +27,7 @@ export type ChangeFindingKind =
   | "lone-match"
   | "no-links"
   | "unverified"
+  | "stale-docs"
   | "callers-not-updated"
   | "repeated-rationale"
   | "unreferenced-todo"
@@ -139,6 +140,7 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
     return declarationCache.get(file)!;
   };
 
+  const docsChecked = new Set<string>();
   for (const { unit, file, version } of newVersions) {
     // A rehash claims the code did not change: it must sit on the code's own provisional hash (ADR 0014), or on
     // the code's own b3: hash when the adapters' rules changed its interface hash (ADR 0024).
@@ -190,6 +192,20 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
           kind: "unverified",
           file,
           message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")}); add a test for the change there, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")`,
+        });
+      }
+    }
+    // Docs written before an interface change in the range may no longer hold (ADR 0035). Without docsAgainst they
+    // are as old as the unit's first version, as far as anyone can tell.
+    if (version.change === "interface" && unit.docs !== undefined && !docsChecked.has(unit.uid)) {
+      const docsAt = unit.docsAgainst === undefined ? -1 : unit.versions.findLastIndex((v) => v.contentHash === unit.docsAgainst);
+      if (docsAt < unit.versions.indexOf(version)) {
+        docsChecked.add(unit.uid);
+        findings.push({
+          severity: "warning",
+          kind: "stale-docs",
+          file,
+          message: `${unit.name}: interface changed but its docs were written against an earlier version; rewrite them with poetics_set_docs (by hand: the doc comment and the unit's docs, to the same text), or leave it if they still hold`,
         });
       }
     }

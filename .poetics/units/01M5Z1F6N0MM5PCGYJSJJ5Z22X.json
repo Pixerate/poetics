@@ -125,6 +125,29 @@
           "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:62e4d9336babe7bb615c3bbd85b58eeac8b24aa78fcd50a1105e55453692edbe",
+      "interfaceHash": "b3:7a2ae702966d6aa09f5231ca97b39a038033130adfb672e0bf1b81b8f96ea2e8",
+      "parent": "b3:717ca555a9db2dc4f79effddadae7f5d5435bbcdba106f92ace5ecd7b6a368c1",
+      "change": "interface",
+      "rationale": "Gains stale-docs, the warning for an interface change that leaves a unit's docs written against an earlier version.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      }
     }
   ],
   "tests": [

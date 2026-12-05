@@ -93,9 +93,11 @@ an ambiguous name is refused with its candidates.
   It is false too when a file in `.poetics/` breaks the schemas or the store
   rules (`store`, [ADR 0033](decisions/0033-skills-name-only-poetics-commands.md)):
   a unit file counts when its code is in scope, and the config, lock, notes
-  and unreadable unit files always do. It also lists stored docs that differ from the code's TSDoc, notes whose
-  units changed since they were confirmed, units with no linked tests, and
-  unresolved uses.
+  and unreadable unit files always do. It also lists stale docs (stored docs
+  that differ from the code's TSDoc, `reason: "differs"`, or docs an
+  `interface` version has followed since their `docsAgainst`,
+  `reason: "interface-changed"`), notes whose units changed since they were
+  confirmed, units with no linked tests, and unresolved uses.
 - `poetics_signals` lists the issues and pull requests a unit's versions link,
   newest first, with the versions that link each, their titles and states, and
   the review comments those pull requests left on the unit's file (with lines

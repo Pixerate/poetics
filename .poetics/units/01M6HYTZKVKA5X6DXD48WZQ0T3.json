@@ -76,6 +76,47 @@
           "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:fe8d9de234134bb14719522411d1db72dcd624d4d6ead7c5317ae9234bf3096d",
+      "interfaceHash": "b3:35bf610d963da6f4b09ef8b9066f24bc9687e8dd3b7bed4d5ea3c118c5532c11",
+      "parent": "b3:6bdf50952e64daaa3a1fac4d2225f05bb962e7e781b020df9c6cd80be9b06548",
+      "change": "behaviour",
+      "rationale": "Also reports docs an interface version has followed since their docsAgainst, through docsOutdated, as the plan's Docs section intends; docs that already differ from the code are listed once, as differing.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "deps": {
+        "01M934TB6P29CH8Y7AJASBTSAR": "b3:bc9806b69ff2863916fb3c95bda20ffe8e544b14e59e4c4e5a78377a33a8173f",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5YKJ3JZM095NT4VJR6HMH42": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:e7fb52af7754f145e508a3d973695fb639db9df0a27e2175178fd4456e942cc3",
+        "01M6GF24JVZVN1Q752CA2GEJQM": "b3:2e3e6b6f4b1662cb3072f7d9e5660fffb2b1c16280e966f69458271ccc7f9c67",
+        "01M6HYTZKT5HAQXC3QYJZK41JN": "b3:d9b96b9b8928a131a92791a35e18af502f9c88f04ce16e345c346423eb356828",
+        "01M6HYTZKT3Z2JH7G1XMNSWZ7Z": "b3:89fdb094bfd1ef7352a10325b883f5e8e967e7186524fb54e15a36b57bad8ca2",
+        "01M5XDBC7TWPZ5XQ8G1PK6W5ND": "b3:971c4e3d16c1f96f635f9423205da682b0ffd1e0fa14bffd35c699f9dc2a8366",
+        "01M5YKJ3K4JGM3F2JMZCKGF0S6": "b3:2a80e27214dbceeea2c451d8b7edd66262977008ecd8b8840a233be48f100387",
+        "01M5YKJ3K3S9VDT8KJXSPTD5GA": "b3:c8c06a12f825087d86b206e89fae23fa314c3937684d63570cc24de8d7794c59",
+        "01M6GF2ARGHQC5RBVWJQRWMVNG": "b3:f7635eac8cd4575f538d2afcc10be6b766e74a1a6c42e55e43611758915efab2",
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:d8ec2c1af3288dbe92e7066f79bba2940e4e914ce93c32d1dfe17df754df2c36",
+        "01M5XDBC8Q3CFWVE0X24JVG5V7": "b3:8cfd1c8ea14d13d86b9cc06d974d8939e5e76613ecebc84a44c923389f3de911",
+        "01M8TV4ZEG7994JMQZ6BBJG2QV": "b3:b9da4e0b7d64573fa0cc72ea69166229c99f78d6d8d37e49561be513cf63ec47"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      }
     }
   ],
   "docs": "Checks a path scope against the code. Stale, untracked and missing units make\n`ok` false, since poetics index has something to record; stale docs and notes,\nuntested units and unresolved uses are for the agent to weigh before finishing.",

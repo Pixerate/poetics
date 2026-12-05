@@ -1,0 +1,44 @@
+{
+  "uid": "01M934TB6P29CH8Y7AJASBTSAR",
+  "kind": "function",
+  "framework": "none",
+  "name": "docsOutdated",
+  "location": {
+    "file": "packages/core/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:bc9806b69ff2863916fb3c95bda20ffe8e544b14e59e4c4e5a78377a33a8173f",
+      "interfaceHash": "b3:520a793812772b4488cef127a9ae43d8334a4c93ebde8de65cadf06a32b8c1d4",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "Answers whether an interface version followed the version a unit's docs were written against, counting from the latest version a revert repeated the hash of. Docs with no docsAgainst are unknown rather than outdated, so units whose docs predate poetics_set_docs are not all flagged at once.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0035-set-docs-writes-source.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ],
+      "deps": {
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397"
+      }
+    }
+  ],
+  "docs": "Whether a unit's interface changed after the version its docs were written\nagainst (ADR 0035). Without `docsAgainst` the docs' version is unknown, so\nthey are not called outdated; nor are docs set at the latest version.",
+  "tests": [
+    {
+      "file": "packages/core/src/docs.test.ts",
+      "via": "static"
+    }
+  ]
+}
