@@ -177,6 +177,29 @@ describe("checkChange", () => {
     expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual(["warning:callers-not-updated"]);
   });
 
+  it("warns when an interface change leaves docs written against an earlier version (ADR 0035)", async () => {
+    const iface = "export function a(n: number) {\n  return n;\n}";
+    const changed = async (docs: Partial<Pick<Unit, "docs" | "docsAgainst">>, extra: Array<Partial<Unit["versions"][number]>> = []) => {
+      const root = await makeGitRepo(UID);
+      await write(root, "src/a.ts", `${iface}\n`);
+      await write(root, "src/a.test.ts", "// updated\n");
+      const unit = appendVersion(unitFor(UID, "a", FN_A, docs), iface, { change: "interface" });
+      for (const version of extra) appendVersion(unit, iface, version);
+      await writeUnitFile(root, unit);
+      return checkChange(root, "HEAD", SCOPE);
+    };
+    // Docs with no docsAgainst are as old as the unit, so an interface change may have left them behind.
+    const report = await changed({ docs: "Returns one." });
+    expect(kinds(report)).toEqual(["warning:stale-docs"]);
+    expect(report.findings[0]!.message).toBe(
+      "a: interface changed but its docs were written against an earlier version; rewrite them with poetics_set_docs (by hand: the doc comment and the unit's docs, to the same text), or leave it if they still hold",
+    );
+    expect(kinds(await changed({ docs: "Returns one.", docsAgainst: gitBlobHash(FN_A) }))).toEqual(["warning:stale-docs"]);
+    // Docs set against the new version, or no docs at all, need nothing.
+    expect(kinds(await changed({ docs: "Returns n.", docsAgainst: gitBlobHash(iface) }))).toEqual([]);
+    expect(kinds(await changed({}))).toEqual([]);
+  });
+
   it("compares a branch with where it forked from", async () => {
     const root = await makeGitRepo(UID);
     runGit(root, "checkout", "-q", "-b", "feature");

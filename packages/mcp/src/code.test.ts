@@ -155,12 +155,30 @@ describe("poetics_verify", () => {
     expect(report.untracked!.map((u) => u["name"])).toEqual(["fresh"]);
     expect(report.missing!.map((u) => u["name"])).toEqual(["gone"]);
     // Stored with a line break the code does not have, which alone is not stale.
-    expect(report.staleDocs).toMatchObject([{ name: "roundHalf", stored: "Rounds half\n  up.", code: "Rounds half to even." }]);
+    expect(report.staleDocs).toMatchObject([{ name: "roundHalf", stored: "Rounds half\n  up.", code: "Rounds half to even.", reason: "differs" }]);
     expect(report.untested!.map((u) => u["name"]).sort()).toEqual(["label", "roundHalf"]);
     expect(report.unresolved!.map((u) => u["name"])).toEqual(["label"]);
 
     const scoped = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; stale: unknown[]; untested: unknown[] };
     expect([scoped.ok, scoped.stale, scoped.untested]).toEqual([true, [], []]);
+  });
+
+  it("reports docs written against a version before an interface change, once and not as differing (ADR 0035)", async () => {
+    const { root, ctx } = await project();
+    const file = join(root, ".poetics/units", `${UID.price}.json`);
+    const price = JSON.parse(await readFile(file, "utf8")) as Unit;
+    const current = price.versions[0]!.contentHash;
+    const earlier = `b3:${"6".repeat(64)}` as Unit["versions"][number]["contentHash"];
+    price.versions = [
+      { ...price.versions[0]!, contentHash: earlier },
+      { contentHash: current, parent: earlier, change: "interface", actor: { kind: "human" }, rationale: "Takes a currency." },
+    ];
+    await write(root, `.poetics/units/${UID.price}.json`, JSON.stringify({ ...price, docsAgainst: earlier }));
+    const report = (await callReadTool(ctx, "poetics_verify", {})) as { staleDocs: Array<Record<string, unknown>> };
+    expect(report.staleDocs).toEqual([{ uid: UID.price, name: "formatPrice", file: "src/price.ts", stored: "Formats cents.", code: "Formats cents.", reason: "interface-changed" }]);
+
+    await write(root, `.poetics/units/${UID.price}.json`, JSON.stringify({ ...price, docsAgainst: current }));
+    expect(((await callReadTool(ctx, "poetics_verify", {})) as { staleDocs: unknown[] }).staleDocs).toEqual([]);
   });
 });
 

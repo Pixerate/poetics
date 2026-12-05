@@ -39,7 +39,8 @@ created. `poetics_set_docs` writes a new doc comment into the source and stores
 the same text, with `docsAgainst` set to the `contentHash` of the latest version
 ([ADR 0035](decisions/0035-set-docs-writes-source.md)). Doc comments never
 change a content hash, so new docs need no new version. Stored docs that differ
-from the code's are listed as stale by `poetics verify`.
+from the code's are listed as stale by `poetics verify`, and so are docs whose
+`docsAgainst` version an `interface` version has since followed.
 
 ## Versions
 
