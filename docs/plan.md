@@ -208,7 +208,7 @@ Stories are linked to components the same way as tests. A small Storybook addon 
 
 ### Docs
 
-Docs are stored on the unit and written back into source on demand with `poetics docs sync`, so editors and IDEs show them natively:
+Docs are stored on the unit and written back into source on demand with `poetics docs sync`, so editors and IDEs show them natively. It writes a comment only where the code has none and lists units whose comment differs, never overwriting one ([ADR 0036](decisions/0036-docs-sync-fills-gaps.md)):
 
 - **React and TypeScript:** a TSDoc block above the function or component.
 - **Svelte:** the `<!-- @component -->` comment that Svelte's language tools already show on hover.
@@ -234,7 +234,7 @@ Humans and agents share the same surfaces: the CLI, git hooks and CI below serve
 | `poetics verify [--since ref]` | Validates `.poetics/` against the schemas `@poetics/store` ships ([ADR 0033](decisions/0033-skills-name-only-poetics-commands.md)), and lists unverified units, stale docs, stale notes and unresolved edges; with `--since`, also checks that every change in the range recorded itself (unit versions, lineage, append-only history); non-zero exit for CI |
 | `poetics coverage` | How much of the codebase the store covers: tracked, fresh, linked rationale, reviewed, tested and documented ratios per package, with thresholds from `policy.coverage` ([ADR 0007](decisions/0007-change-check-and-coverage.md)) |
 | `poetics notes [query]` | Notes matching an error message, unit, path or command; `poetics notes render` writes `GOTCHAS.md` |
-| `poetics docs sync` | Writes stored docs into TSDoc and `@component` comments |
+| `poetics docs sync [--write]` | Writes stored docs as TSDoc and `@component` comments where the code has none, and lists units whose comment differs ([ADR 0036](decisions/0036-docs-sync-fills-gaps.md)) |
 
 ### Git integration
 

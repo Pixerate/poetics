@@ -19,6 +19,7 @@ import { applyInit, formatInitPlan, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
+import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
 
 export interface Io {
   out(text: string): void;
@@ -63,6 +64,7 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
     if (command.name === "init") return await init(args.slice(1), io, json, root);
     if (command.name === "uid") return uid(args.slice(1), io, json);
     if (command.name === "gotchas") return await gotchas(args.slice(1), io, json, root);
+    if (command.name === "docs") return await docs(args.slice(1), io, json, root);
     throw new NotImplementedError(`poetics ${command.name}`);
   } catch (error) {
     if (error instanceof NotImplementedError) {
@@ -190,6 +192,20 @@ async function gotchas(args: readonly string[], io: Io, json: boolean, root: str
   else if (status === "out-of-date") io.err("GOTCHAS.md is out of date with .poetics/notes/. Run poetics gotchas and commit the result.");
   else io.out(status === "written" ? "GOTCHAS.md written." : "GOTCHAS.md is up to date.");
   return status === "out-of-date" ? 1 : 0;
+}
+
+async function docs(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const [sub, ...rest] = args;
+  const parsed = sub === "sync" ? parseFlags(rest, ["--write"], []) : undefined;
+  if (!parsed) {
+    report(io, json, { error: "usage", command: "docs", message: "Usage: poetics docs sync [--write]" });
+    return 2;
+  }
+  const config = await readConfig(root);
+  const plan = await planDocsSync(root, config);
+  const written = parsed.flags.has("--write") ? await applyDocsSync(root, config, plan) : undefined;
+  io.out(json ? JSON.stringify({ ...plan, written: written ?? 0 }) : formatDocsSync(plan, written));
+  return plan.differs.length + plan.skipped.length > 0 ? 1 : 0;
 }
 
 async function coverage(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

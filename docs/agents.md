@@ -97,7 +97,10 @@ an ambiguous name is refused with its candidates.
   that differ from the code's TSDoc, `reason: "differs"`, or docs an
   `interface` version has followed since their `docsAgainst`,
   `reason: "interface-changed"`), notes whose units changed since they were
-  confirmed, units with no linked tests, and unresolved uses.
+  confirmed, units with no linked tests, and unresolved uses. Stored docs
+  whose code has no doc comment at all are written in by `poetics docs sync`;
+  it leaves a comment that differs alone, for `poetics_set_docs`
+  ([ADR 0036](decisions/0036-docs-sync-fills-gaps.md)).
 - `poetics_signals` lists the issues and pull requests a unit's versions link,
   newest first, with the versions that link each, their titles and states, and
   the review comments those pull requests left on the unit's file (with lines
