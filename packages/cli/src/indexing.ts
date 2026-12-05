@@ -305,8 +305,12 @@ export async function applyIndex(root: string, plan: IndexPlan, actor: Actor, la
   return new Set([...plan.moves, ...plan.versions, ...plan.removed, ...plan.relinks, ...plan.linked, ...plan.reclassified].map((entry) => entry.uid)).size + plan.created.length;
 }
 
-/** The plan for people: one line per unit, then a summary. `written` is set after a write. */
-export function formatIndexPlan(plan: IndexPlan, written?: number): string {
+/**
+ * The plan for people: one line per unit, then a summary. `written` is set
+ * after a write; `args` are the dry run's own arguments, so its last line can
+ * give the whole command that records the plan.
+ */
+export function formatIndexPlan(plan: IndexPlan, written?: number, args: readonly string[] = []): string {
   const lines: string[] = [];
   for (const move of plan.moves) {
     lines.push(`> ${move.from} -> ${move.key} (${move.via}${move.score !== undefined ? ` ${move.score}` : ""}): ${move.lineage.map((l) => l.kind).join(", ")}`);
@@ -322,8 +326,29 @@ export function formatIndexPlan(plan: IndexPlan, written?: number): string {
   for (const r of plan.rejected) lines.push(`! declared ${r.declaration.kind} of ${r.declaration.uids.join(", ")} rejected: ${r.reason}`);
   if (plan.rationale === undefined && needsRationale(plan)) lines.push("No rationale yet: pass --rationale, or commit with a message first.");
   const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.linked.length} linked, ${plan.reclassified.length} reclassified, ${plan.queued.length} queued, ${plan.fresh} up to date`;
-  lines.push(written === undefined ? `Would record: ${counts}. Run with --write to record it.` : `Recorded ${written} unit file(s): ${counts}.`);
+  if (written !== undefined) lines.push(`Recorded ${written} unit file(s): ${counts}.`);
+  else if (isEmpty(plan)) lines.push(`Nothing to record: ${counts}.`);
+  else lines.push(`Would record: ${counts}. To record it, run: ${indexWriteCommand(plan, args)}`);
   return lines.join("\n");
+}
+
+/**
+ * The command that records `plan`: the dry run's arguments with `--write`,
+ * and a `--rationale` to fill in when the plan needs one and has none.
+ */
+export function indexWriteCommand(plan: IndexPlan, args: readonly string[] = []): string {
+  const words = ["poetics", "index", ...args.filter((arg) => arg !== "--write"), "--write"];
+  const placeholder = plan.rationale === undefined && needsRationale(plan) && !args.includes("--rationale");
+  return [...words.map(shellQuote), ...(placeholder ? ['--rationale "<why>"'] : [])].join(" ");
+}
+
+function isEmpty(plan: IndexPlan): boolean {
+  return [plan.moves, plan.versions, plan.created, plan.removed, plan.relinks, plan.linked, plan.reclassified].every((entries) => entries.length === 0);
+}
+
+/** `word` as one shell word, quoted only when it has to be. */
+function shellQuote(word: string): string {
+  return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`;
 }
 
 /** Whether applying the plan would write anything. */

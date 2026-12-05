@@ -335,13 +335,17 @@ describe("poetics CLI", () => {
       expect(dry.code).toBe(0);
       expect(dry.out).toMatch(/^\+ src\/a\.ts#a \(function, new uid [0-9A-Z]{26}\)\nNo rationale yet/);
       expect(dry.out).toContain("Would record: 0 moved, 0 changed, 1 new, 0 removed, 0 relinked, 0 linked, 0 reclassified, 0 queued, 0 up to date.");
+      // The dry run ends with the whole command that records it, so an agent need not guess the flags.
+      expect(dry.out.split("\n").at(-1)).toMatch(/To record it, run: poetics index --write --rationale "<why>"$/);
+      const named = await execIn(root, "index", "--agent", "claude-code", "--rationale", "Adds a");
+      expect(named.out).toMatch(/To record it, run: poetics index --agent claude-code --rationale 'Adds a' --write$/);
 
       const written = await execIn(root, "index", "--write", "--rationale", "Seed", "--agent", "claude-code", "--json");
       expect(JSON.parse(written.out)).toMatchObject({ written: 1, created: [{ name: "a" }] });
       const units = await readdir(join(root, ".poetics/units"));
       const unit = JSON.parse(await readFile(join(root, ".poetics/units", units[0]!), "utf8")) as { versions: Array<{ actor: unknown }> };
       expect(unit.versions[0]!.actor).toEqual({ kind: "agent", tool: "claude-code", reviewed: false });
-      expect((await execIn(root, "index")).out).toBe("Would record: 0 moved, 0 changed, 0 new, 0 removed, 0 relinked, 0 linked, 0 reclassified, 0 queued, 1 up to date. Run with --write to record it.");
+      expect((await execIn(root, "index")).out).toBe("Nothing to record: 0 moved, 0 changed, 0 new, 0 removed, 0 relinked, 0 linked, 0 reclassified, 0 queued, 1 up to date.");
     });
 
     it("exits 2 for bad flags, an unknown ref or a write with no rationale, and 1 when matches are queued", async () => {

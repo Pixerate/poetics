@@ -143,6 +143,15 @@ Problems that cost someone time, and how to get past them. Each entry is a note 
 - **Caught by:** test `packages/store/src/schemas.test.ts`
 - **Note:** `01M5YKKDBCJNDPDPD4PHF1QCRW`
 
+### The bundled-schemas test fails after pulling a schema change, until the packages are rebuilt
+
+- **Symptom:** `FAIL  packages/store/src/schemas.test.ts > bundled schemas > are found beside the package, or in the repository when run from source, and match the repository's`; `AssertionError: expected '{\n  "$schema": "https://json-schema.…' to be '{\n  "$schema": "https://json-schema.…' // Object.is equality`
+- **Cause:** packages/store/schemas/ is a gitignored copy of schemas/ that the build makes, and bundledSchemaDir prefers it to the repository's schemas/ even when run from source. After a pull that changes a schema, the copy is stale until something builds. pnpm preflight builds last, so its tests compare against the old copy; a test that builds the packages may refresh it during the same run, so a second run passes.
+- **Fix:** Run pnpm build after pulling a schema change, then rerun the tests. The test's failure message now says so.
+- **Applies to:** `pnpm preflight`, `pnpm test`, `packages/store/schemas`, `packages/store/src/schemas.test.ts`, `bundledSchemaDir`
+- **Caught by:** test `packages/store/src/schemas.test.ts` (are found beside the package, or in the repository when run from source, and match the repository's)
+- **Note:** `01M91F7EG4C9JCMFEVNERD5TT6`
+
 ## SQLite index
 
 ### Keep all `node:sqlite` access in `index-db.ts`
