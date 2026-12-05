@@ -2,10 +2,12 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { gitBlobHash } from "@poetics/core";
+import type { Unit } from "@poetics/core";
 import { adaptersFor, indexWith, readTextsWith } from "./adapters.ts";
-import { withDocComment, writeDocs } from "./docs.ts";
+import { applyDocsSync, formatDocsSync, planDocsSync, withDocComment, writeDocs } from "./docs.ts";
 import type { DocTarget } from "./docs.ts";
-import { write } from "./test-helpers.ts";
+import { unitFor, write, writeUnitFile } from "./test-helpers.ts";
 
 const at = (text: string, name: string, file = "src/a.ts"): DocTarget => ({
   key: `${file}#${name}`,
@@ -82,5 +84,97 @@ describe("writeDocs", () => {
     const target: DocTarget = { key: "src/A.swift#a", kind: "function", framework: "none", span: { file: "src/A.swift", start: 0, end: 18 } };
     await expect(writeDocs(root, { adapters: ["typescript"] }, target, "Does a.")).rejects.toThrow("only files the TypeScript adapter reads");
     expect(await readFile(join(root, "src/A.swift"), "utf8")).toBe("public func a() {}\n");
+  });
+});
+
+describe("planDocsSync and applyDocsSync", () => {
+  const SYNC = { adapters: ["typescript", "svelte"], include: ["src/**/*.ts", "src/**/*.svelte"], exclude: ["**/*.test.ts"] };
+  const uid = (letter: string) => `01JB8K000000000000000000${letter}0`;
+  const SOURCE = [
+    "export function a() {}",
+    "",
+    "export function b() {}",
+    "",
+    "/** Code c. */",
+    "export function c() {}",
+    "",
+    "/** Same d. */",
+    "export function d() {}",
+    "",
+    "export function f() {}",
+    "",
+    "export function g() {}",
+    "",
+    "export function h() {}",
+    "",
+  ].join("\n");
+
+  async function repo(): Promise<string> {
+    const root = await mkdtemp(join(tmpdir(), "poetics-docs-sync-"));
+    await write(root, "src/a.ts", SOURCE);
+    await write(root, "src/Tag.svelte", "<b>tag</b>\n");
+    const units: Unit[] = [
+      unitFor(uid("A"), "a", "", { docs: "Adds." }),
+      unitFor(uid("B"), "b", "", { docs: "Bees,\nover two lines." }),
+      unitFor(uid("C"), "c", "", { docs: "Stored c." }),
+      unitFor(uid("D"), "d", "", { docs: "Same  d." }),
+      unitFor(uid("E"), "e", "", { docs: "Gone.", location: { file: "src/e.ts" } }),
+      unitFor(uid("F"), "f", "", { docs: "Ends */ early." }),
+      unitFor(uid("G"), "g", "", { docs: "Old shape.", docsAgainst: gitBlobHash("v1") }),
+      unitFor(uid("H"), "h", ""),
+      unitFor(uid("J"), "Tag", "", { kind: "component", framework: "svelte", location: { file: "src/Tag.svelte" }, docs: "Shows a tag." }),
+    ];
+    // g's interface changed after the version its docs were written against.
+    units[6]!.versions = [
+      { ...units[6]!.versions[0]!, contentHash: gitBlobHash("v1") },
+      { ...units[6]!.versions[0]!, contentHash: gitBlobHash("v2"), parent: gitBlobHash("v1"), change: "interface", rationale: "Change g." },
+    ];
+    const removed = unitFor(uid("K"), "k", "", { docs: "Removed." });
+    removed.versions.push({ ...removed.versions[0]!, contentHash: gitBlobHash("k"), parent: removed.versions[0]!.contentHash, change: "removed", rationale: "Remove k." });
+    for (const unit of [...units, removed]) await writeUnitFile(root, unit);
+    return root;
+  }
+
+  it("plans comments only where the code has none, and lists what differs or cannot be written", async () => {
+    const root = await repo();
+    const plan = await planDocsSync(root, SYNC);
+    expect(plan.write).toEqual([
+      { uid: uid("A"), name: "a", file: "src/a.ts", docs: "Adds." },
+      { uid: uid("B"), name: "b", file: "src/a.ts", docs: "Bees,\nover two lines." },
+      { uid: uid("J"), name: "Tag", file: "src/Tag.svelte", docs: "Shows a tag." },
+    ]);
+    expect(plan.differs).toEqual([{ uid: uid("C"), name: "c", file: "src/a.ts", stored: "Stored c.", code: "Code c." }]);
+    expect(plan.skipped).toEqual([
+      { uid: uid("E"), name: "e", file: "src/e.ts", reason: "no function e in src/e.ts that the indexer can read" },
+      { uid: uid("F"), name: "f", file: "src/a.ts", reason: expect.stringContaining("cannot contain */") },
+      { uid: uid("G"), name: "g", file: "src/a.ts", reason: "its docs were written against an earlier interface; rewrite them with poetics_set_docs" },
+    ]);
+    expect(plan.inSync).toBe(1);
+    expect(formatDocsSync(plan).split("\n").at(-1)).toBe("Would write 3 doc comment(s); 1 differ; 3 skipped; 1 in sync.");
+    // A dry run writes nothing.
+    expect(await readFile(join(root, "src/a.ts"), "utf8")).toBe(SOURCE);
+  });
+
+  it("writes every planned comment, several to a file, never touching a comment the code has", async () => {
+    const root = await repo();
+    const plan = await planDocsSync(root, SYNC);
+    expect(await applyDocsSync(root, SYNC, plan)).toBe(3);
+    const text = await readFile(join(root, "src/a.ts"), "utf8");
+    expect(text.startsWith("/** Adds. */\nexport function a() {}\n\n/**\n * Bees,\n * over two lines.\n */\nexport function b() {}\n\n/** Code c. */\n")).toBe(true);
+    expect(text).toContain("\nexport function f() {}\n\nexport function g() {}\n");
+    expect(await readFile(join(root, "src/Tag.svelte"), "utf8")).toBe("<!-- @component\nShows a tag.\n-->\n<b>tag</b>\n");
+
+    const again = await planDocsSync(root, SYNC);
+    expect([again.write, again.inSync]).toEqual([[], 4]);
+    expect(formatDocsSync(plan, 3).split("\n")[0]).toBe("wrote: src/a.ts#a (01JB8K000000000000000000A0)");
+  });
+
+  it("writes only the units the plan lists", async () => {
+    const root = await repo();
+    const plan = await planDocsSync(root, SYNC);
+    expect(await applyDocsSync(root, SYNC, { ...plan, write: plan.write.filter((entry) => entry.name === "b") })).toBe(1);
+    const text = await readFile(join(root, "src/a.ts"), "utf8");
+    expect(text.startsWith("export function a() {}\n\n/**\n * Bees,")).toBe(true);
+    expect(await readFile(join(root, "src/Tag.svelte"), "utf8")).toBe("<b>tag</b>\n");
   });
 });

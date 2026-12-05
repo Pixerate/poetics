@@ -1,0 +1,35 @@
+{
+  "uid": "01M93DGBCDQ74KEX4BFT03GH33",
+  "kind": "type",
+  "framework": "none",
+  "name": "DocsSyncPlan",
+  "location": {
+    "file": "packages/cli/src/docs.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:058420e1277178befb0fe9080d1389e6e46e02252cab6f0ff69f0ecd718281a8",
+      "interfaceHash": "b3:3b6c7a774ced49d554fcd3af18621d2f5c79d7c89c1019cf7a2269503d7ba04d",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "rationale": "New: what poetics docs sync would do, in four parts (write, differs, skipped, inSync), so the dry run and --json show every unit whose stored docs and code disagree without the command choosing a side (ADR 0036).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0036-docs-sync-fills-gaps.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
+    }
+  ],
+  "docs": "What `poetics docs sync` would do: it fills gaps and never overwrites a doc comment (ADR 0036)."
+}

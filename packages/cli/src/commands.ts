@@ -20,5 +20,5 @@ export const COMMANDS: readonly CommandSpec[] = [
   { name: "rehash", usage: "poetics rehash [--write] [--agent <tool> [--model <id>]]", summary: "Replace provisional git: hashes with b3: ones by appending rehash versions (ADR 0014); a dry run without --write" },
   { name: "uid", usage: "poetics uid [count]", summary: "Print new uids (ULIDs) for hand-written unit and note files" },
   { name: "gotchas", usage: "poetics gotchas [--check]", summary: "Generate GOTCHAS.md from .poetics/notes/, or with --check exit 1 if it is out of date" },
-  { name: "docs", usage: "poetics docs sync", summary: "Write stored docs into TSDoc and @component comments" },
+  { name: "docs", usage: "poetics docs sync [--write]", summary: "Write stored docs as TSDoc and @component comments where the code has none, and list units whose doc comment differs (ADR 0036); a dry run without --write" },
 ];

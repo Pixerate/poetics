@@ -36,6 +36,37 @@
         "01M90YDHGCPP9XBKZ8N2XMWABM": "b3:2efb67a764a5853685d070f33233a335282c93947a8d47aed9af8d3aed056c36",
         "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:70c14390e38dd905b37b4d2b7fa6f38fe76fa18e35f83a6744977d39865eee00"
       }
+    },
+    {
+      "contentHash": "b3:5e734db361030a05f6a76d6e09df3f2c6ccbc6357474f812035362571a91bdc0",
+      "interfaceHash": "b3:763c0821e419c19e87d3aa33fb1be3d1a549c7278d5601e8b808568e973956bd",
+      "parent": "b3:0c6ef6415f1e84b21d1b676be94a6a80fdc5d1589eaeb27869c595424114af99",
+      "change": "behaviour",
+      "rationale": "Moved the read-back check into checkedDocComment and the adapter lookup into typescriptOf, so poetics docs sync writes with exactly the same check as poetics_set_docs (ADR 0036). Same behaviour: the refusal messages and the write are unchanged.",
+      "deps": {
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:a705f5fca81e172f8c6fa9aaeb584ce4924db2abead9b3829478772d82bd2d24",
+        "01M7MRHZ80MC7SFVMXQFYDD0JR": "b3:50ed63fb25c1fb51d3d64c06de822841fd975b2a7a850f24b39ac0acbac7b084",
+        "01M7MRHZ81AHZQ6SJ5VYY46RZC": "b3:0141931e30dc7d4efcb850ac9ddc3ff4feb3ebe1f8746ce4a60ec0561258c39b",
+        "01M90YDHGC1ZKC3C72TBG9SPXE": "b3:93b57857281dd922a6ca3df532539ebe24dc8be7c3481758318f79e2c84987ea",
+        "01M90YDHGCPP9XBKZ8N2XMWABM": "b3:2efb67a764a5853685d070f33233a335282c93947a8d47aed9af8d3aed056c36",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:70c14390e38dd905b37b4d2b7fa6f38fe76fa18e35f83a6744977d39865eee00"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0036-docs-sync-fills-gaps.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
     }
   ],
   "docs": "Writes `docs` as the doc comment of the unit `target` in the repository at\n`root`, checked by reading the file back with the in-process adapter. Files\nonly an out-of-process adapter reads are refused (ADR 0035).",

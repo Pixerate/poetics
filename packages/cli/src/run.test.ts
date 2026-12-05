@@ -319,6 +319,41 @@ describe("poetics CLI", () => {
     });
   });
 
+  describe("docs sync", () => {
+    const UID = "01JB8K0000000000000000000A";
+    const config = JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] });
+    const withDocs = async (root: string, docs: string) => {
+      const path = join(root, ".poetics/units", `${UID}.json`);
+      await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), docs }, null, 2));
+    };
+
+    it("plans by default, writes with --write, and checks its arguments", async () => {
+      const root = await makeGitRepo(UID);
+      await write(root, ".poetics/config.json", config);
+      await withDocs(root, "Returns one.");
+      const dry = await execIn(root, "docs", "sync");
+      expect([dry.code, dry.out]).toEqual([0, `would write: src/a.ts#a (${UID})\nWould write 1 doc comment(s); 0 differ; 0 skipped; 0 in sync.`]);
+      const written = JSON.parse((await execIn(root, "docs", "sync", "--write", "--json")).out) as { written: number };
+      expect(written.written).toBe(1);
+      expect(await readFile(join(root, "src/a.ts"), "utf8")).toBe(`/** Returns one. */\n${FN_A}\n`);
+      expect((await execIn(root, "docs", "sync")).out).toBe("Would write 0 doc comment(s); 0 differ; 0 skipped; 1 in sync.");
+      for (const args of [["docs"], ["docs", "pull"], ["docs", "sync", "--force"]]) {
+        expect(JSON.parse((await execIn(root, ...args, "--json")).err)).toMatchObject({ error: "usage", command: "docs" });
+      }
+    });
+
+    it("exits 1 when a doc comment differs from the stored docs, and leaves it", async () => {
+      const root = await makeGitRepo(UID);
+      await write(root, ".poetics/config.json", config);
+      await write(root, "src/a.ts", `/** Code docs. */\n${FN_A}\n`);
+      await withDocs(root, "Stored docs.");
+      const result = await execIn(root, "docs", "sync", "--write");
+      expect(result.code).toBe(1);
+      expect(result.out).toMatch(/^differs: src\/a\.ts#a/);
+      expect(await readFile(join(root, "src/a.ts"), "utf8")).toBe(`/** Code docs. */\n${FN_A}\n`);
+    });
+  });
+
   describe("index", () => {
     const config = JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] });
     const fresh = async () => {
