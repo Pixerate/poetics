@@ -438,6 +438,12 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
     const agents = readFileSync(join(result.workspace!, "AGENTS.md"), "utf8");
     expect(agents.startsWith(BASE_AGENTS_MD)).toBe(true);
     expect(agents).toContain("## Poetics");
+    // A regression task should reach poetics-debug, not explore the store by hand.
+    expect(agents).toContain("`poetics-debug`");
+    // Every skill the section names is one the workspace gets.
+    for (const [, skill] of agents.matchAll(/`(poetics-[a-z-]+)`/g)) {
+      expect(existsSync(join(result.workspace!, ".agents/skills", skill!, "SKILL.md")), skill).toBe(true);
+    }
   });
 
   it("prepares the arm with Poetics: store, skills, no scripts, and the setup patch recorded at the baseline", async () => {
