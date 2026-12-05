@@ -16,6 +16,7 @@ function resolveUnit(ctx: ReadContext, ref: string): Promise<Unit> {
   return resolveInStore(ctx.paths, ctx.db, ref);
 }
 
+/** The context write tools run in: store, index, code view and the calling agent. */
 export interface WriteToolContext extends ReadContext {
   /** Who the writes are attributed to: the agent session calling the server. */
   actor: Actor;

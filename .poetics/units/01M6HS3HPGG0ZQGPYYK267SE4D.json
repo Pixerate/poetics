@@ -85,11 +85,12 @@
       ]
     }
   ],
-  "docs": "The stage that found a match: declared, location, content or similarity.",
+  "docs": "The stage that found a match: declared, location, content, similarity, owner (a member following its owner's match) or lone (a file's one leftover pair, ADR 0028).",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:a6d92edffd0fb6dbf5e2adc919f6eab8b6ecf30d979c7cb1d63caee88d7112ed"
 }

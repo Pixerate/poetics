@@ -8,6 +8,7 @@ import ts from "typescript";
 /** `[kind, ...children]` for nodes, `[kind, text]` for names and literals. */
 export type NormalTree = readonly [string, ...(NormalTree | string)[]];
 
+/** Options for normaliseNode: erase types, or omit given nodes such as the unit's own name. */
 export interface NormaliseOptions {
   /** Drop type annotations, type-only declarations and TypeScript-only modifiers, leaving what runs. */
   eraseTypes?: boolean;

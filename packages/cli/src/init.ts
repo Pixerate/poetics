@@ -10,6 +10,7 @@ import type { CoverageThresholds, PoeticsConfig } from "@poetics/store";
 import { applyBackfill, planBackfill } from "./backfill.ts";
 import type { BackfillPlan } from "./backfill.ts";
 
+/** An adapter a Poetics config can list: typescript, react or svelte. */
 export type Adapter = "typescript" | "react" | "svelte";
 
 /** The config `poetics init` writes, in the shape of `schemas/config.schema.json`. */
@@ -19,6 +20,7 @@ export interface InitConfig extends PoeticsConfig {
   policy: { requireRationale: boolean; agentRationaleNeedsReview: boolean; allowProvisionalHashes: boolean; coverage?: CoverageThresholds };
 }
 
+/** What poetics init would write, and what it detected. */
 export interface InitPlan {
   /** Set when the repository already has a config: init then changes nothing. */
   existing?: string;

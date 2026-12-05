@@ -11,6 +11,7 @@ import type { CodeView } from "./code.ts";
 import { parseIssueRef, relatedIssues, unitSignals, unitsForIssue } from "./issues.ts";
 import type { IssueMatch, TrackerAccess } from "./issues.ts";
 
+/** Store paths and an up-to-date index, passed to every read-only tool handler. */
 export interface ReadContext {
   paths: StorePaths;
   /** An index already brought up to date with the unit files. */
@@ -28,6 +29,7 @@ function resolveUnit(ctx: ReadContext, ref: string): Promise<Unit> {
   return resolveInStore(ctx.paths, ctx.db, ref);
 }
 
+/** Criteria for matching notes: error text, uid, path or command, optionally including retired notes. */
 export interface NoteQuery {
   error?: string;
   /** A resolved uid. */
@@ -39,6 +41,7 @@ export interface NoteQuery {
   includeRetired?: boolean;
 }
 
+/** A matched note, the criteria it matched, and anchored units that need re-checking. */
 export interface NoteMatch {
   note: Note;
   /** Which criteria matched, best-matched notes first. */
@@ -94,6 +97,7 @@ function samePathOrInside(a: string, b: string): boolean {
   return x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`);
 }
 
+/** A unit reference, task text or issue, and an optional token budget. */
 export interface ContextPackRequest {
   unit?: string;
   task?: string;
