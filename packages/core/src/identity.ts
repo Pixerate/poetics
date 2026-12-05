@@ -46,6 +46,7 @@ export interface LineageDeclaration {
   to: UnitRef[];
 }
 
+/** The stage that found a match: declared, location, content, similarity, owner (a member following its owner's match) or lone (a file's one leftover pair, ADR 0028). */
 export type MatchVia = "declared" | "location" | "content" | "similarity" | "owner" | "lone";
 
 /** A tracked unit found again, and the lineage entries its file should gain. */
@@ -83,11 +84,13 @@ export interface QueuedMatch {
   keys: string[];
 }
 
+/** A lineage declaration that disagrees with the snapshots, and why. */
 export interface RejectedDeclaration {
   declaration: LineageDeclaration;
   reason: string;
 }
 
+/** Matched, created, removed, queued and rejected results of identity matching. */
 export interface IdentityResult {
   matched: IdentityMatch[];
   created: CreatedUnit[];
@@ -96,6 +99,7 @@ export interface IdentityResult {
   rejected: RejectedDeclaration[];
 }
 
+/** The similarity threshold and minimum fingerprint size for similarity matches. */
 export interface MatchOptions {
   /** The similarity at which two units may be the same, 0 to 1. Default 0.65. */
   threshold?: number;

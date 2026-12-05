@@ -15,6 +15,7 @@ import type { PoeticsConfig, StoreLayout } from "@poetics/store";
 import { changesSince, git, showAt } from "./git.ts";
 import { rulesRehash } from "./rehash.ts";
 
+/** The base ref and rationale for poetics index. */
 export interface IndexOptions {
   /** The ref whose code the store was last in step with. Default `HEAD`. */
   since?: string;
@@ -66,6 +67,7 @@ export interface PlannedLink {
   test: string;
 }
 
+/** Everything poetics index would record, plus the matches it leaves queued. */
 export interface IndexPlan {
   /** The commit the code was compared with; null in a repository with no commits yet. */
   base: string | null;

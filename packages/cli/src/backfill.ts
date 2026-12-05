@@ -26,6 +26,7 @@ export interface Evidence {
   text?: string;
 }
 
+/** What a snapshot backfill would write, and what it only lists. */
 export interface BackfillPlan {
   /** New units, each with its inferred rationale, ready to write. */
   created: Array<{ unit: Unit; evidence: Evidence[] }>;
@@ -432,6 +433,7 @@ export interface PrehistoryEntry {
   stoppedAt?: { commit: string; reason: string };
 }
 
+/** What backfill --history would record. */
 export interface PrehistoryPlan {
   /** First-parent commits walked, oldest first. */
   commits: number;

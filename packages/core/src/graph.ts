@@ -17,6 +17,7 @@ export interface ImpactEntry {
   reason: "own" | "closure" | "interface-caller";
 }
 
+/** Options for impactOf: changed units whose interface hash changed, so their direct callers need review. */
 export interface ImpactOptions {
   /** Changed units whose interface hash changed; their direct callers need review. */
   interfaceChanged?: readonly Uid[];

@@ -10,6 +10,7 @@ import { fingerprint } from "./normalise.ts";
 import { contentTree, detectUnits, edgesOf, signatureOf, signatureText } from "./units.ts";
 import type { DetectedUnit, FrameworkPlugin, IndexedEdge, Signature, Transformed, UnresolvedUse } from "./units.ts";
 
+/** Root, files in scope, compiler options or tsconfig, the cache file and the framework plugins for an indexer. */
 export interface TypeScriptIndexerOptions {
   /** Repository root: files, spans and keys are relative to it. */
   root: string;
@@ -54,12 +55,14 @@ export interface IndexedUnit {
   unresolved: UnresolvedUse[];
 }
 
+/** Indexed units plus how many files came from the cache and how many the checker indexed. */
 export interface IndexResult {
   units: IndexedUnit[];
   /** Files answered from the cache, and files the checker indexed. */
   stats: { cached: number; indexed: number };
 }
 
+/** An indexer that reuses its program and cache from one index call to the next. */
 export interface TypeScriptIndexer {
   /** Indexes the files in scope, or `files` in their place, reusing everything unchanged. */
   index(files?: readonly string[]): IndexResult;

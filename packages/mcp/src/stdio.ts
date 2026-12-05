@@ -10,11 +10,13 @@ export const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"] as c
 
 const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
+/** The input and output streams the stdio transport reads and writes. */
 export interface StdioIo {
   input: Readable;
   output: Writable;
 }
 
+/** What the stdio transport serves: a tool list and a call function. */
 export interface ToolHost {
   tools(): readonly ToolDefinition[];
   callTool(name: string, args: Record<string, unknown>): Promise<unknown>;

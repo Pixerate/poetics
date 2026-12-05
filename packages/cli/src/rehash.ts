@@ -12,6 +12,7 @@ import type { Actor, Hash, Link, Version } from "@poetics/core";
 import { appendVersion, filesInScope, parseUnit, readUnitFiles, storePaths } from "@poetics/store";
 import type { PoeticsConfig, StoreValidator } from "@poetics/store";
 
+/** A unit the rehash will re-record: uid, place, parent and b3: hashes. */
 export interface RehashEntry {
   uid: string;
   name: string;
@@ -24,6 +25,7 @@ export interface RehashEntry {
   interfaceHash: Hash;
 }
 
+/** Units to rehash, units skipped with why, and how many are already on b3:. */
 export interface RehashPlan {
   rehash: RehashEntry[];
   /** Units that cannot be rehashed yet, with what to do first. */

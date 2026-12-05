@@ -69,7 +69,7 @@
       ]
     }
   ],
-  "docs": "Root, files in scope, compiler options or tsconfig, and the cache file for an indexer.",
+  "docs": "Root, files in scope, compiler options or tsconfig, the cache file and the framework plugins for an indexer.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/indexer.test.ts",
@@ -79,5 +79,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:54d36aaebcca5644c0bd267d34330889c5fd37627f44a70a8a648d5bb85a2635"
 }

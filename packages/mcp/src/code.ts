@@ -9,6 +9,7 @@ import { createGraph, isRemoved } from "@poetics/core";
 import type { CompositionGraph, Edge, Uid, Unit, UnresolvedEdge } from "@poetics/core";
 import { createMatcher, filesInScope, readConfig } from "@poetics/store";
 
+/** Indexed code joined to the store: units by uid, the graph, untracked code and missing units. */
 export interface CodeView {
   /** The indexed code of every live unit found at its recorded place. */
   byUid: ReadonlyMap<Uid, AdaptedUnit>;
