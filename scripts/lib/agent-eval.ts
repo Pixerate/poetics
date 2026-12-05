@@ -255,8 +255,9 @@ export const POETICS_AGENTS_MD = `
 This repository records its code's history, rationale and tests in \`.poetics/\`.
 The skills in \`.agents/skills/\` say how: use \`poetics-orient\` before changing
 an exported function, component or type, and \`poetics-change\` or
-\`poetics-refactor\` to record the change. \`poetics verify\` checks that it
-is recorded.
+\`poetics-refactor\` to record the change. When something that used to work
+is broken, use \`poetics-debug\` to find the recorded change that broke it
+before you fix it. \`poetics verify\` checks that the change is recorded.
 `;
 
 /** A prepared run: the workspace, the commit the agent starts from, and the store at that commit. */
