@@ -86,5 +86,7 @@
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docs": "Stores a unit's docs, tied to the version they were written against, which\nmust be its latest (ADR 0035). Versions are untouched: doc comments never\nchange a content hash.",
+  "docsAgainst": "b3:48059a7a5bb4baeeae22e4c845c136946f634890b61a1c97f2cbc1f52c6aa438"
 }

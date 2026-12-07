@@ -3,14 +3,14 @@
 // recorded place are matched to the code that appeared (moves and renames keep
 // their uid), and whatever is left is created or removed. Ambiguous matches are
 // reported, never guessed, and nothing is written for them. Test links follow
-// test files that git saw renamed.
+// test files that git saw renamed. Stored docs follow the code's doc comment.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { adaptersFor, indexReport, readTextsWith, readsAny } from "./adapters.ts";
 import type { AdaptedUnit, CodeAdapter } from "./adapters.ts";
 import { REMOVED_CONTENT_HASH, isRemoved, matchIdentities, mintUid } from "@poetics/core";
 import type { Actor, ChangeClass, CodeUnit, Hash, LineageDeclaration, LineageEntry, Link, QueuedMatch, RejectedDeclaration, TrackedUnit, Unit, Version } from "@poetics/core";
-import { appendVersion, createMatcher, createUnit, filesInScope, linkTest, parseUnit, readUnitFiles, reclassifyUnit, relinkTests, relocateUnit, storePaths } from "@poetics/store";
+import { appendVersion, createMatcher, createUnit, filesInScope, linkTest, parseUnit, readUnitFiles, reclassifyUnit, relinkTests, relocateUnit, setDocs, storePaths } from "@poetics/store";
 import type { PoeticsConfig, StoreLayout } from "@poetics/store";
 import { changesSince, git, showAt } from "./git.ts";
 import { rulesRehash } from "./rehash.ts";
@@ -67,6 +67,19 @@ export interface PlannedLink {
   test: string;
 }
 
+/**
+ * A unit whose doc comment says something its stored docs do not: the store
+ * takes the comment, written against the content hash it sits on (ADR 0037).
+ */
+export interface PlannedDocs {
+  uid: string;
+  key: string;
+  /** The stored docs, when there were any. */
+  from?: string;
+  to: string;
+  against: Hash;
+}
+
 /** Everything poetics index would record, plus the matches it leaves queued. */
 export interface IndexPlan {
   /** The commit the code was compared with; null in a repository with no commits yet. */
@@ -84,6 +97,7 @@ export interface IndexPlan {
   relinks: PlannedRelink[];
   linked: PlannedLink[];
   reclassified: PlannedReclassification[];
+  docs: PlannedDocs[];
   queued: QueuedMatch[];
   /** Declarations the code disagrees with, and why. Nothing is written for them. */
   rejected: RejectedDeclaration[];
@@ -110,7 +124,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     .sort((a, b) => (a.uid < b.uid ? -1 : 1));
   const units = live.filter((unit) => indexable(unit.location.file));
 
-  const plan: IndexPlan = { base, rationale, fresh: 0, moves: [], versions: [], created: [], removed: [], relinks: [], linked: [], reclassified: [], queued: [], rejected: [] };
+  const plan: IndexPlan = { base, rationale, fresh: 0, moves: [], versions: [], created: [], removed: [], relinks: [], linked: [], reclassified: [], docs: [], queued: [], rejected: [] };
   if (notRead.length > 0) plan.notRead = [...notRead].sort();
   // A declared unit goes through matching even when its old place still has code, as a split's original does.
   const declared = new Set((options.declarations ?? []).flatMap((declaration) => declaration.uids));
@@ -118,6 +132,12 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
   const reclassify = (unit: Unit, at: AdaptedUnit) => {
     if (unit.kind === at.kind && unit.framework === at.framework) return;
     plan.reclassified.push({ uid: unit.uid, key: at.key, from: { kind: unit.kind, framework: unit.framework }, to: { kind: at.kind, framework: at.framework } });
+  };
+  // The code wins (ADR 0001): a doc comment the store does not have replaces its docs. No comment leaves them,
+  // for poetics docs sync to write in (ADR 0036). Only words count, as TSDoc wraps where stored docs do not.
+  const redocument = (unit: Unit, at: AdaptedUnit) => {
+    if (at.docs === undefined || at.docs.trim() === "" || sameWords(at.docs, unit.docs)) return;
+    plan.docs.push({ uid: unit.uid, key: at.key, ...(unit.docs !== undefined ? { from: unit.docs } : {}), to: at.docs.trim(), against: at.contentHash });
   };
   const baseCode = baseSnapshot(root, base, adapters);
   const codeByPlace = new Map(code.map((unit) => [place(unit.span.file, unit.name, unit.kind), unit]));
@@ -144,6 +164,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     claimed.add(at.key);
     uidOfKey.set(at.key, unit.uid);
     reclassify(unit, at);
+    redocument(unit, at);
     if (unit.versions.at(-1)!.contentHash === at.contentHash) upToDate(unit, at);
     else pending.push({ unit, at });
   }
@@ -193,6 +214,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
       upToDate(unit, at);
     }
     reclassify(unit, at);
+    redocument(unit, at);
     if (unit.versions.at(-1)!.contentHash !== at.contentHash) pending.push({ unit, at });
   }
   // Owners are named by uid, known now that every unit in the code has one.
@@ -290,6 +312,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
   plan.relinks.sort(byKey);
   plan.linked.sort(byKey);
   plan.reclassified.sort(byKey);
+  plan.docs.sort(byKey);
   plan.created.sort((a, b) => byKey({ key: `${a.location.file}#${a.name}` }, { key: `${b.location.file}#${b.name}` }));
   return plan;
 }
@@ -304,7 +327,9 @@ export async function applyIndex(root: string, plan: IndexPlan, actor: Actor, la
   for (const { uid, tests } of plan.relinks) await relinkTests(ctx, uid, new Map(tests.map(({ from, to }) => [from, to])));
   for (const { uid, test } of plan.linked) await linkTest(ctx, uid, { file: test, via: "static" });
   for (const { uid, to } of plan.reclassified) await reclassifyUnit(ctx, uid, to);
-  return new Set([...plan.moves, ...plan.versions, ...plan.removed, ...plan.relinks, ...plan.linked, ...plan.reclassified].map((entry) => entry.uid)).size + plan.created.length;
+  // After the versions, so each unit's latest content hash is the one its docs are written against.
+  for (const { uid, to, against } of plan.docs) await setDocs(ctx, uid, to, against);
+  return new Set([...plan.moves, ...plan.versions, ...plan.removed, ...plan.relinks, ...plan.linked, ...plan.reclassified, ...plan.docs].map((entry) => entry.uid)).size + plan.created.length;
 }
 
 /**
@@ -323,11 +348,12 @@ export function formatIndexPlan(plan: IndexPlan, written?: number, args: readonl
   for (const { key, tests } of plan.relinks) lines.push(`= ${key} tests: ${tests.map(({ from, to }) => `${from} -> ${to}`).join(", ")}`);
   for (const { key, test } of plan.linked) lines.push(`= ${key} tests: + ${test}`);
   for (const { key, from, to } of plan.reclassified) lines.push(`* ${key} ${from.kind} (${from.framework}) -> ${to.kind} (${to.framework})`);
+  for (const { key, from } of plan.docs) lines.push(`# ${key} docs ${from === undefined ? "taken" : "updated"} from its doc comment`);
   for (const q of plan.queued) lines.push(`? ${q.reason}: ${q.uids.join(", ")} -> ${q.keys.join(", ")}; declare which is which with lineage (poetics-refactor)`);
   for (const file of plan.notRead ?? []) lines.push(`! ${file} not read by its adapter; its units are left as they were`);
   for (const r of plan.rejected) lines.push(`! declared ${r.declaration.kind} of ${r.declaration.uids.join(", ")} rejected: ${r.reason}`);
   if (plan.rationale === undefined && needsRationale(plan)) lines.push("No rationale yet: pass --rationale, or commit with a message first.");
-  const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.linked.length} linked, ${plan.reclassified.length} reclassified, ${plan.queued.length} queued, ${plan.fresh} up to date`;
+  const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.linked.length} linked, ${plan.reclassified.length} reclassified, ${plan.docs.length} redocumented, ${plan.queued.length} queued, ${plan.fresh} up to date`;
   if (written !== undefined) lines.push(`Recorded ${written} unit file(s): ${counts}.`);
   else if (isEmpty(plan)) lines.push(`Nothing to record: ${counts}.`);
   else lines.push(`Would record: ${counts}. To record it, run: ${indexWriteCommand(plan, args)}`);
@@ -345,7 +371,7 @@ export function indexWriteCommand(plan: IndexPlan, args: readonly string[] = [])
 }
 
 function isEmpty(plan: IndexPlan): boolean {
-  return [plan.moves, plan.versions, plan.created, plan.removed, plan.relinks, plan.linked, plan.reclassified].every((entries) => entries.length === 0);
+  return [plan.moves, plan.versions, plan.created, plan.removed, plan.relinks, plan.linked, plan.reclassified, plan.docs].every((entries) => entries.length === 0);
 }
 
 /** `word` as one shell word, quoted only when it has to be. */
@@ -355,7 +381,7 @@ function shellQuote(word: string): string {
 
 /** Whether applying the plan would write anything. */
 export function hasWrites(plan: IndexPlan): boolean {
-  return needsRationale(plan) || plan.reclassified.length > 0 || plan.versions.some(({ version }) => version.change === "rehash");
+  return needsRationale(plan) || plan.reclassified.length > 0 || plan.docs.length > 0 || plan.versions.some(({ version }) => version.change === "rehash");
 }
 
 /**
@@ -394,6 +420,8 @@ export async function declareLineage(
     relinks: [],
     linked: [],
     reclassified: plan.reclassified.filter((entry) => uids.has(entry.uid)),
+    // Docs wait for poetics index, which records any code change they would be written against.
+    docs: [],
     queued: [],
   };
   await applyIndex(root, own, actor, layout);
@@ -420,7 +448,8 @@ function newUnit(root: string, uid: string, at: AdaptedUnit): Unit {
     location: at.exportedAs !== undefined ? { file: at.span.file, export: at.exportedAs } : { file: at.span.file },
     versions: [{ contentHash: at.contentHash, interfaceHash: at.interfaceHash, parent: null, change: "created", actor: { kind: "human" }, rationale: "" }],
   };
-  if (at.docs !== undefined) unit.docs = at.docs;
+  // Written against the code they came with, so an interface change after it can flag them (ADR 0035).
+  if (at.docs !== undefined) Object.assign(unit, { docs: at.docs, docsAgainst: at.contentHash });
   const test = siblingTest(root, at.span.file, at.name);
   if (test !== undefined) unit.tests = [{ file: test, via: "static" }];
   return unit;
@@ -508,4 +537,9 @@ function linkKey(link: Link): string {
 // Types and values live in separate namespaces.
 function place(file: string, name: string, kind: Unit["kind"]): string {
   return `${file}#${name}#${kind === "type" ? "type" : "value"}`;
+}
+
+/** Whether two docs say the same words, however they wrap. */
+function sameWords(a: string, b: string | undefined): boolean {
+  return b !== undefined && a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
 }
