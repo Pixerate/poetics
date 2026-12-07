@@ -246,7 +246,10 @@ export function detectUnits(source: ts.SourceFile, file: string, plugins: readon
   return units.filter((unit) => unit.framework !== "none" || !unit.declarations.some(ts.isClassDeclaration));
 }
 
-/** The unit's whole tree, its own name left out so a rename alone keeps the hash. */
+/**
+ * The unit's whole tree, its own name left out so a rename alone keeps the hash;
+ * with `eraseTypes`, the tree of what runs.
+ */
 export function contentTree(unit: DetectedUnit, eraseTypes = false): NormalTree {
   if (unit.content) return eraseTypes ? unit.content.runtime : unit.content.tree;
   return ["Unit", ...unit.declarations.map((declaration) => declarationTree(declaration, eraseTypes))];

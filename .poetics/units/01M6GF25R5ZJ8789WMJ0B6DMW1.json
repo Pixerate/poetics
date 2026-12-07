@@ -51,11 +51,12 @@
       ]
     }
   ],
-  "docs": "Serves a tool host's tools as MCP over newline-delimited JSON-RPC until input ends.",
+  "docs": "Serves `host`'s tools until `input` ends. A tool that throws answers with\n`isError`, so the agent sees the message; protocol mistakes get JSON-RPC errors.",
   "tests": [
     {
       "file": "packages/mcp/src/stdio.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:125cf41a5ccd4a06ed4a451993f1d3d115c28cdb555355fe6f8a880afafc2839"
 }

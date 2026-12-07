@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "The indexer behind the FrameworkAdapter interface, for framework-neutral functions, hooks and types.",
+  "docs": "The indexer behind the `FrameworkAdapter` interface, for framework-neutral\nfunctions, hooks and types. It answers for the code as it was on the first\ncall; create another adapter after the files change.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:b2896c345664715eefc0f9724313b30c9611bf25daa5b6317c3b215d49defc99"
 }

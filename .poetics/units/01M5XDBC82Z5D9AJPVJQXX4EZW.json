@@ -89,11 +89,12 @@
       ]
     }
   ],
-  "docs": "Full-text search over names (and their camelCase parts), docs and rationale on SQLite FTS5, best match first; every word must match as a prefix unless match is any.",
+  "docs": "Full-text search over names, docs and rationale, best match first. Words\nmatch as prefixes, every one of them unless `match` is `any`; FTS5 operators\nin the query are treated as plain text.",
   "tests": [
     {
       "file": "packages/store/src/index-db.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:a530422e1fe25359e3e533beeed1a87012d1f593887db932e658d94b0889c303"
 }

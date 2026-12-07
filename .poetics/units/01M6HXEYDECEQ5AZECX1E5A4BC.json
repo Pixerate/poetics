@@ -101,6 +101,33 @@
           "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:d52b079209ed080013b19e35c232ef77d641f237bf11d8fd26b2ab143f842a9d",
+      "interfaceHash": "b3:4cdae39dc418b79521963541b45d1dcb10e91c4ce4f353c4212f0d59c6052232",
+      "parent": "b3:2ed72575df0b65c09fd1cf807a594745b7b53d94adb6784ec71394beba3ed633",
+      "change": "behaviour",
+      "rationale": "A plan with only docs updates writes something too, so a run that changes nothing but doc comments still records them (ADR 0037).",
+      "deps": {
+        "01M6HXEYDED92BHH3BZYQMFFK4": "b3:7a0dbfe6fba07e469f369e968021daf437333b5a8bc70f00b22d0b965770a1d1",
+        "01M6NQZ6JW3B0N2SP8YF9M6YF2": "b3:45042c8779fd7387e905af2d91ffa33b3bfef6401015111e03819afd6f476d5a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0037-index-keeps-docs-in-step.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
     }
   ],
   "docs": "Whether applying the plan would write anything.",

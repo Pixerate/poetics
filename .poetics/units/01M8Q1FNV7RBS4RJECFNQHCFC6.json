@@ -92,11 +92,12 @@
       ]
     }
   ],
-  "docs": "How to run Poetics from this checkout, for the workspace and for the agent.",
+  "docs": "How the harness and the agent run Poetics.",
   "tests": [
     {
       "file": "scripts/lib/agent-eval.test.ts",
       "via": "explicit"
     }
-  ]
+  ],
+  "docsAgainst": "b3:bce09b50e6a6afd3cf5814a2515bb2df54d21685c662a45dc7cabcb76adcd4b5"
 }

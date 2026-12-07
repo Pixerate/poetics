@@ -193,7 +193,7 @@
       ]
     }
   ],
-  "docs": "Answers one read-only tool call from the store, checking its arguments.",
+  "docs": "Answers one read-only tool call. Arguments come from an agent, so each handler checks what it reads.",
   "tests": [
     {
       "file": "packages/mcp/src/read-tools.test.ts",
@@ -203,5 +203,6 @@
       "file": "packages/mcp/src/code.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:100fe7a3560707f4c743e89836879389491d1631f111c0803aa0ed951ceb7d4e"
 }

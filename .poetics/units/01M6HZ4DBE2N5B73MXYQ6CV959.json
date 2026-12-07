@@ -66,11 +66,12 @@
       ]
     }
   ],
-  "docs": "Points a unit's test links at the files their tests moved to. Only\n`tests[].file` changes; a rename must name a file the unit links, so a stale\nplan fails instead of silently doing nothing.",
+  "docs": "Points a unit's test links at the files their tests moved to. Only\n`tests[].file` changes, and links that end up the same are kept once; a\nrename must name a file the unit links, so a stale plan fails instead of\nsilently doing nothing.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:bb1e5acf2df9a9a073f0e043bf3971f7d1dad0d9141889e10d3b71ff727e26a0"
 }

@@ -122,11 +122,12 @@
       ]
     }
   ],
-  "docs": "React's part of the TypeScript indexer: it sees through `memo`, `forwardRef`\nand `lazy`, claims PascalCase functions that return JSX (or are wrapped) as\ncomponents and `use*` functions as hooks, gives components their props as\nan interface, and records a JSX tag as a `renders` edge.",
+  "docs": "React's part of the TypeScript indexer: it sees through `memo`, `forwardRef`\nand `lazy`, claims PascalCase functions that render (or are wrapped) and\nclasses that extend `Component` or `PureComponent` as components,\n`createContext` values as contexts and `use*` functions as hooks, gives components their props as\nan interface, and records a JSX tag as a `renders` edge and any use of a\ncontext (`useContext`, `use`, a provider) as `uses-context`.",
   "tests": [
     {
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:1dd83970f2ffc92c08a31fa813e45797464a2663afc5358e1d85627c3649eefa"
 }

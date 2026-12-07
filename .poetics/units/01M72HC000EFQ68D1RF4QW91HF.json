@@ -84,11 +84,12 @@
       ]
     }
   ],
-  "docs": "The refactors a config can be measured on: wrapping a component in `memo` needs the React adapter to see through it.",
+  "docs": "The refactors a config can be measured on: wrapping a component in `memo` needs the React adapter to see through\nit, and renaming a component's file needs the Svelte adapter to read it.",
   "tests": [
     {
       "file": "scripts/lib/gate.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:734354146fd2c468e05b9fa73705f97ebd9a1b3422b2b9dbb7338e41494bf8cb"
 }

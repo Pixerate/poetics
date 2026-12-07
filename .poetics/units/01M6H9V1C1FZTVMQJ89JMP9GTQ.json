@@ -76,11 +76,12 @@
       }
     }
   ],
-  "docs": "Renders poetics why: the rationale chain that led to a unit's current version, oldest first.",
+  "docs": "Renders `poetics why`: the rationale chain that led to the current version, oldest first.",
   "tests": [
     {
       "file": "packages/cli/src/history.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:dbd186daa831f4005700f826df4c624de819f215cf8670665878b4e471587222"
 }

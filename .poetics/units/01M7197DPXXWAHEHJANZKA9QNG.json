@@ -77,11 +77,12 @@
       ]
     }
   ],
-  "docs": "Writes each unit's prehistory, unless it already has exactly that. Returns how many unit files changed.",
+  "docs": "Writes each unit's prehistory, unless it already has exactly that, and a unit file for each recovered deletion. Returns how many unit files changed.",
   "tests": [
     {
       "file": "packages/cli/src/backfill.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:c350831a2f9a50b4488acc4e992edfcbaf0e344deeec6aa3c84393da6cb1cec3"
 }

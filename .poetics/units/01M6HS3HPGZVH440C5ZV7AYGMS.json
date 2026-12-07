@@ -70,11 +70,12 @@
       ]
     }
   ],
-  "docs": "A unit as the indexer sees it in one snapshot: key, file, name, kind, content hash and fingerprint.",
+  "docs": "A unit as the indexer sees it in one snapshot of the code.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:a382d507fe8f9bcd7711123e579ce0297edacb38144f89ae572b3613a89739d5"
 }

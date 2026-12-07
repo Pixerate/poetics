@@ -62,7 +62,8 @@ does, and what to do by hand.
 6. **Update `docs`** if the unit's behaviour or interface changed: after
    `poetics index`, call `poetics_set_docs` with the unit and the new docs. It
    writes the TSDoc or `<!-- @component -->` comment in source and the unit's
-   `docs` together. Without an MCP server, edit both by hand to the same text.
+   `docs` together. Without an MCP server, edit the doc comment: the next
+   `poetics index` copies it into the unit's `docs`.
 7. **New units** (a new exported function, hook, component or type): mint a uid
    with `poetics uid`, create `.poetics/units/<uid>.json` with a single
    `"change": "created"` version and `"parent": null`, and link its tests.

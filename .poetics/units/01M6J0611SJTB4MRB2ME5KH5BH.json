@@ -274,11 +274,12 @@
       ]
     }
   ],
-  "docs": "Runs the gate on one prepared corpus: seed the store, then `rounds` rounds of one refactor of each kind.",
+  "docs": "Runs the gate on one prepared corpus: seed the store, then `rounds` rounds of one refactor of each kind. `adapters` overrides the corpus's.",
   "tests": [
     {
       "file": "scripts/lib/gate.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:6d42a7d252c7ac40c7b3f546c1b6efb0883985fef3c440ab898f6eb6e607cb93"
 }

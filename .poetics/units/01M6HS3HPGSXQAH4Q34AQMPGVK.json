@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "Jaccard similarity of two fingerprints.",
+  "docs": "Jaccard similarity of two fingerprints: shared subtree hashes over all of them.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:166336cf692fcd9a5ef0964fe8a644935aacb964e9af7ad5ff3b035ca63ac655"
 }

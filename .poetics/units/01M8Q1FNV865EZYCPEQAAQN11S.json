@@ -103,7 +103,7 @@
       ]
     }
   ],
-  "docs": "A fresh copy of the task's fixture in a throwaway git repository, with its\ninstalled `node_modules` linked, and in the arm with Poetics: a store from\n`poetics init`, the skills, an `AGENTS.md`, and the scripts the skills name.\nThe setup patch is applied last, recorded by `poetics index` in that arm.",
+  "docs": "A fresh copy of the staged fixture, with its own `node_modules`, in a\nthrowaway git repository, and an `AGENTS.md` in both arms. The arm with\nPoetics adds a store from `poetics init`, the skills, and a Poetics section in\n`AGENTS.md`. The setup patch is applied\nlast, recorded by `poetics index` in that arm.",
   "tests": [
     {
       "file": "scripts/lib/agent-eval.test.ts",
@@ -115,5 +115,6 @@
       "via": "explicit",
       "name": "prepares the arm with Poetics: store, skills, no scripts, and the setup patch recorded at the baseline"
     }
-  ]
+  ],
+  "docsAgainst": "b3:464c10bc92960979fccdaab57e13d76b74ea1d2b15b955811d2b5a7d06e7d95c"
 }

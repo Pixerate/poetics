@@ -137,7 +137,7 @@
       ]
     }
   ],
-  "docs": "A unit's public signature, with omitted types inferred by the checker.",
+  "docs": "The unit's public signature, with types the author left out inferred by `checker`.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
@@ -151,5 +151,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:c3c59febebc711b868a1bc7d05e1cf006d93eef1ae5fe343fc5e7f199cf7e3ca"
 }

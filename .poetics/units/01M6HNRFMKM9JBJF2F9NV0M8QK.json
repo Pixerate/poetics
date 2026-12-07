@@ -124,7 +124,7 @@
       ]
     }
   ],
-  "docs": "The units a unit uses, resolved through the checker with aliases followed, plus unresolved calls.",
+  "docs": "The units `unit` uses, found by resolving every identifier in it through the\nchecker, aliases followed. `unitAt` maps a declaration to the unit it belongs\nto, or `undefined` for declarations Poetics does not track.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
@@ -138,5 +138,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:7ba9085635997c1511808fbd86bfb51b180628b7e207e6bb642c1536c34bee3c"
 }

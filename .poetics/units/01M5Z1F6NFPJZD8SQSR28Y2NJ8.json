@@ -75,7 +75,7 @@
       ]
     }
   ],
-  "docs": "Repo-relative files in scope, sorted. Files the parser cannot read yet (e.g. .svelte) are listed separately.",
+  "docs": "Repo-relative files in scope, sorted. Files no configured adapter reads (e.g. .svelte without `svelte`) are listed separately.",
   "tests": [
     {
       "file": "packages/cli/src/declarations.test.ts",
@@ -95,5 +95,6 @@
       "kind": "move",
       "from": "packages/cli/src/declarations.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113"
 }

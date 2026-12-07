@@ -95,11 +95,12 @@
       }
     }
   ],
-  "docs": "Appends a version to a unit file, append-only: the parent must be the latest version, created and removed keep their places, and the actor comes from the write context.",
+  "docs": "Appends a version to a unit file. Append-only; never rewrites history.\nThe written version's actor is `ctx.actor`: who wrote it is the writer's to\nsay, not the payload's.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:5e969e449753e15d4f3b6c002d64d33563529f661d39de0d75aca22a99128ff2"
 }

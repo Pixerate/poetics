@@ -143,7 +143,7 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     const units = await store(root);
     const price = units.get("formatPrice")!;
     const label = units.get("label")!;
-    expect(price).toMatchObject({ kind: "function", framework: "none", location: { file: "src/price.ts" }, docs: "Formats cents." });
+    expect(price).toMatchObject({ kind: "function", framework: "none", location: { file: "src/price.ts" }, docs: "Formats cents.", docsAgainst: price.versions[0]!.contentHash });
     expect(price.versions).toMatchObject([{ change: "created", parent: null, rationale: "Seed", actor: human, contentHash: expect.stringMatching(/^b3:/) }]);
     expect(label.versions[0]!.deps).toEqual({ [price.uid]: price.versions[0]!.contentHash });
     expect(label.tests).toEqual([{ file: "src/cart.test.ts", via: "static" }]);
@@ -411,6 +411,58 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
       ["formatPrice", "function", "none"],
     ]);
     expect(Object.keys(made.get("Page")!.versions[0]!.deps ?? {})).toEqual([made.get("PriceTag")!.uid]);
+  });
+
+  it("takes a doc comment the store lacks, without a version or a rationale, and leaves docs whose comment is gone (ADR 0037)", async () => {
+    const root = await seeded({
+      "src/price.ts": `/** Formats cents. */\n${PRICE}`,
+      "src/b.ts": PRICE.replace("formatPrice", "formatB"),
+      "src/c.ts": `/** Formats c. */\n${PRICE.replace("formatPrice", "formatC")}`,
+    });
+    const before = await store(root);
+    await write(root, "src/price.ts", `/**\n * Formats cents\n * as euros.\n */\n${PRICE}`);
+    await write(root, "src/b.ts", `/** Formats b. */\n${PRICE.replace("formatPrice", "formatB")}`);
+    await write(root, "src/c.ts", PRICE.replace("formatPrice", "formatC"));
+
+    const plan = await planIndex(root, CONFIG);
+    // Comments never change a content hash, so there is no version and nothing to give a reason for.
+    expect(plan).toMatchObject({ versions: [], rationale: undefined, fresh: 3 });
+    const price = before.get("formatPrice")!;
+    const b = before.get("formatB")!;
+    expect(plan.docs).toEqual([
+      { uid: b.uid, key: "src/b.ts#formatB", to: "Formats b.", against: b.versions[0]!.contentHash },
+      { uid: price.uid, key: "src/price.ts#formatPrice", from: "Formats cents.", to: "Formats cents\nas euros.", against: price.versions[0]!.contentHash },
+    ]);
+    const text = formatIndexPlan(plan);
+    expect(text).toContain("# src/b.ts#formatB docs taken from its doc comment");
+    expect(text).toContain("# src/price.ts#formatPrice docs updated from its doc comment");
+    expect(text).toContain("0 reclassified, 2 redocumented, 0 queued");
+    expect(await applyIndex(root, plan, human)).toBe(2);
+
+    const after = await store(root);
+    expect(after.get("formatPrice")).toMatchObject({ docs: "Formats cents\nas euros.", docsAgainst: price.versions[0]!.contentHash, versions: price.versions });
+    expect(after.get("formatB")).toMatchObject({ docs: "Formats b.", docsAgainst: b.versions[0]!.contentHash });
+    expect(after.get("formatC")!.docs).toBe("Formats c.");
+    // Rewrapping the same words is no change.
+    await write(root, "src/price.ts", `/** Formats cents as euros. */\n${PRICE}`);
+    expect((await planIndex(root, CONFIG)).docs).toEqual([]);
+  });
+
+  it("writes docs against the version an edit records, and leaves docs an interface change left behind (ADR 0035)", async () => {
+    const root = await seeded({ "src/a.ts": `/** Formats a. */\n${PRICE.replace("formatPrice", "formatA")}`, "src/b.ts": `/** Formats b. */\n${PRICE.replace("formatPrice", "formatB")}` });
+    const widen = (name: string) => PRICE.replace("formatPrice", name).replace("(cents: number)", "(cents: number, digits = 2)").replace("toFixed(2)", "toFixed(digits)");
+    await write(root, "src/a.ts", `/** Formats a to \`digits\` places. */\n${widen("formatA")}`);
+    await write(root, "src/b.ts", `/** Formats b. */\n${widen("formatB")}`);
+
+    const plan = await planIndex(root, CONFIG, { rationale: "Take digits" });
+    const version = plan.versions.find(({ key }) => key === "src/a.ts#formatA")!.version;
+    expect(version.change).toBe("interface");
+    expect(plan.docs).toEqual([{ uid: expect.any(String), key: "src/a.ts#formatA", from: "Formats a.", to: "Formats a to `digits` places.", against: version.contentHash }]);
+    await applyIndex(root, plan, human);
+    const units = await store(root);
+    expect(units.get("formatA")).toMatchObject({ docs: "Formats a to `digits` places.", docsAgainst: version.contentHash });
+    // b's comment did not change with its interface, so its docs still point at the version before: stale-docs can say so.
+    expect(units.get("formatB")!.docsAgainst).toBe(units.get("formatB")!.versions[0]!.contentHash);
   });
 
   it("reclassifies units an adapter now claims, without a rationale, re-recording the interface hash it now has", async () => {

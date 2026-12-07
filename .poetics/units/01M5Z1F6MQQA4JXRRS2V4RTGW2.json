@@ -72,11 +72,12 @@
       ]
     }
   ],
-  "docs": "Detects components, hooks and functions in `.ts` and `.tsx` via ts-morph.",
+  "docs": "Detects components, hooks and functions in `.ts` and `.tsx` through the TypeScript indexer with React's plugin.",
   "tests": [
     {
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:aaa530d7262bc755b0feb297250400b27e403d323a6083e20812b35667f29b4b"
 }

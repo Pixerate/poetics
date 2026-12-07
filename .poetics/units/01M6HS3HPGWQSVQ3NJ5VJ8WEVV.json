@@ -70,11 +70,12 @@
       ]
     }
   ],
-  "docs": "A code unit in the earlier snapshot, with its store uid.",
+  "docs": "A code unit in the earlier snapshot, with the uid the store gives it.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:ee83babe749f50e51d8299d8ebdb158111f841ac77d4fa94c18c7b5d166f83c9"
 }

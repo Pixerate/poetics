@@ -137,7 +137,7 @@
       ]
     }
   ],
-  "docs": "Every tracked-shape declaration in scope.",
+  "docs": "Every tracked-shape declaration in scope, read by the adapters the scope names.",
   "tests": [
     {
       "file": "packages/cli/src/declarations.test.ts",
@@ -149,5 +149,6 @@
       "kind": "move",
       "from": "scripts/lib/declarations.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:19d7817ad4d255fac992e23cdac859f8e34adb71571dbcd30eeaf00134c23db7"
 }

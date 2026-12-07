@@ -76,7 +76,7 @@
       ]
     }
   ],
-  "docs": "Attaches rationale and links to the newest version of a unit.",
+  "docs": "Gives the newest version of a unit its rationale, and adds links. History is\nappend-only, so only a version not yet committed may be changed: one that\n`poetics index` just wrote with a run-wide rationale, say. A rationale someone\nwrites is no longer inferred.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
@@ -86,5 +86,6 @@
       "file": "packages/mcp/src/write-tools.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:031d0ad2ca672228fc471eb6365843ac7ffc54aa91018325e2cae520eb57a0a7"
 }

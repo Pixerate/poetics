@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A declared rename, move, split or merge: the uids involved and their targets.",
+  "docs": "A rename, move, split or merge someone declared. Renames and moves name one\nuid and one target; a split names one uid and its parts, the first of which\nkeeps the uid; a merge names the merged uids, the first of which survives,\nand one target.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:9cd4df3e6ee7292cfd2e53dfc32f56b827ec6eef6d8b9592b4b8c0b263bd7054"
 }

@@ -35,7 +35,10 @@ uid and loses its `owner`; one moved into a component gains it.
 
 `docs` holds the unit's doc comment: its TSDoc, or a Svelte component's
 `<!-- @component -->` comment. It is copied from the code when the unit is
-created. `poetics_set_docs` writes a new doc comment into the source and stores
+created, and `poetics index` copies it again whenever the comment's words
+change, with `docsAgainst` set to the version the plan records
+([ADR 0037](decisions/0037-index-keeps-docs-in-step.md)); a unit whose code has
+no comment keeps its docs. `poetics_set_docs` writes a new doc comment into the source and stores
 the same text, with `docsAgainst` set to the `contentHash` of the latest version
 ([ADR 0035](decisions/0035-set-docs-writes-source.md)). Doc comments never
 change a content hash, so new docs need no new version. Stored docs that differ

@@ -74,7 +74,7 @@
       ]
     }
   ],
-  "docs": "Pairs live store units with the code at their recorded file and name.",
+  "docs": "The tracked units in an earlier snapshot: each live store unit paired with the\ncode unit at its recorded file and name. Store units with no code there are\nreturned as `missing`, since nothing can be matched from them.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
@@ -84,5 +84,6 @@
       "file": "packages/adapter-typescript/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:2684fe6b13ee75c5d745b895f064cc3c3949101d2df5547edf04d53ae01b58ae"
 }

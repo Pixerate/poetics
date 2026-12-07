@@ -58,5 +58,7 @@
       "kind": "move",
       "from": "scripts/gotchas.ts"
     }
-  ]
+  ],
+  "docs": "GOTCHAS.md for the repository at `root`, from its notes, with anchors named after their units.",
+  "docsAgainst": "b3:e148072edad30676d71a0ca1845b79ce4b76e11c91de7f50a378225be4889b7f"
 }

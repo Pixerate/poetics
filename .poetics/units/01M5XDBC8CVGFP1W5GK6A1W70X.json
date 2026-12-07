@@ -107,9 +107,44 @@
           "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:5afefacffeddfcbf7ede929a0f400644a98d530bade17abda671a9a4d8372199",
+      "interfaceHash": "b3:199f1f698c35e331adc1fd17fa7e098a663bcaba924d4cad0f27f0394416d03e",
+      "parent": "b3:63e815da06da694d128b8252437b5a7240af1b5c3142fb96ba02f8fed8b55cbd",
+      "change": "behaviour",
+      "rationale": "Writes no docs updates: they wait for poetics index, which records any code change the docs would be written against, since setDocs needs the latest version to be that code (ADR 0037).",
+      "deps": {
+        "01M6HXEYDED92BHH3BZYQMFFK4": "b3:7a0dbfe6fba07e469f369e968021daf437333b5a8bc70f00b22d0b965770a1d1",
+        "01M6HXEYDEF480EDP3WX2271SV": "b3:947119cca169fc103a36a91b7450ddcaed892d30c2d46f2be86988aa084f60d0",
+        "01M6HXEYDDNG0KFMNFYRAH0DBY": "b3:7fba29621de90f7be07b7125696d94321e7040cfc35b51dfa9e135182ed844f1",
+        "01M6HXEYDE1M8H5FYVN16JC6C2": "b3:4fa40f632ccdf919ef837ea20d48886714d29c44802dd1cca3e3f1184c14e337",
+        "01M6HXEYDEZ9Z7E3V1R9FWEZ91": "b3:a30e97188352994e900e38f0bcf0ddbcd11cef17dcc2bddc4f71fae9a8524be2",
+        "01M6HS3HPGW693T6MZB6ZGQRPY": "b3:9cd4df3e6ee7292cfd2e53dfc32f56b827ec6eef6d8b9592b4b8c0b263bd7054",
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:70c14390e38dd905b37b4d2b7fa6f38fe76fa18e35f83a6744977d39865eee00",
+        "01M5XDBC8F5TCR82AMFQY7887B": "b3:4b77b80d7c475adf67fb1a140b6473be9f5969533ffac8eee96d8adc3ed3b64d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0037-index-keeps-docs-in-step.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
     }
   ],
-  "docs": "Records a rename, move, split or merge; rejected if the diff disagrees.",
+  "docs": "Records one declared rename, move, split or merge, checked the way\n`poetics index` matches: the declaration is refused, with the reason, when\nthe code disagrees. Only identity is written (places, lineage, split parts,\nmerged removals); code changes are left for `poetics index` to record.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
@@ -129,5 +164,6 @@
       "kind": "move",
       "from": "packages/store/src/json-store.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:63e815da06da694d128b8252437b5a7240af1b5c3142fb96ba02f8fed8b55cbd"
 }

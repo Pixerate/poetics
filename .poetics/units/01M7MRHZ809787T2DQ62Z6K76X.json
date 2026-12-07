@@ -71,11 +71,12 @@
       ]
     }
   ],
-  "docs": "Indexes `files` with the adapters that read them, together. Files no adapter reads are left out.",
+  "docs": "The units of `files`, indexed with the adapters that read them.",
   "tests": [
     {
       "file": "packages/cli/src/adapters.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:157ecd025c4183a40df306e42186505b1ecc56c4f17ca72165e66aad6c522a3e"
 }
