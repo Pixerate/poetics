@@ -26,6 +26,7 @@ export interface ServerOptions {
   tracker?: false | (() => TrackerAccess | Promise<TrackerAccess>);
 }
 
+/** The MCP server: the tools it answers, a call function, and listen() over stdio. */
 export interface PoeticsServer {
   /** The tools this server answers today; `tools/list` advertises only these. */
   tools(): readonly ToolDefinition[];

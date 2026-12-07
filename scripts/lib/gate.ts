@@ -18,6 +18,7 @@ import { braceDepthAt, declarationLines, ifDepthAt, insertStatement, mergeBodies
 import type { SwiftBody } from "./gate-swift.ts";
 import { textOnlyWords } from "./gate-typescript.ts";
 
+/** A gate corpus repository: name, kind, repo, pinned commit, scope globs and the adapters its config lists. */
 export interface CorpusEntry {
   name: string;
   kind: "react" | "svelte" | "mixed" | "swift";
@@ -29,6 +30,7 @@ export interface CorpusEntry {
   adapters?: AdapterEntry[];
 }
 
+/** The refactors the phase 1 gate applies. */
 export type RefactorKind = "rename" | "move-file" | "move-unit" | "rename-edit" | "split" | "merge" | "wrap" | "rename-file";
 
 export const REFACTORS: readonly RefactorKind[] = ["rename", "move-file", "move-unit", "rename-edit", "split", "merge", "wrap", "rename-file"];
@@ -56,6 +58,7 @@ export interface KindResult {
   skipped: number;
 }
 
+/** One corpus's gate outcome: per-refactor tallies, spurious units, timings and misses. */
 export interface GateResult {
   corpus: CorpusEntry;
   /** The adapters the run indexed with. */

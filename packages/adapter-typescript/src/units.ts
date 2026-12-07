@@ -96,6 +96,7 @@ export interface FrameworkPlugin {
 /** A parameter or return type as written, or as the checker infers it when nothing is written. */
 export type TypeText = { written: NormalTree } | { inferred: string };
 
+/** One parameter in a call signature: rest, optional, type and default value. */
 export interface ParameterSignature {
   rest: boolean;
   optional: boolean;
@@ -104,6 +105,7 @@ export interface ParameterSignature {
   default?: NormalTree;
 }
 
+/** Type parameters, parameters and return type of one callable signature. */
 export interface CallSignature {
   typeParameters: NormalTree[];
   parameters: ParameterSignature[];

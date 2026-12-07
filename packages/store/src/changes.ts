@@ -19,6 +19,7 @@ export interface UnitChange {
   lineage: LineageEntry[];
 }
 
+/** A commit's sha and subject. */
 export interface CommitSummary {
   commit: string;
   subject: string;
@@ -29,6 +30,7 @@ export interface CommitChanges extends CommitSummary {
   units: UnitChange[];
 }
 
+/** Every recorded change between two refs, grouped by commit, plus commits that recorded nothing and decisions and notes added. */
 export interface ChangeSet {
   /** Resolved commit the range starts after. */
   from: string;
@@ -43,6 +45,7 @@ export interface ChangeSet {
   notes: string[];
 }
 
+/** The range to report: from a ref (default: merge base with the default branch) to a ref (default: the working tree). */
 export interface ChangesOptions {
   /** Defaults to the merge base with the default branch. */
   from?: string;

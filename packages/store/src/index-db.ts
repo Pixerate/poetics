@@ -276,6 +276,7 @@ export function dependentsOf(db: DatabaseSync, uid: string): string[] {
   );
 }
 
+/** Whether a search needs every word (the default) or ranks units matching any word. */
 export interface SearchOptions {
   /** `all` (the default) needs every word to match; `any` ranks units matching any of them, for free-text task descriptions. */
   match?: "all" | "any";

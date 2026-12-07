@@ -76,5 +76,6 @@
       "via": "static"
     }
   ],
-  "docs": "A gate corpus repository: name, kind, repo, pinned commit and scope globs."
+  "docs": "A gate corpus repository: name, kind, repo, pinned commit, scope globs and the adapters its config lists.",
+  "docsAgainst": "b3:d2bf36e56ac1a5d623a41eb3f82d98da54e076b7e7bc3374f1bacfd0a1b90d52"
 }
