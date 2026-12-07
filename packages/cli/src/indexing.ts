@@ -273,15 +273,28 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     plan.relinks.push({ uid: unit.uid, key, tests: files.map((from) => ({ from, to: renamed.get(from)! })) });
   }
   // 5. A test file added or edited since the base, beside a unit it names, is linked the way a new unit's is:
-  // writing the test is how a change gets one, and nothing else would link it.
+  // writing the test is how a change gets one, and nothing else would link it. The unit is looked for at its
+  // new place and by its new name, since a move or rename brings its test along.
   const touched = new Set((since?.changes ?? []).filter((change) => change.status !== "D").map((change) => change.path));
+  // A test deleted rather than renamed: one written anew is what git cannot pair with it.
+  const deleted = new Set((since?.changes ?? []).filter((change) => change.status === "D").map((change) => change.path));
   const removedNow = new Set(plan.removed.map((entry) => entry.uid));
   for (const unit of units) {
     if (removedNow.has(unit.uid)) continue;
     const key = movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`;
-    const test = siblingTest(root, key.slice(0, key.lastIndexOf("#")), unit.name);
+    const hash = key.lastIndexOf("#");
+    const test = siblingTest(root, key.slice(0, hash), key.slice(hash + 1));
     if (test === undefined || !touched.has(test) || (unit.tests ?? []).some((link) => link.file === test)) continue;
-    plan.linked.push({ uid: unit.uid, key, test });
+    // The new test replaces the deleted ones the unit links, rather than joining a link that leads nowhere.
+    const gone = [...new Set((unit.tests ?? []).map((link) => link.file))].filter((file) => deleted.has(file));
+    if (gone.length === 0) {
+      plan.linked.push({ uid: unit.uid, key, test });
+      continue;
+    }
+    const relink = plan.relinks.find((entry) => entry.uid === unit.uid);
+    const tests = gone.map((from) => ({ from, to: test }));
+    if (relink) relink.tests.push(...tests);
+    else plan.relinks.push({ uid: unit.uid, key, tests });
   }
   const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
   plan.moves.sort(byKey);

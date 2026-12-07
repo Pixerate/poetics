@@ -159,8 +159,9 @@ export async function relocateUnit(
 
 /**
  * Points a unit's test links at the files their tests moved to. Only
- * `tests[].file` changes; a rename must name a file the unit links, so a stale
- * plan fails instead of silently doing nothing.
+ * `tests[].file` changes, and links that end up the same are kept once; a
+ * rename must name a file the unit links, so a stale plan fails instead of
+ * silently doing nothing.
  */
 export async function relinkTests(ctx: WriteContext, uid: string, renames: ReadonlyMap<string, string>): Promise<void> {
   const file = await readUnitFile(ctx.paths, uid);
@@ -173,7 +174,12 @@ export async function relinkTests(ctx: WriteContext, uid: string, renames: Reado
   for (const from of renames.keys()) {
     if (!tests.some((test) => test.file === from)) fail(`it links no test in ${from}`);
   }
-  await writeUnit(ctx, file.path, { ...unit, tests: tests.map((test) => ({ ...test, file: renames.get(test.file) ?? test.file })) }, fail);
+  // Two files renamed to one, or a file renamed to one already linked, leave one link: the first.
+  const relinked: TestLink[] = [];
+  for (const test of tests.map((test) => ({ ...test, file: renames.get(test.file) ?? test.file }))) {
+    if (!relinked.some((kept) => kept.file === test.file && kept.name === test.name)) relinked.push(test);
+  }
+  await writeUnit(ctx, file.path, { ...unit, tests: relinked }, fail);
 }
 
 /**

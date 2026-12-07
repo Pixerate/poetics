@@ -253,6 +253,19 @@ describe("relinkTests", () => {
     expect(unit.versions).toEqual(makeUnit(UID_A).versions);
   });
 
+  it("keeps one link where two files are renamed to one, or a renamed file to one already linked", async () => {
+    const tests = [
+      { file: "src/a.test.ts", via: "static" as const },
+      { file: "src/a.spec.ts", via: "static" as const },
+      { file: "lib/b.test.ts", name: "b", via: "explicit" as const },
+      { file: "src/b.test.ts", name: "b", via: "static" as const },
+    ];
+    const root = await makeRepo([makeUnit(UID_A, { tests })]);
+    const renames = new Map([["src/a.test.ts", "lib/a.test.ts"], ["src/a.spec.ts", "lib/a.test.ts"], ["src/b.test.ts", "lib/b.test.ts"]]);
+    await relinkTests({ paths: storePaths(root), actor: human }, UID_A, renames);
+    expect((await readUnit(storePaths(root), UID_A)).tests).toEqual([{ file: "lib/a.test.ts", via: "static" }, tests[2]]);
+  });
+
   it("refuses a rename of a file the unit does not link, or of a removed unit", async () => {
     const removed = makeUnit(UID_B, { tests: [{ file: "src/b.test.ts", via: "static" }] });
     removed.versions.push({ contentHash: REMOVED_CONTENT_HASH, provisional: true, parent: removed.versions[0]!.contentHash, change: "removed", actor: human, rationale: "Gone." });
