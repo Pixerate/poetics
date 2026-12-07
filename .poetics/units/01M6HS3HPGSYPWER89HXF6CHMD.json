@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A tracked unit no longer in the code, and the unit it merged into if any.",
+  "docs": "A tracked unit no longer in the code; `mergedInto` when a declared merge absorbed it.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:6332709a57b14e973611b949491f5433583f69d9e9bb2a14cebbcfb8d9f9d823"
 }

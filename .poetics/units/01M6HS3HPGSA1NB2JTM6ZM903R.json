@@ -47,7 +47,7 @@
       ]
     }
   ],
-  "docs": "Shingle hashes of a normalised tree, one per internal node, as a sorted multiset for similarity.",
+  "docs": "What identity matching compares when a unit was edited as well as renamed or\nmoved: one hash per internal node of `tree`, each over the node and the\nlevels just below it, sorted. A hash seen more than once is numbered\n(`hash#2`), so the list works as a multiset. Leaves alone are left out, since\nevery unit shares them.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/normalise.test.ts",
@@ -57,5 +57,6 @@
       "file": "packages/adapter-typescript/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:dbb56abfafffa1a6af99b5f802532bed33a61a89ad8e7a7bbdb12c4f73443a5e"
 }

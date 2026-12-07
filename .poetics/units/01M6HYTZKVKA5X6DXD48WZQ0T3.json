@@ -119,11 +119,12 @@
       }
     }
   ],
-  "docs": "Checks a path scope against the code. Stale, untracked and missing units make\n`ok` false, since poetics index has something to record; stale docs and notes,\nuntested units and unresolved uses are for the agent to weigh before finishing.",
+  "docs": "Checks a path scope against the code. Stale, untracked and missing units make\n`ok` false, since poetics index has something to record, and so does an error\nin the store's files; stale docs and notes, untested units, unresolved uses\nand store warnings are for the agent to weigh before finishing.",
   "tests": [
     {
       "file": "packages/mcp/src/code.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:fe8d9de234134bb14719522411d1db72dcd624d4d6ead7c5317ae9234bf3096d"
 }

@@ -86,7 +86,7 @@
       ]
     }
   ],
-  "docs": "The indexer's content and interface hashes for the units in one file.",
+  "docs": "The indexer's hashes for the units in one file, for writing a version by hand.",
   "tests": [
     {
       "file": "packages/cli/src/rehash.test.ts",
@@ -96,5 +96,6 @@
       "file": "packages/cli/src/run.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:5b659bc6902bb2f06ed4e3121970cdb6db7aa72ddde382033af35a0b64ed687b"
 }

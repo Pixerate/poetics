@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "Units that could each be several others, with the reason, held for confirmation.",
+  "docs": "Units that could each be several others. Nothing about them is decided until someone confirms.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:b01c420143755699106604d3591dec24f8d811280b57bc85787783b2fead310a"
 }

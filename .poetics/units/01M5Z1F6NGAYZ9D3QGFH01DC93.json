@@ -109,7 +109,7 @@
       ]
     }
   ],
-  "docs": "Exported function, interface and type-alias declarations in one source text.",
+  "docs": "The units the TypeScript indexer detects in one source text: exported functions, hooks, types and framework components.",
   "tests": [
     {
       "file": "packages/cli/src/declarations.test.ts",
@@ -125,5 +125,6 @@
       "kind": "move",
       "from": "scripts/lib/declarations.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:4dd4dbb2dffdabf4b34a07fa574e09693088c09395e26ca6d6668089a182b985"
 }

@@ -109,7 +109,7 @@
       ]
     }
   ],
-  "docs": "Records a rename, move, split or merge; rejected if the diff disagrees.",
+  "docs": "Records one declared rename, move, split or merge, checked the way\n`poetics index` matches: the declaration is refused, with the reason, when\nthe code disagrees. Only identity is written (places, lineage, split parts,\nmerged removals); code changes are left for `poetics index` to record.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
@@ -129,5 +129,6 @@
       "kind": "move",
       "from": "packages/store/src/json-store.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:63e815da06da694d128b8252437b5a7240af1b5c3142fb96ba02f8fed8b55cbd"
 }

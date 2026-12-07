@@ -70,11 +70,12 @@
       ]
     }
   ],
-  "docs": "A gotcha, workaround or invariant, anchored to what it is about. The shape\nof one `.poetics/notes/<id>.json` file; GOTCHAS.md is generated from these.",
+  "docs": "A note anchored to what it is about: the shape of one `.poetics/notes/<id>.json` file.\nGOTCHAS.md is generated from the problem notes.",
   "tests": [
     {
       "file": "packages/store/src/schemas.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:41f70df56100090960f94d68412aefd07674db39b92276bda135b173f31fc43d"
 }

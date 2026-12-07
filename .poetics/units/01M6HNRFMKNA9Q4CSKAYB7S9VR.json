@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A parameter or return type as written, or as the checker infers it.",
+  "docs": "A parameter or return type as written, or as the checker infers it when nothing is written.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:df2e28776262877ef98e352e7a88eadba44abf9f489471979213c51100b9f866"
 }

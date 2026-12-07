@@ -63,11 +63,12 @@
       ]
     }
   ],
-  "docs": "Whether the configured adapters read `file`: TypeScript sources other than\ndeclaration files, and `.svelte` components when `svelte` is configured (ADR 0020).",
+  "docs": "Whether the configured adapters read `file`: TypeScript sources other than\ndeclaration files, `.svelte` components when `svelte` is configured (ADR 0020),\nand files a command adapter's `include` matches (ADR 0025).",
   "tests": [
     {
       "file": "packages/store/src/scope.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:d4e7879f01ef61c2a8f11d61f12de418945e4f0168bdf6fd8ded0c74d0123c26"
 }

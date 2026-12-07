@@ -78,11 +78,12 @@
       ]
     }
   ],
-  "docs": "Notes matching any criterion, ranked by criteria matched, with stale unit anchors flagged.",
+  "docs": "Notes matching any of the criteria, or every note of `kind` when it is the only one,\nranked by how many matched, then by id. Anchored units whose version changed since\nthe note was observed are listed in `needsRecheck`.",
   "tests": [
     {
       "file": "packages/mcp/src/read-tools.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:7129115c7b3c3be38d2e36eb7f445d7b1c161c19cb4e4274871ef8827958df72"
 }

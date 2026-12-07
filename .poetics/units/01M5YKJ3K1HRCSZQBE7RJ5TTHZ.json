@@ -73,11 +73,12 @@
       ]
     }
   ],
-  "docs": "Renders notes as GOTCHAS.md. Deterministic: the same notes always give the\nsame bytes, so CI can check the committed file is up to date.",
+  "docs": "Renders notes as GOTCHAS.md. Deterministic: the same notes always give the\nsame bytes, so CI can check the committed file is up to date. Only gotchas,\nworkarounds and invariants appear: open items would dilute the list read\nbefore starting work (ADR 0012).",
   "tests": [
     {
       "file": "packages/store/src/gotchas.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:bdf4ad4c76cf21a853f659dd4777e95c8bcf2a18a25224974dd857a4ac95ec37"
 }

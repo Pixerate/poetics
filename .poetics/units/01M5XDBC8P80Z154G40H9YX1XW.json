@@ -118,11 +118,12 @@
       ]
     }
   ],
-  "docs": "Reads the unit, note, config and lock schemas from a directory.",
+  "docs": "Reads the unit, note, config, lock and adapter protocol schemas from a directory.",
   "tests": [
     {
       "file": "packages/store/src/schemas.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:0e5102aaf17744afbc021b9dd2749dd6645ffba513046fd77f6a4157230f5aff"
 }

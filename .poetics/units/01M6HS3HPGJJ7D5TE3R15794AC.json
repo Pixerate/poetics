@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A unit's place by file and name, with its kind.",
+  "docs": "Where a unit is, by file and name; the kind says whether it is a type or a value.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:12d953ebfc824dd65ee4afe1baa291c3fd2e5b3406d490111e1768d367903214"
 }

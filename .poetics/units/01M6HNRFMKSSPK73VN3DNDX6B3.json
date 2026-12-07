@@ -149,7 +149,7 @@
       ]
     }
   ],
-  "docs": "Exported functions, hooks, interfaces and type aliases declared in a source file, in source order.",
+  "docs": "Exported functions, hooks, interfaces and type aliases declared in `source`,\nin source order. `plugins` see through their wrappers and claim their units,\nincluding exported classes, which are units only when a plugin claims them.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
@@ -159,5 +159,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:e400026690da0e7ecccfabaa530549d249d25426b644f53ef479183113224f97"
 }

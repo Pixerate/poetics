@@ -473,7 +473,7 @@
       ]
     }
   ],
-  "docs": "`poetics backfill --history` (ADR 0011): walks the first-parent history,\nreads each changed file's units syntactically, and follows them from commit\nto commit with `matchIdentities`, recording a version whenever a unit's code\nchanged. A unit's prehistory is what happened before the commit that first\nrecorded its unit file. Where matching would only queue a unit, its history\nrestarts there, and the plan says so: history is never guessed.",
+  "docs": "`poetics backfill --history` (ADR 0011): walks the first-parent history,\nreads each changed file's units syntactically, and follows them from commit\nto commit with `matchIdentities`, recording a version whenever a unit's code\nchanged. A unit's prehistory is what happened before the commit that first\nrecorded its unit file. Where matching would only queue a unit, its history\nrestarts there, and the plan says so: history is never guessed.\n\n`range` limits the walk to the first-parent commits after `from` up to `to`\n(default: the root to HEAD). Code that exists at `from` starts there: its\nfirst change in the range opens its prehistory, which a later walk from\nfurther back extends. Units first recorded after `to` are left out, since\nprehistory that stops short of their recording could never be filled in.",
   "tests": [
     {
       "file": "packages/cli/src/backfill.test.ts",
@@ -483,5 +483,6 @@
       "file": "packages/cli/src/run.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:6f46dd1d52b297e7857bdb5be4ad05fee50daca02b756b4250d52f7eea005266"
 }

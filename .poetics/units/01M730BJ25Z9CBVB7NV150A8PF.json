@@ -70,11 +70,12 @@
       ]
     }
   ],
-  "docs": "Links, sources and whether a pull request speaks to `unit`: its title or\ndescription names it, or a review comment falls on its lines. Shared text\nthat does neither speaks to the whole change, not to this unit.",
+  "docs": "Links, sources and whether a pull request speaks to `unit`: a review comment\nfalls on its lines. A title or description describes the whole change even\nwhen it names this unit, so it does not (ADR 0018).",
   "tests": [
     {
       "file": "packages/cli/src/pull-requests.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:166e52933933a6d6dd24926409656dd45df6edc4c5451c271b75eb583e6f533e"
 }

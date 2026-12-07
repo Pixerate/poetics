@@ -58,7 +58,7 @@
       ]
     }
   ],
-  "docs": "Where `poetics backfill --history [from] [to]` walks: refs or commit ids, both optional.",
+  "docs": "Where `poetics backfill --history [from] [to]` walks (refs or commit ids, both optional), and whether to recover deleted exports.",
   "tests": [
     {
       "file": "packages/cli/src/backfill.test.ts",
@@ -68,5 +68,6 @@
       "file": "packages/cli/src/run.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:b347a8e17209dd29dbcb18d2881475dabd0a312bba7a68845385abf30d4f0bed"
 }

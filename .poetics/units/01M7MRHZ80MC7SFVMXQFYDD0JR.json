@@ -94,11 +94,12 @@
       ]
     }
   ],
-  "docs": "The adapters a repository's config names. Today one, the TypeScript indexer with its framework plugins.",
+  "docs": "The adapters a repository's config names: its command adapters, then the TypeScript indexer with its framework plugins.",
   "tests": [
     {
       "file": "packages/cli/src/adapters.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:50ed63fb25c1fb51d3d64c06de822841fd975b2a7a850f24b39ac0acbac7b084"
 }

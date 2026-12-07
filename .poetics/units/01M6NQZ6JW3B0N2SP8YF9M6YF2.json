@@ -53,11 +53,12 @@
       ]
     }
   ],
-  "docs": "Whether the plan records anything a rationale is asked for; a reclassification alone changes no code, so it needs none.",
+  "docs": "Whether the plan writes a version with no rationale of its own. Moves, test\nlinks and reclassifications carry none; a declared split or merge brings its\nown.",
   "tests": [
     {
       "file": "packages/cli/src/indexing.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:45042c8779fd7387e905af2d91ffa33b3bfef6401015111e03819afd6f476d5a"
 }

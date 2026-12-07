@@ -50,11 +50,12 @@
       ]
     }
   ],
-  "docs": "A fixture ready to copy into workspaces, under `stage`. One with dependencies\nis deployed from the repository's lockfile with its own node_modules, so a\nworkspace never links into the checkout and an agent that installs or edits a\npackage changes only its own copy. One with none is copied as it is.",
+  "docs": "A fixture ready to copy into workspaces, under `stage`. One with dependencies\nis deployed from the repository's lockfile with its own node_modules, so a\nworkspace never links into the checkout and an agent that installs or edits a\npackage changes only its own copy, and its lockfile is already as pnpm will\nrewrite it. One with none is copied as it is.",
   "tests": [
     {
       "file": "scripts/lib/agent-eval.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:7e7ef49125541cb1d16b50658725ed83035bbdaa364cb2aefa1423b54eadbc65"
 }

@@ -117,7 +117,7 @@
       ]
     }
   ],
-  "docs": "The plugins for `config.adapters`: React's when `react` is listed. Svelte's arrives with its adapter.",
+  "docs": "The plugins for `config.adapters`: Svelte's when `svelte` is listed (ADR 0020), React's when `react` is. The first\nplugin to claim a unit wins, so Svelte's goes first: it claims only in Svelte files, where a rune helper named\n`use*` is Svelte's, not one of React's hooks.",
   "tests": [
     {
       "file": "packages/adapter-react/src/index.test.ts",
@@ -127,5 +127,6 @@
       "file": "packages/cli/src/frameworks.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:12c46ead2e1dd5915e28ec5549aa37bc0fc7ffbc092986e19770394a6d1ebd4d"
 }
