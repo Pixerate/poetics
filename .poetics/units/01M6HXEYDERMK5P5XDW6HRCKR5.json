@@ -183,7 +183,7 @@
       ]
     }
   ],
-  "docs": "The plan for people: one line per unit, then a summary. `written` is set after a write.",
+  "docs": "The plan for people: one line per unit, then a summary. `written` is set\nafter a write; `args` are the dry run's own arguments, so its last line can\ngive the whole command that records the plan.",
   "tests": [
     {
       "file": "packages/cli/src/run.test.ts",
@@ -193,5 +193,6 @@
       "file": "packages/cli/src/indexing.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:cd74eef1565952afe3a384dffe68db1b5c692f745627178955493c9bfa88c600"
 }

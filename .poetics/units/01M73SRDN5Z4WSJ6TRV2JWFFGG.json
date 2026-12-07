@@ -95,11 +95,12 @@
       ]
     }
   ],
-  "docs": "A component's interface: its props type, read from what svelte2tsx's render\nfunction returns. For Svelte 5 that is the `$props()` type as written; for\nSvelte 4, the props svelte2tsx gathers from `export let`. Defaults, events\nand slots come later (#70, #71).",
+  "docs": "A component's interface: its props type, read from what svelte2tsx's render\nfunction returns. For Svelte 5 that is the `$props()` type as written; for\nSvelte 4, the props svelte2tsx gathers from `export let`, with the events\nthe component dispatches or forwards and its slots. Defaults are part of it.",
   "tests": [
     {
       "file": "packages/adapter-svelte/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:350d7613146e665fca668843d40000d9c7a15fa5b970cf4e435950b6ce1059cb"
 }

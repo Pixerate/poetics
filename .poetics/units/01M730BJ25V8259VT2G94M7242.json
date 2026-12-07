@@ -94,7 +94,7 @@
       ]
     }
   ],
-  "docs": "The pull requests behind a commit, and what reviewers said on them.",
+  "docs": "The pull requests behind a commit, what reviewers said on them, and the issues agents ask about.",
   "tests": [
     {
       "file": "packages/cli/src/github.test.ts",
@@ -108,5 +108,6 @@
       "file": "packages/cli/src/backfill.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:b5625cb2ee684874bd99f074d03928f306cddaecc054ad9d37b07a8f130f3155"
 }

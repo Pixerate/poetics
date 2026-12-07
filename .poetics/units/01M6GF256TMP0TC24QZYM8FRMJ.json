@@ -134,7 +134,7 @@
       ]
     }
   ],
-  "docs": "A unit's summary, notes, tests, dependencies, callers and earlier rationale, with what was cut or is missing.",
+  "docs": "What an agent should read before changing a unit, trimmed to a token budget.",
   "tests": [
     {
       "file": "packages/mcp/src/read-tools.test.ts",
@@ -144,5 +144,6 @@
       "file": "packages/mcp/src/code.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:bbb07e4b7b73b10210f3d53bc4edd0c3e001a7990e70e5eb04a00cdf817b2a4f"
 }

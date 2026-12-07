@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A use of another unit, by its key and edge kind.",
+  "docs": "A use of another unit, by its key.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:7ea74bf87301cf8b6beea360d678c2572220bea3320659f0c09dc5db4e4cbada"
 }

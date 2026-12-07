@@ -126,11 +126,12 @@
       ]
     }
   ],
-  "docs": "The Svelte plugin for the TypeScript indexer: `.svelte` files, read through svelte2tsx (ADR 0020).",
+  "docs": "The Svelte plugin for the TypeScript indexer: `.svelte` files, read through\nsvelte2tsx (ADR 0020). svelte2tsx's output depends on the Svelte version, read\nfrom each component's project unless `svelteVersion` says otherwise.",
   "tests": [
     {
       "file": "packages/adapter-svelte/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:2e008bc68f698797b5279de3f1fc59b185e5c3ea6759b61ea45b71d0910b5c33"
 }

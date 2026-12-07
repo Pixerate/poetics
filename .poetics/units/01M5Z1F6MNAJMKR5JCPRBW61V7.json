@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "PascalCase names are component candidates; the adapter still checks they return JSX.",
+  "docs": "PascalCase names are component candidates; the adapter still checks they render (`rendersElement`).",
   "tests": [
     {
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:2b0e68e3349a3d76fbf48020cecb752ffd5494b458c75435279955b960c14b40"
 }

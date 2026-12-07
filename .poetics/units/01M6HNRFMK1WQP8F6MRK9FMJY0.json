@@ -254,7 +254,7 @@
       ]
     }
   ],
-  "docs": "Creates an indexer whose program and per-file cache carry over between index calls.",
+  "docs": "Creates an indexer whose program and cache carry over from one `index` call to the next.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/indexer.test.ts",
@@ -268,5 +268,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:252c11550ca3058d8e1552e696c924d336141e33e90f860d817bdf73227bcfe3"
 }

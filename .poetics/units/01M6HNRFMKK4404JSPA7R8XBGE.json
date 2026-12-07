@@ -149,7 +149,7 @@
       ]
     }
   ],
-  "docs": "One unit as the indexer reports it: key, span, lines, docs, content, runtime and interface hashes, signature and edges.",
+  "docs": "One unit with everything the store needs from the indexer.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/indexer.test.ts",
@@ -167,5 +167,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:9d50a5bc83981531e65f1542461ae5c20d8d8b79151d4abce76d76ea9672a184"
 }

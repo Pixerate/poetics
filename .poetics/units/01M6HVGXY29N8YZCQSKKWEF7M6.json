@@ -58,7 +58,7 @@
       ]
     }
   ],
-  "docs": "Appends a rehash version for each planned unit.",
+  "docs": "Appends a `rehash` version for each planned unit, as `actor`. Returns how many were written.",
   "tests": [
     {
       "file": "packages/cli/src/rehash.test.ts",
@@ -68,5 +68,6 @@
       "file": "packages/cli/src/run.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:cce8ee1b380cf46a4e11928c07af567747ce1111d1eedf05099eb00c1440736f"
 }

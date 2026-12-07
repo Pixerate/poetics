@@ -50,7 +50,11 @@ export interface NoteMatch {
   needsRecheck: Uid[];
 }
 
-/** Notes matching any of the criteria, or every note of `kind` when it is the only one, ranked by how many matched, then by id. */
+/**
+ * Notes matching any of the criteria, or every note of `kind` when it is the only one,
+ * ranked by how many matched, then by id. Anchored units whose version changed since
+ * the note was observed are listed in `needsRecheck`.
+ */
 export function matchNotes(notes: readonly Note[], query: NoteQuery, latest: ReadonlyMap<Uid, Hash>): NoteMatch[] {
   const matches: NoteMatch[] = [];
   const anyCriterion = query.error !== undefined || query.unit !== undefined || query.path !== undefined || query.command !== undefined;

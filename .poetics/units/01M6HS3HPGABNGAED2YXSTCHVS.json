@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A tracked unit found again, with how, its score, and the lineage to append.",
+  "docs": "A tracked unit found again, and the lineage entries its file should gain.",
   "tests": [
     {
       "file": "packages/core/src/identity.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:4cb2abf7687b4109aeac5c627b8e01b4fbb1a35e69a39b29d3348236324e68d9"
 }

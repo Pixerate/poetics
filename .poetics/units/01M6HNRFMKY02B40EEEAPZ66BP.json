@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "The normalised tree of a node, independent of comments and formatting.",
+  "docs": "The normalised tree of `node`, independent of comments and formatting.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/normalise.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:30556d396c90f369fc9496e82b92c4e327d78359c0bda51c36d33639523c8d2d"
 }

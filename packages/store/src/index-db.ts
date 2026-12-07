@@ -284,7 +284,8 @@ export interface SearchOptions {
 
 /**
  * Full-text search over names, docs and rationale, best match first. Words
- * match as prefixes; FTS5 operators in the query are treated as plain text.
+ * match as prefixes, every one of them unless `match` is `any`; FTS5 operators
+ * in the query are treated as plain text.
  */
 export function searchUnits(db: DatabaseSync, query: string, options: SearchOptions = {}): UnitRow[] {
   const words = query.match(/[\p{L}\p{N}_]+/gu) ?? [];

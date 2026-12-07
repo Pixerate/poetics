@@ -186,7 +186,7 @@
       ]
     }
   ],
-  "docs": "Builds a context pack for a unit or task, filling sections in priority order within a token budget.",
+  "docs": "Builds a context pack. Sections are filled in priority order (the unit,\nnotes, tests, dependencies, callers, earlier rationale) until the budget is\nspent; whatever is cut is counted in `truncated`, so nothing is silently lost.",
   "tests": [
     {
       "file": "packages/mcp/src/read-tools.test.ts",
@@ -196,5 +196,6 @@
       "file": "packages/mcp/src/code.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:43794336964eb00c76fff5daf7b7d1babe7a7d2b4cbe35cfe4e5a137643d12f0"
 }

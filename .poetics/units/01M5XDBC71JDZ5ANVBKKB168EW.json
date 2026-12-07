@@ -70,7 +70,7 @@
       ]
     }
   ],
-  "docs": "`created` marks a unit's first version and `removed` its last (ADR 0010);\nthe rest follow the plan's change classes.",
+  "docs": "`created` marks a unit's first version and `removed` its last (ADR 0010);\n`rehash` re-records unchanged code under its indexer hash (ADR 0014); the\nrest follow the plan's change classes.",
   "tests": [
     {
       "file": "packages/core/src/removal.test.ts",
@@ -80,5 +80,6 @@
       "file": "packages/store/src/check.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:15b02c3dbcc5b7c1d93a89f604dbb5aa20e8b6b319338904d3189c6c1305ed69"
 }

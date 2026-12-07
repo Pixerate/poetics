@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A normalised syntax tree: [kind, ...children] for nodes, [kind, text] for names and literals.",
+  "docs": "`[kind, ...children]` for nodes, `[kind, text]` for names and literals.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/normalise.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:167f4daf6b6b849a3c90172c988aefdaead3e1e3835dad2d4aa7da4a1159f537"
 }

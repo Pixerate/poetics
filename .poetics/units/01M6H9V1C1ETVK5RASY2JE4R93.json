@@ -77,11 +77,12 @@
       }
     }
   ],
-  "docs": "Renders poetics log: a unit's versions newest first with hash, commit, author, rationale and links.",
+  "docs": "Renders `poetics log`: every version of a unit, newest first, with its hash, commit, author and rationale.",
   "tests": [
     {
       "file": "packages/cli/src/history.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:51150fe2c8acda49d4fd6baf9c6e2c35e1894a97c34c4f51560d40817e73a009"
 }

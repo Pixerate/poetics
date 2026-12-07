@@ -78,7 +78,7 @@
       ]
     }
   ],
-  "docs": "Builds Poetics and deploys the CLI and MCP server, with their dependencies,\ninto `home`, outside the checkout: nothing on the agent's PATH or in its\nworkspace links back to where the tasks are (ADR 0031).",
+  "docs": "Builds Poetics and deploys the CLI and MCP server, with their dependencies,\ninto `home`, outside the checkout: nothing on the agent's PATH or in its\nworkspace links back to where the tasks are (ADR 0031). The skills name only\n`poetics` commands, so the workspace needs no scripts of its own (ADR 0033).",
   "tests": [
     {
       "file": "scripts/lib/agent-eval.test.ts",
@@ -89,5 +89,6 @@
       "via": "explicit",
       "name": "runs a task with nothing in the workspace or on PATH leading into the checkout"
     }
-  ]
+  ],
+  "docsAgainst": "b3:5d6a1df46f478f4b1340704823980e45332dfa43a71f1a61eb038d6cb2e68a00"
 }

@@ -154,7 +154,7 @@
       ]
     }
   ],
-  "docs": "A unit found in one source file before any checker work: key, name, kind, span, declarations and docs.",
+  "docs": "A unit found in one source file, before any checker work.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
@@ -164,5 +164,6 @@
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:dd7f34dffbb027cb9dfdaf869d5d1d72b78e27c06d79d7e52e94bf331d7a5412"
 }

@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "Reads and parses one unit file by uid, in either layout.",
+  "docs": "Reads and parses the unit file for `uid`, in whichever layout it was written.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:f7635eac8cd4575f538d2afcc10be6b766e74a1a6c42e55e43611758915efab2"
 }

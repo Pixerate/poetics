@@ -75,11 +75,12 @@
       ]
     }
   ],
-  "docs": "A unit's whole normalised tree, own name excluded, optionally with types erased.",
+  "docs": "The unit's whole tree, its own name left out so a rename alone keeps the hash;\nwith `eraseTypes`, the tree of what runs.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:1d24ec831164b4800ab2ef100dd1b4e382fdc4d1ec5d5ce599f8eab5ccd7c43c"
 }

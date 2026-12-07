@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A use the checker could not resolve, with its span and reason.",
+  "docs": "A use the checker could not resolve. Shown, never guessed.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:ecfdb21c6438819b275c9c34a1cff5a8c048c53dff15559755da0b7dcda96933"
 }
