@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.21.0
+
+### Minor Changes
+
+- [#162](https://github.com/Pixerate/poetics/pull/162) [`fd38758`](https://github.com/Pixerate/poetics/commit/fd387586154ac495a2c836240cca7224091267bd) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics index` keeps stored docs in step with the doc comment: when a unit's comment has words its stored docs do not, the plan's new `docs` entries update them, with `docsAgainst` set to the version the plan records, and no version or rationale needed (ADR 0037). New units get `docsAgainst` too. The summary line gains a "redocumented" count.
+
 ## 0.20.0
 
 ### Minor Changes
