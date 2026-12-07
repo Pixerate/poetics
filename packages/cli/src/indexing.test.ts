@@ -281,6 +281,36 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect((await planIndex(root, CONFIG)).relinks).toEqual([]);
   });
 
+  it("relinks a test deleted with its unit's old place to the one rewritten beside its new place, which names its new name", async () => {
+    const root = await seeded({ "src/price.ts": PRICE, "src/price.test.ts": `// tests formatPrice\n` });
+    const before = await store(root);
+    expect(before.get("formatPrice")!.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
+    // Deleted and written anew, not moved with git: git sees no rename, as when an agent rewrites the files.
+    await rm(join(root, "src/price.ts"));
+    await rm(join(root, "src/price.test.ts"));
+    await write(root, "src/lib/money.ts", PRICE.replace("formatPrice", "formatMoney"));
+    await write(root, "src/lib/money.test.ts", `import { formatMoney } from "./money.ts";\n`);
+    const plan = await planIndex(root, CONFIG, { rationale: "Move and rename" });
+    const uid = before.get("formatPrice")!.uid;
+    expect(plan.moves.map((m) => [m.uid, m.key])).toEqual([[uid, "src/lib/money.ts#formatMoney"]]);
+    expect(plan.relinks).toEqual([{ uid, key: "src/lib/money.ts#formatMoney", tests: [{ from: "src/price.test.ts", to: "src/lib/money.test.ts" }] }]);
+    expect(plan.linked).toEqual([]);
+    expect(formatIndexPlan(plan)).toContain("= src/lib/money.ts#formatMoney tests: src/price.test.ts -> src/lib/money.test.ts");
+
+    await applyIndex(root, plan, human);
+    expect((await store(root)).get("formatMoney")!.tests).toEqual([{ file: "src/lib/money.test.ts", via: "static" }]);
+  });
+
+  it("links a new test beside a renamed unit by the unit's new name", async () => {
+    const root = await seeded({ "src/price.ts": PRICE });
+    const uid = (await store(root)).get("formatPrice")!.uid;
+    await write(root, "src/price.ts", PRICE.replace("formatPrice", "formatMoney"));
+    await write(root, "src/price.test.ts", `import { formatMoney } from "./price.ts";\n`);
+    const plan = await planIndex(root, CONFIG, { rationale: "Rename" });
+    expect(plan.moves.map((m) => [m.uid, m.key])).toEqual([[uid, "src/price.ts#formatMoney"]]);
+    expect(plan.linked).toEqual([{ uid, key: "src/price.ts#formatMoney", test: "src/price.test.ts" }]);
+  });
+
   it("links a test written beside a unit after the unit was recorded, and only that one", async () => {
     const root = await seeded({ "src/price.ts": PRICE, "src/cart.ts": TOTAL, "src/cart.test.ts": "// says nothing about it\n" });
     const before = await store(root);

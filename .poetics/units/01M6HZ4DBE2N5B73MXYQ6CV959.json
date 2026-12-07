@@ -34,13 +34,44 @@
         "01M5XDBC898NK9SFW67483HRZP": "b3:e7700ce887b5ee465cedbcd55a226dbc989c7aad2a73e4e5bfb5545b86880520",
         "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981"
       }
+    },
+    {
+      "contentHash": "b3:bb1e5acf2df9a9a073f0e043bf3971f7d1dad0d9141889e10d3b71ff727e26a0",
+      "interfaceHash": "b3:6f0f02b80fdd30f7fdebc561d46ddf8a4f5aa3a2803b3a2c59dccd1478d49e58",
+      "parent": "b3:af0018ad445c70217e5f2bef708286cef7b499c3804adc0f830585fbefdab90f",
+      "change": "behaviour",
+      "rationale": "In the refactor-move-format-price eval, an agent moved and renamed formatPrice to src/lib/money.ts#formatMoney, deleted src/format-price.test.ts and wrote src/lib/money.test.ts anew. Git saw no rename, so index kept the link to the deleted test and verify failed; and the link to the new sibling test was looked for by the old name, so it was missed. planIndex now looks for a sibling test at the unit's new place and by its new name, and when the unit links test files deleted since the base, relinks them to the new test instead of adding it beside a dead link. relinkTests keeps links that end up the same once, so two deleted tests replaced by one leave one link.",
+      "deps": {
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC78NTWPRZAK3APY6PXR": "b3:caf1dacf5c4f34cfc778bf77fc31ef7437ff7250eba442c11fa80e651acd83cb",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5XDBC8407QXDZJZG6GGWVT1": "b3:63f5e0e2ddcc3214d18ad97176b1affad1db318f2344faf5df2b085f48ae9246",
+        "01M5XDBC898NK9SFW67483HRZP": "b3:e7700ce887b5ee465cedbcd55a226dbc989c7aad2a73e4e5bfb5545b86880520",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC88CMF854R75G7BYSSG": "b3:627d4c9245f05b016bc0b027245ee463a6644f23fdf8b4876bd559ac71b44709",
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:d8ec2c1af3288dbe92e7066f79bba2940e4e914ce93c32d1dfe17df754df2c36",
+        "01M5XDBC8J6X886TQM2BP73D20": "b3:d920fe27bfd4b3709078fdbc9efa589ffb45a4f4857d0461be9e1ab26f6c8603"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
-  "docs": "Points a unit's test links at the files their tests moved to. Only\n`tests[].file` changes; a rename must name a file the unit links, so a stale\nplan fails instead of silently doing nothing.",
+  "docs": "Points a unit's test links at the files their tests moved to. Only\n`tests[].file` changes, and links that end up the same are kept once; a\nrename must name a file the unit links, so a stale plan fails instead of\nsilently doing nothing.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:bb1e5acf2df9a9a073f0e043bf3971f7d1dad0d9141889e10d3b71ff727e26a0"
 }
