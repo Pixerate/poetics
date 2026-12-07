@@ -74,5 +74,7 @@
       ]
     }
   ],
-  "tests": []
+  "tests": [],
+  "docs": "How one unit uses another. `conforms-to` is a type naming a protocol or superclass it adopts (ADR 0026).",
+  "docsAgainst": "b3:1d3c63b245b475d4df0d0965c5b2729194bf103e451be8561a067e0a9bde49b1"
 }

@@ -182,6 +182,40 @@
           "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7a0dbfe6fba07e469f369e968021daf437333b5a8bc70f00b22d0b965770a1d1",
+      "interfaceHash": "b3:7061f89d74ed0c8c973eb2e83a3d20096fb17032cd97daea9caad57fa0461585",
+      "parent": "b3:37cb54914aed27ece350007160b9a2f0640d1710b8706dad4fb2229e0f899b43",
+      "change": "interface",
+      "rationale": "Gains `docs`: the stored docs poetics index updates from doc comments whose words changed (ADR 0037).",
+      "deps": {
+        "01M98JH896BSM5CE9VHTRGY7XP": "b3:d9b9e07aec39aaaff8c1298c9fa64f368926e395baa504085d52daa8c52d179e",
+        "01M90VRR1KJ6FN6QT15YBQTD89": "b3:9e610776545c7c95b7d6753c6fd9ab8a0f9aac352a45b9b29a8d509ce12d2a3e",
+        "01M6HXEYDEF480EDP3WX2271SV": "b3:947119cca169fc103a36a91b7450ddcaed892d30c2d46f2be86988aa084f60d0",
+        "01M6NQZ6JW8HM11W9KRMJH13TN": "b3:fab640d2bd82a3d4943f7f3c23bd2202113dcd2c67a72629a08aff922427bc53",
+        "01M6HZ4DBDVEJA4N2ZJYCX5X1N": "b3:31b7206d7076f2d7d5878247a7a3785c9637f12c4c8a496e25987432304806f3",
+        "01M6HXEYDDNG0KFMNFYRAH0DBY": "b3:7fba29621de90f7be07b7125696d94321e7040cfc35b51dfa9e135182ed844f1",
+        "01M6HS3HPGYWMWK3G2C5QGX42V": "b3:b01c420143755699106604d3591dec24f8d811280b57bc85787783b2fead310a",
+        "01M6HS3HPG5W8T9PQ096AKTAJV": "b3:466355f301d2bad0a3d75b1c6c9bf41934839f117d37e8e554871060099aeaec",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0037-index-keeps-docs-in-step.md"
+        },
+        {
+          "kind": "plan",
+          "ref": "docs/plan.md#docs"
+        }
+      ]
     }
   ],
   "docs": "Everything poetics index would record, plus the matches it leaves queued.",
@@ -190,5 +224,6 @@
       "file": "packages/cli/src/indexing.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:7a0dbfe6fba07e469f369e968021daf437333b5a8bc70f00b22d0b965770a1d1"
 }

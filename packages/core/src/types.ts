@@ -120,7 +120,7 @@ export interface Span {
   end: number;
 }
 
-/** `conforms-to` is a type naming a protocol or superclass it adopts (ADR 0026). */
+/** How one unit uses another. `conforms-to` is a type naming a protocol or superclass it adopts (ADR 0026). */
 export type EdgeKind = "renders" | "calls" | "uses-hook" | "uses-context" | "references-type" | "conforms-to";
 
 /** Unit A uses unit B. */

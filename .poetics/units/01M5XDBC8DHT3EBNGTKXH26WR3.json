@@ -82,5 +82,7 @@
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docs": "Links a test to a unit. A link to the same file and test name is already\nthere, so nothing is written. Versions are untouched: a link says where the\nunit is tested, not how its code changed.",
+  "docsAgainst": "b3:7c2bc6fa00675dd576f0711cd5d4439667b2a4cc4960e2920912104bfc41d408"
 }
