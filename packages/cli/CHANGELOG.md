@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.22.0
+
+### Minor Changes
+
+- [#164](https://github.com/Pixerate/poetics/pull/164) [`b58ebb4`](https://github.com/Pixerate/poetics/commit/b58ebb41e1837bedd35cef4517fe661245ab1100) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics help` lists one short line per command. `poetics <command> --help`, `-h` and `poetics help <command>` print that command's usage and summary and exit 0, instead of rejecting `--help` as an unknown flag. `CommandSpec` gains `brief`.
+
 ## 0.21.1
 
 ### Patch Changes
