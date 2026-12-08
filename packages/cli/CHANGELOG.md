@@ -1,5 +1,13 @@
 # @poetics/cli
 
+## 0.21.1
+
+### Patch Changes
+
+- [#161](https://github.com/Pixerate/poetics/pull/161) [`a6be739`](https://github.com/Pixerate/poetics/commit/a6be7391b680a72b1324c0470995405d221ff2d3) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics index` finds a test written beside a moved or renamed unit at its new place and by its new name. If the unit links test files deleted since the base, the new test replaces them instead of joining a link that leads nowhere. `relinkTests` keeps links that end up the same once.
+- Updated dependencies [[`a6be739`](https://github.com/Pixerate/poetics/commit/a6be7391b680a72b1324c0470995405d221ff2d3)]:
+  - @poetics/store@0.11.2
+
 ## 0.21.0
 
 ### Minor Changes
