@@ -20,10 +20,39 @@ async function execIn(root: string, ...argv: string[]) {
 }
 
 describe("poetics CLI", () => {
-  it("prints help with every command", async () => {
+  it("prints short help: every command with its brief, and how to get a command's own", async () => {
     const { code, out } = await exec();
     expect(code).toBe(0);
-    for (const command of COMMANDS) expect(out).toContain(command.usage);
+    for (const command of COMMANDS) expect(out).toMatch(new RegExp(`^  ${command.name} +${command.brief.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
+    expect(out).toContain("Run poetics <command> --help");
+    // Short enough to read in one go: one line per command, none wrapped by long usages or summaries.
+    expect(out.split("\n").length).toBeLessThanOrEqual(COMMANDS.length + 8);
+    expect(Math.max(...out.split("\n").map((line) => line.length))).toBeLessThanOrEqual(80);
+    expect((await exec("--help")).out).toBe(out);
+  });
+
+  it("gives every command a brief of one short line", () => {
+    for (const command of COMMANDS) {
+      expect(command.brief.length, command.name).toBeGreaterThan(0);
+      expect(command.brief.length, command.name).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it("prints a command's usage and summary for poetics <command> --help, -h and poetics help <command>, and exits 0", async () => {
+    const index = COMMANDS.find((command) => command.name === "index")!;
+    const help = await exec("index", "--help");
+    expect(help).toEqual({ code: 0, out: `Usage: ${index.usage}\n\n${index.summary}`, err: "" });
+    expect(await exec("index", "-h")).toEqual(help);
+    expect(await exec("help", "index")).toEqual(help);
+    // Wherever the flag is, the command does not run.
+    expect(await exec("index", "--write", "--help")).toEqual(help);
+    expect(JSON.parse((await exec("log", "--help", "--json")).out)).toEqual(COMMANDS.find((command) => command.name === "log"));
+  });
+
+  it("exits 2 for help on an unknown command", async () => {
+    const { code, err } = await exec("help", "frobnicate");
+    expect(code).toBe(2);
+    expect(err).toBe("Unknown command: frobnicate. Run poetics help.");
   });
 
   it("prints help as JSON for agents", async () => {

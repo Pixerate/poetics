@@ -30,6 +30,7 @@ pnpm install
 | `pnpm validate` | Validate `.poetics/` (units and notes) against `schemas/` and the store rules |
 | `pnpm gotchas [--check]` | `poetics gotchas`: generate `GOTCHAS.md` from `.poetics/notes/`, or check it is up to date |
 | `pnpm skills [--check]` | Copy `.agents/skills/` to `.claude/skills/`, or check the copy matches |
+| `pnpm poetics help [<command>] [--json]` | One line per command; with a command (or `poetics <command> --help`), its usage and what it does |
 | `pnpm poetics log <unit> [--json]` | Every version of a unit, newest first, with hash, commit, author, rationale and links. A unit is a uid, a name, or `file#name` when a name is shared |
 | `pnpm poetics why <unit> [--json]` | The rationale chain that led to a unit's current version, oldest first |
 | `pnpm poetics changes [from] [to] [--json]` | What changed and why: every recorded unit change between two refs, grouped by commit (default: your branch since it forked, plus uncommitted work) |
