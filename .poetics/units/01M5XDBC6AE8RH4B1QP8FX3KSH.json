@@ -45,7 +45,32 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:95a08b2da19757fbfb5abce1b62961b5b90e1a6730b82509cc6444e47859a36f",
+      "interfaceHash": "b3:133986f0c60f8c49234735fb22a11c4862d36aa25e699579ef89aecc8d543b88",
+      "parent": "b3:49295eae68574fa84ccea0e28da3ebcd327a161a1b1511df6daed2a2b5854921",
+      "change": "interface",
+      "rationale": "poetics --help printed every command's full usage and summary, padded to the longest usage (about 4.8K characters), and poetics <command> --help was rejected as an unknown flag with exit 2. Eval agents called both near the start of most runs and paid for the long output or got a usage error. Each command now has a one-line brief: poetics help lists those, and poetics <command> --help, -h or poetics help <command> prints that command's usage and summary, exits 0 and runs nothing.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "model": "claude-opus-5-5",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0031-eval-tasks-and-agent-protocol.md"
+        }
+      ]
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "file": "packages/cli/src/run.test.ts",
+      "name": "gives every command a brief of one short line",
+      "via": "explicit"
+    }
+  ]
 }

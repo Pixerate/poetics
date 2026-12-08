@@ -37,7 +37,19 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
   const args = argv.filter((arg) => arg !== "--json");
   const [name] = args;
 
-  if (name === undefined || name === "help" || name === "--help" || name === "-h") {
+  const asksHelp = (arg: string) => arg === "--help" || arg === "-h";
+  // `poetics help <command>` and `poetics <command> --help` show that command's help, and run nothing.
+  const helpFor = name === "help" && args[1] !== undefined ? args[1] : name !== undefined && args.slice(1).some(asksHelp) ? name : undefined;
+  if (helpFor !== undefined) {
+    const command = COMMANDS.find((spec) => spec.name === helpFor);
+    if (!command) {
+      report(io, json, { error: "unknown-command", message: `Unknown command: ${helpFor}. Run poetics help.` });
+      return 2;
+    }
+    io.out(json ? JSON.stringify(command) : `Usage: ${command.usage}\n\n${command.summary}`);
+    return 0;
+  }
+  if (name === undefined || name === "help" || asksHelp(name)) {
     io.out(json ? JSON.stringify({ version: VERSION, commands: COMMANDS }) : helpText());
     return 0;
   }
@@ -389,8 +401,18 @@ function report(io: Io, json: boolean, payload: { error: string; message: string
   io.err(json ? JSON.stringify(payload) : payload.message);
 }
 
+/** One line per command; each command's usage and summary are in its own help. */
 function helpText(): string {
-  const width = Math.max(...COMMANDS.map((command) => command.usage.length));
-  const lines = COMMANDS.map((command) => `  ${command.usage.padEnd(width)}  ${command.summary}`);
-  return [`poetics ${VERSION}`, "", "Usage:", ...lines, "", "Every command accepts --json for structured output."].join("\n");
+  const width = Math.max(...COMMANDS.map((command) => command.name.length));
+  const lines = COMMANDS.map((command) => `  ${command.name.padEnd(width)}  ${command.brief}`);
+  return [
+    `poetics ${VERSION}`,
+    "",
+    "Usage: poetics <command> [options]",
+    "",
+    ...lines,
+    "",
+    "Run poetics <command> --help for its usage and options.",
+    "Every command accepts --json for structured output.",
+  ].join("\n");
 }
