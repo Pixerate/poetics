@@ -102,6 +102,11 @@ and `pnpm test`. In the arm with Poetics,
 ([ADR 0033](../../docs/decisions/0033-skills-name-only-poetics-commands.md)), so the workspace
 gets no scripts of its own.
 
+The workspace's `.git/info/attributes` marks `pnpm-lock.yaml`, and in the arm with Poetics
+`.agents/skills/**`, as `-diff`. They are committed as usual, but `git log -p` and `git show`
+print "Binary files differ" for them instead of tens of thousands of characters the agent would
+then carry in every later call. The file is local to the repository, so nothing committed says so.
+
 ## Task format
 
 A task is a folder: `task.json`, validated by
