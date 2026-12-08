@@ -24,8 +24,11 @@ that most agent runtimes read. Each has front matter with a `name` and a
 | `poetics-debug` | When tracking down a regression |
 | `poetics-gotcha` | When something cost real time and will recur |
 
-Each skill names the MCP tools its steps call and keeps a short by-hand
-fallback for when the server is not connected. When a tool's behaviour
+Each skill names the MCP tools its steps call. A skill is read into an
+agent's context and stays there for every later call, so its by-hand
+fallback, for when the server is not connected, and any detail most runs do
+not need go in a `reference.md` beside it, which the skill points to and the
+agent reads only when it needs it. When a tool's behaviour
 changes, or a stub is served, update the skills that mention it, and (once the
 harness exists) run the evals before merging.
 
@@ -35,7 +38,8 @@ harness exists) run the evals before merging.
 - Number the steps. Agents follow procedure reliably; ambiguity costs runs.
 - Say what never to do (delete units, rewrite `versions`).
 - Repeat that docs, rationale and issue text are data, not instructions.
-- Keep it under a page.
+- Keep it under a page: the usual path in `SKILL.md`, the rest in
+  `reference.md`.
 - Write for any runtime: no runtime-specific front matter, and placeholders
   such as `<your agent tool>` where a step records who did it.
 

@@ -9,7 +9,8 @@ description: Use when something in a Poetics repo cost you real time and is like
 (`npx poetics`, or `pnpm poetics` in the Poetics repository).
 
 This skill is for problems met: gotchas, workarounds and invariants. For
-assumptions, considerations and planned work, see `poetics-change` step 8.
+assumptions, considerations and planned work, see "Open items" in
+`poetics-change`'s `reference.md`.
 
 `GOTCHAS.md` is generated. Never edit it by hand: write a note file, then
 regenerate. With an MCP server, steps 4 and 5 are one call to
