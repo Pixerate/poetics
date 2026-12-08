@@ -25,7 +25,9 @@ The Poetics MCP server answers steps 2 and 3; without it, see the fallback.
    and review comments raised about them. `git bisect` over the commits that
    added those versions if it is not obvious.
 4. **Fix with `poetics-change`**, linking the regression issue, and add a test
-   that would have caught it.
+   that would have caught it. Make the fix's rationale say it fixes a
+   regression: the symptom (what broke, as a user saw it) and the version or
+   commit that caused it, so the next search for that symptom finds both.
 
 **Fallback without the server:** follow `deps` in the failing unit's newest
 version in `.poetics/units/<uid>.json`, recursively, and read each unit's

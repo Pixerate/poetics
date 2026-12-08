@@ -64,6 +64,13 @@ describe("syncSkills", () => {
     expect(pointing.sort()).toEqual(["poetics-change", "poetics-orient", "poetics-refactor"]);
   });
 
+  it("asks a regression fix's rationale to name the symptom and its cause", async () => {
+    // An eval run fixed the bug but wrote a rationale no later search for the symptom would find.
+    const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, "poetics-debug", "SKILL.md"), "utf8")).replace(/\s+/g, " ");
+    expect(text).toContain("Make the fix's rationale say it fixes a regression");
+    expect(text).toContain("the version or commit that caused it");
+  });
+
   it("keeps this repository's mirrors identical to .agents/skills", async () => {
     for (const mirror of SKILLS_MIRRORS) expect(await skillsDrift(REPO_ROOT, mirror)).toEqual([]);
   });
