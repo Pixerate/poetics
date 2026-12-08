@@ -286,6 +286,11 @@ export async function prepareWorkspace(task: EvalTask, arm: Arm, options: { fixt
   await writeFile(join(root, ".gitignore"), "node_modules\n.poetics/cache/\n");
   await writeFile(join(root, "AGENTS.md"), BASE_AGENTS_MD);
   git(root, "init", "-q", "-b", "main");
+  // Agents read history with git log -p and git show, and the lockfile alone was about 40K characters of it,
+  // in every call after. Committed as usual, but shown as "Binary files differ"; local, so no file says so.
+  const attributes = ["pnpm-lock.yaml -diff"];
+  await mkdir(join(root, ".git/info"), { recursive: true });
+  await writeFile(join(root, ".git/info/attributes"), `${attributes.join("\n")}\n`);
   commitAll(root, `Fixture ${task.fixture}`);
 
   let path = process.env.PATH ?? "";
@@ -294,6 +299,9 @@ export async function prepareWorkspace(task: EvalTask, arm: Arm, options: { fixt
     const init = runTool([...options.tools.cli, "init", "--write"], root);
     if (init.code !== 0) throw new Error(`${task.id}: poetics init failed\n${init.output}`);
     await cp(options.tools.skills, join(root, ".agents/skills"), { recursive: true });
+    // The skills reach the agent through its skill tool; their text in history is the same again, about 40K.
+    attributes.push(".agents/skills/** -diff");
+    await writeFile(join(root, ".git/info/attributes"), `${attributes.join("\n")}\n`);
     await writeFile(join(root, "AGENTS.md"), BASE_AGENTS_MD + POETICS_AGENTS_MD);
     commitAll(root, "Adopt Poetics");
   }

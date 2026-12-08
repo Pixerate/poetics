@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -459,6 +459,33 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
       expect(workspace.path.startsWith(`${tools.bin}:`)).toBe(true);
     } finally {
       rmSync(workspace.home, { recursive: true, force: true });
+    }
+  });
+
+  it("commits the lockfile and the skills but keeps their text out of git log -p and git show, in both arms", async () => {
+    const { fixture, task, tools } = await fixtureAndTask();
+    await write(fixture, "pnpm-lock.yaml", "lockfileVersion: '9.0'\n# LOCKFILE-BODY\n");
+    for (const arm of ["with", "without"] as const) {
+      const workspace = await prepareWorkspace(task, arm, { fixture, tools });
+      try {
+        const git = (...args: string[]) => execFileSync("git", args, { cwd: workspace.root, encoding: "utf8" });
+        expect(git("ls-files", "pnpm-lock.yaml").trim(), arm).toBe("pnpm-lock.yaml");
+        const log = git("log", "-p");
+        // Each file a commit adds still shows, so an agent sees what is there, just not the bulk of it.
+        expect(log, arm).toContain("Binary files /dev/null and b/pnpm-lock.yaml differ");
+        expect(log, arm).not.toContain("LOCKFILE-BODY");
+        expect(log, arm).toContain("export function total");
+        if (arm === "with") {
+          expect(git("ls-files", ".agents/skills/poetics-change/SKILL.md").trim()).not.toBe("");
+          expect(log).not.toContain("name: poetics-change");
+          // The store is what Poetics adds to read, so its diffs stay.
+          expect(log).toMatch(/\+\s+"name": "total"/);
+        }
+        // Not committed: nothing in the fixture or its history says diffs are hidden.
+        expect(git("ls-files", ".gitattributes").trim(), arm).toBe("");
+      } finally {
+        rmSync(workspace.home, { recursive: true, force: true });
+      }
     }
   });
 
