@@ -1,9 +1,10 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SKILLS_MIRRORS, skillsDrift, syncSkills } from "./skills.ts";
+import { SKILLS_MIRRORS, SKILLS_SOURCE, skillsDrift, syncSkills } from "./skills.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -48,6 +49,19 @@ describe("syncSkills", () => {
   it("refuses a repository with no skills, rather than emptying the mirror", async () => {
     const root = await mkdtemp(join(tmpdir(), "poetics-skills-"));
     await expect(syncSkills(root, false)).rejects.toThrow("No skills in .agents/skills/.");
+  });
+
+  it("ships the reference a skill points to in its own folder", async () => {
+    const skills = await readdir(join(REPO_ROOT, SKILLS_SOURCE));
+    const pointing: string[] = [];
+    for (const skill of skills) {
+      // Line wrapping does not matter to the phrase.
+      const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, skill, "SKILL.md"), "utf8")).replace(/\s+/g, " ");
+      if (!text.includes("`reference.md` in this skill's folder")) continue;
+      pointing.push(skill);
+      expect(existsSync(join(REPO_ROOT, SKILLS_SOURCE, skill, "reference.md")), skill).toBe(true);
+    }
+    expect(pointing.sort()).toEqual(["poetics-change", "poetics-orient", "poetics-refactor"]);
   });
 
   it("keeps this repository's mirrors identical to .agents/skills", async () => {
