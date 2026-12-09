@@ -26,7 +26,8 @@ folder says how to declare lineage by hand.
    guess), and every split and merge, which are never inferred. It is checked
    against the code: if it is rejected, fix the code or the declaration. Then
    run `poetics index` again.
-4. **Check:** `poetics_verify`, then `poetics verify` and the tests.
+4. **Check:** run the tests, then `poetics verify` once; run it again only
+   after fixing an error.
 
 Never work around a problem by deleting unit files or rewriting `versions`.
 If a declaration does not fit these cases, stop and ask.

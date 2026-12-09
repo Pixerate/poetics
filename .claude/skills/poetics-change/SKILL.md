@@ -6,9 +6,9 @@ description: Use when editing a function, hook, component or type in a Poetics r
 # Change a unit and record why
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository). Use
-`poetics-orient` first. Without an MCP server, `reference.md` in this skill's
-folder says how to do each step by hand.
+(`npx poetics`, or `pnpm poetics` in the Poetics repository). If you have not
+read the unit's `poetics_context_pack` yet, start there. Without an MCP server,
+`reference.md` in this skill's folder says how to do each step by hand.
 
 1. **Change the code and its tests.** Every change ships with tests. A test
    beside the unit that names it (`a.ts` and `a.test.ts`, `A.svelte` and
@@ -40,6 +40,7 @@ folder says how to do each step by hand.
    retire it (`poetics-gotcha`). Record a pitfall that cost you time with
    `poetics-gotcha`. An assumption the code now relies on, something to weigh
    later, or work you leave undone is a note too; see `reference.md`.
-7. **Check:** `poetics_verify` with the paths you changed as `scope`, then
-   `poetics verify` and the tests. Errors must be fixed; each warning says
-   what would clear it, and some may be left as they are.
+7. **Check:** run the tests, then `poetics verify` once, when the change is
+   recorded; it checks what CI checks. Errors must be fixed; each warning says
+   what would clear it, and some may be left as they are. Run it again only
+   after fixing an error.

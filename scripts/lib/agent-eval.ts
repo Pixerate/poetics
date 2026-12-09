@@ -4,7 +4,7 @@
 // model (ADR 0023).
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { constants, existsSync, mkdirSync, realpathSync } from "node:fs";
-import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -296,6 +296,10 @@ export async function prepareWorkspace(task: EvalTask, arm: Arm, options: { fixt
   let path = process.env.PATH ?? "";
   if (arm === "with") {
     path = `${options.tools.bin}:${path}`;
+    // Skills say to run it through the package manager; with it only on PATH, npx went to the registry and failed,
+    // and agents spent turns finding it. Linked where an install would put it; node_modules is not committed.
+    await mkdir(join(root, "node_modules/.bin"), { recursive: true });
+    await symlink(join(options.tools.bin, "poetics"), join(root, "node_modules/.bin/poetics"));
     const init = runTool([...options.tools.cli, "init", "--write"], root);
     if (init.code !== 0) throw new Error(`${task.id}: poetics init failed\n${init.output}`);
     await cp(options.tools.skills, join(root, ".agents/skills"), { recursive: true });

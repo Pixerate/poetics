@@ -71,6 +71,21 @@ describe("syncSkills", () => {
     expect(text).toContain("the version or commit that caused it");
   });
 
+  it("checks a change with one verify, not the MCP tool and then the CLI", async () => {
+    // Evals: agents ran both, then each again after every fix, about five calls a task.
+    for (const skill of ["poetics-change", "poetics-refactor"]) {
+      const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, skill, "SKILL.md"), "utf8")).replace(/\s+/g, " ");
+      expect(text, skill).not.toMatch(/`poetics_verify`[^.]*then `poetics verify`/);
+      expect(text, skill).toContain("`poetics verify` once");
+    }
+  });
+
+  it("does not send poetics-change to another skill before it starts", async () => {
+    // Each skill an agent activates stays in its context for every later turn.
+    const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, "poetics-change", "SKILL.md"), "utf8")).replace(/\s+/g, " ");
+    expect(text).not.toContain("Use `poetics-orient` first");
+  });
+
   it("keeps this repository's mirrors identical to .agents/skills", async () => {
     for (const mirror of SKILLS_MIRRORS) expect(await skillsDrift(REPO_ROOT, mirror)).toEqual([]);
   });
