@@ -1,5 +1,11 @@
 # @poetics/mcp
 
+## 0.9.5
+
+### Patch Changes
+
+- [#169](https://github.com/Pixerate/poetics/pull/169) [`fe276b4`](https://github.com/Pixerate/poetics/commit/fe276b40681e1eb1497b101a91c9f56a7caa2ee1) Thanks [@surrealroad](https://github.com/surrealroad)! - Shorten the MCP tool descriptions by about a third. Agents resend the tool list on every turn.
+
 ## 0.9.4
 
 ### Patch Changes
