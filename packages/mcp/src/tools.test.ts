@@ -40,6 +40,13 @@ describe("TOOLS", () => {
     for (const tool of TOOLS) expect(tool.description).toContain(DATA_NOT_INSTRUCTIONS);
   });
 
+  it("keeps the tool list small, since agents carry it in every turn", () => {
+    // Evals: the list was about 10K characters, resent on each of about 40 turns a task.
+    const listed = JSON.stringify(TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })));
+    expect(listed.length).toBeLessThanOrEqual(7200);
+    for (const tool of TOOLS) expect(tool.description.length, tool.name).toBeLessThanOrEqual(280);
+  });
+
   it("only lists required properties that exist", () => {
     for (const tool of TOOLS) {
       for (const key of tool.inputSchema.required ?? []) expect(tool.inputSchema.properties).toHaveProperty(key);
