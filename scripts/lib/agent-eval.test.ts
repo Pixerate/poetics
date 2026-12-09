@@ -457,6 +457,8 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
       const total = [...workspace.units.values()].find((u) => u.name === "total");
       expect(total?.versions.at(-1)?.rationale).toBe("Start counting from one.");
       expect(workspace.path.startsWith(`${tools.bin}:`)).toBe(true);
+      // Installed as a project would have it, so npx poetics and pnpm poetics work first time.
+      expect(execFileSync(join(workspace.root, "node_modules/.bin/poetics"), ["--version"], { encoding: "utf8" })).toMatch(/^\d+\.\d+\.\d+/);
     } finally {
       rmSync(workspace.home, { recursive: true, force: true });
     }
@@ -496,6 +498,7 @@ describe("runTask", { timeout: SLOW_TIMEOUT_MS }, () => {
       expect(readFileSync(join(workspace.root, "src/total.ts"), "utf8")).toContain("b, 1)");
       expect(workspace.units.size).toBe(0);
       expect(workspace.path).toBe(process.env.PATH ?? "");
+      expect(existsSync(join(workspace.root, "node_modules/.bin/poetics"))).toBe(false);
     } finally {
       rmSync(workspace.home, { recursive: true, force: true });
     }
