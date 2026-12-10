@@ -144,12 +144,12 @@ describe("poetics_impact", () => {
   });
 });
 
-describe("poetics_verify", () => {
+describe("poetics_status", () => {
   it("reports stale, untracked and missing units, stale docs, untested units and unresolved uses", async () => {
     const { root, ctx } = await project();
-    expect(((await callReadTool(ctx, "poetics_verify", {})) as { staleDocs: unknown[] }).staleDocs).toEqual([]);
+    expect(((await callReadTool(ctx, "poetics_status", {})) as { staleDocs: unknown[] }).staleDocs).toEqual([]);
     await write(root, "src/round.ts", FILES["src/round.ts"].replace("Rounds half up.", "Rounds half to even."));
-    const report = (await callReadTool(ctx, "poetics_verify", {})) as Record<string, Array<Record<string, unknown>>> & { ok: boolean };
+    const report = (await callReadTool(ctx, "poetics_status", {})) as Record<string, Array<Record<string, unknown>>> & { ok: boolean };
     expect(report.ok).toBe(false);
     expect(report.stale!.map((u) => u["name"])).toEqual(["label"]);
     expect(report.untracked!.map((u) => u["name"])).toEqual(["fresh"]);
@@ -159,7 +159,7 @@ describe("poetics_verify", () => {
     expect(report.untested!.map((u) => u["name"]).sort()).toEqual(["label", "roundHalf"]);
     expect(report.unresolved!.map((u) => u["name"])).toEqual(["label"]);
 
-    const scoped = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; stale: unknown[]; untested: unknown[] };
+    const scoped = (await callReadTool(ctx, "poetics_status", { scope: "src/price.ts" })) as { ok: boolean; stale: unknown[]; untested: unknown[] };
     expect([scoped.ok, scoped.stale, scoped.untested]).toEqual([true, [], []]);
   });
 
@@ -174,19 +174,19 @@ describe("poetics_verify", () => {
       { contentHash: current, parent: earlier, change: "interface", actor: { kind: "human" }, rationale: "Takes a currency." },
     ];
     await write(root, `.poetics/units/${UID.price}.json`, JSON.stringify({ ...price, docsAgainst: earlier }));
-    const report = (await callReadTool(ctx, "poetics_verify", {})) as { staleDocs: Array<Record<string, unknown>> };
+    const report = (await callReadTool(ctx, "poetics_status", {})) as { staleDocs: Array<Record<string, unknown>> };
     expect(report.staleDocs).toEqual([{ uid: UID.price, name: "formatPrice", file: "src/price.ts", stored: "Formats cents.", code: "Formats cents.", reason: "interface-changed" }]);
 
     await write(root, `.poetics/units/${UID.price}.json`, JSON.stringify({ ...price, docsAgainst: current }));
-    expect(((await callReadTool(ctx, "poetics_verify", {})) as { staleDocs: unknown[] }).staleDocs).toEqual([]);
+    expect(((await callReadTool(ctx, "poetics_status", {})) as { staleDocs: unknown[] }).staleDocs).toEqual([]);
   });
 });
 
-describe("poetics_verify and the store's files (ADR 0033)", () => {
+describe("poetics_status and the store's files (ADR 0033)", () => {
   it("lists store problems for units in scope, and fails on an error", async () => {
     const { ctx } = await project();
     type Report = { ok: boolean; store: Array<{ severity: string; file: string; message: string }> };
-    const verify = async (scope?: string) => (await callReadTool(ctx, "poetics_verify", scope === undefined ? {} : { scope })) as Report;
+    const verify = async (scope?: string) => (await callReadTool(ctx, "poetics_status", scope === undefined ? {} : { scope })) as Report;
     // gone's code was deleted without a removed version, which the store rules also flag.
     const all = await verify();
     expect(all.store).toMatchObject([{ severity: "error", file: `.poetics/units/${UID.gone}.json`, message: expect.stringMatching(/src\/gone\.ts does not exist/) }]);
@@ -203,13 +203,13 @@ describe("poetics_verify and the store's files (ADR 0033)", () => {
     const { root, ctx } = await project();
     await write(root, ".poetics/units/01JB8K00000000000000000BAD.json", "{ not json");
     await write(root, ".poetics/notes/01JB8N0000000000000000000B.json", JSON.stringify({ id: "01JB8N0000000000000000000B", kind: "gotcha" }));
-    const report = (await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { ok: boolean; store: Array<{ file: string }> };
+    const report = (await callReadTool(ctx, "poetics_status", { scope: "src/price.ts" })) as { ok: boolean; store: Array<{ file: string }> };
     expect(report.ok).toBe(false);
     expect(new Set(report.store.map((p) => p.file))).toEqual(new Set([".poetics/units/01JB8K00000000000000000BAD.json", ".poetics/notes/01JB8N0000000000000000000B.json"]));
   });
 });
 
-describe("poetics_verify on reverted code", () => {
+describe("poetics_status on reverted code", () => {
   it("keeps a note confirmed when the code is back to what it observed, and flags it while it differs (ADR 0032)", async () => {
     const { root, ctx } = await project();
     const file = join(root, ".poetics", "units", `${UID.price}.json`);
@@ -220,7 +220,7 @@ describe("poetics_verify on reverted code", () => {
       ({ contentHash, parent, change: "behaviour" as const, actor: { kind: "human" as const }, rationale: "Edited." });
     const note = { id: "01JB8N0000000000000000000A", kind: "gotcha", area: "tooling", title: "Cents", symptoms: ["boom"], cause: "Because.", fix: "Fix.", anchors: { units: [{ uid: UID.price, observedAt: original }] }, status: "active", actor: { kind: "human" } };
     await write(root, `.poetics/notes/${note.id}.json`, JSON.stringify(note));
-    const staleNotes = async () => ((await callReadTool(ctx, "poetics_verify", { scope: "src/price.ts" })) as { staleNotes: unknown[] }).staleNotes;
+    const staleNotes = async () => ((await callReadTool(ctx, "poetics_status", { scope: "src/price.ts" })) as { staleNotes: unknown[] }).staleNotes;
 
     price.versions.push(edit(other, original));
     await writeFile(file, JSON.stringify(price));

@@ -10,7 +10,6 @@ describe("TOOLS", () => {
         "poetics_changes",
         "poetics_context_pack",
         "poetics_declare_lineage",
-        "poetics_history",
         "poetics_impact",
         "poetics_link_test",
         "poetics_notes",
@@ -19,9 +18,8 @@ describe("TOOLS", () => {
         "poetics_search",
         "poetics_set_docs",
         "poetics_signals",
-        "poetics_tests_for",
+        "poetics_status",
         "poetics_unit",
-        "poetics_verify",
       ].sort(),
     );
   });
@@ -43,7 +41,9 @@ describe("TOOLS", () => {
   it("keeps the tool list small, since agents carry it in every turn", () => {
     // Evals: the list was about 10K characters, resent on each of about 40 turns a task.
     const listed = JSON.stringify(TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })));
-    expect(listed.length).toBeLessThanOrEqual(7200);
+    // ADR 0039: thirteen tools; a new one has to justify its cost against this cap.
+    expect(TOOLS).toHaveLength(13);
+    expect(listed.length).toBeLessThanOrEqual(6800);
     for (const tool of TOOLS) expect(tool.description.length, tool.name).toBeLessThanOrEqual(280);
   });
 
@@ -51,6 +51,12 @@ describe("TOOLS", () => {
     for (const tool of TOOLS) {
       for (const key of tool.inputSchema.required ?? []) expect(tool.inputSchema.properties).toHaveProperty(key);
     }
+  });
+
+  it("says poetics_status is not the check that a change is recorded (ADR 0039)", () => {
+    // Evals: agents read poetics_verify as poetics verify through another door, and ran both after every write.
+    expect(findTool("poetics_status")?.description).toContain("poetics verify");
+    expect(findTool("poetics_unit")?.inputSchema.properties).toHaveProperty("history");
   });
 
   it("looks tools up by name", () => {
@@ -73,11 +79,9 @@ describe("createServer", () => {
       "poetics_context_pack",
       "poetics_search",
       "poetics_unit",
-      "poetics_history",
       "poetics_changes",
       "poetics_impact",
-      "poetics_tests_for",
-      "poetics_verify",
+      "poetics_status",
       "poetics_signals",
       "poetics_notes",
       "poetics_record_rationale",

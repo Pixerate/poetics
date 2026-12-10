@@ -271,11 +271,10 @@ Agents use Poetics through an MCP server with structured, token-budgeted output 
 | --- | --- | --- |
 | `poetics_context_pack` | For a unit or a task description: the unit's code, signature, docs and latest rationale, plus the signatures of its callers and dependencies, its linked tests and the active notes anchored to anything in its closure, trimmed to a token budget | Read |
 | `poetics_search` | Units matching a query across names, docs and rationale | Read |
-| `poetics_unit`, `poetics_history` | One unit's current state, or its version chain with rationale and provenance | Read |
+| `poetics_unit` | One unit's current state and linked tests and, when asked, its newest versions with rationale and provenance. Whether the tests pass on its current version is planned | Read |
 | `poetics_changes` | What changed between two refs and why, grouped by commit, removals included | Read |
 | `poetics_impact` | Components whose closure changed since a ref, or would change if a unit changed | Read |
-| `poetics_tests_for` | Linked tests for a unit and whether they pass on its current version | Read |
-| `poetics_verify` | Unverified units, stale docs, unresolved edges and invalid store files in a scope | Read |
+| `poetics_status` | A scope's state, changed or not: unverified units, stale docs and notes, untested units, unresolved edges and invalid store files. Whether a change is recorded is `poetics verify`'s check ([ADR 0039](decisions/0039-thirteen-mcp-tools.md)) | Read |
 | `poetics_record_rationale` | Attaches rationale and links to a unit's newest version | Write |
 | `poetics_declare_lineage` | Declares a rename, move, split or merge so identity and history carry over | Write |
 | `poetics_link_test`, `poetics_set_docs` | Adds a test link or updates a unit's docs | Write |
@@ -312,7 +311,7 @@ description: Use before renaming, moving, splitting or merging any function, hoo
    the new locations and the kind (rename, move, split or merge).
 4. If it is rejected, read the reason, fix the declaration, and retry once.
    Never work around it by deleting units.
-5. Call poetics_record_rationale on each resulting unit, then poetics_verify.
+5. Call poetics_record_rationale on each resulting unit, then run poetics verify.
 ```
 
 ### Gotchas as notes

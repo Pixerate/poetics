@@ -70,7 +70,7 @@ by hand as below.
 
 ## Keeping notes true
 
-- `poetics verify` and `poetics_verify` warn when an anchored unit has a newer
+- `poetics verify` and `poetics_status` warn when an anchored unit has a newer
   version than `observedAt`. Re-check the note: if it still holds, call
   `poetics_record_note` with `confirm` and its id (or update `observedAt` by
   hand); if not, retire it.

@@ -45,16 +45,10 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "poetics_unit",
     access: "read",
-    description: "One unit's current state and latest version.",
-    inputSchema: { type: "object", properties: { unit: unitRef }, required: ["unit"], additionalProperties: false },
-  },
-  {
-    name: "poetics_history",
-    access: "read",
-    description: "A unit's versions with change class and rationale, newest first.",
+    description: "One unit's current state, latest version and linked tests; with history, that many versions, newest first.",
     inputSchema: {
       type: "object",
-      properties: { unit: unitRef, limit: { type: "integer", minimum: 1 } },
+      properties: { unit: unitRef, history: { type: "integer", minimum: 1 } },
       required: ["unit"],
       additionalProperties: false,
     },
@@ -86,15 +80,10 @@ export const TOOLS: readonly ToolDefinition[] = [
     },
   },
   {
-    name: "poetics_tests_for",
+    name: "poetics_status",
     access: "read",
-    description: "A unit's linked tests.",
-    inputSchema: { type: "object", properties: { unit: unitRef }, required: ["unit"], additionalProperties: false },
-  },
-  {
-    name: "poetics_verify",
-    access: "read",
-    description: "Stale units and docs, untested units and invalid store files in a scope.",
+    description:
+      "A path's state, changed or not: stale, untracked and missing units, docs that differ, stale notes, untested units, invalid store files. Not the change check: that is poetics verify.",
     inputSchema: { type: "object", properties: { scope: { type: "string" } }, additionalProperties: false },
   },
   {

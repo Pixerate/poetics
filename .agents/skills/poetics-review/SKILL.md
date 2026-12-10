@@ -15,8 +15,8 @@ description: Use when reviewing a diff or pull request in a Poetics repo, to lis
    `poetics changes origin/<base>`.
 2. **Run the checks:** `poetics verify --since origin/<base>`. Any error
    blocks the review.
-   `poetics_verify` (with a path `scope` to narrow it) lists the same gaps
-   from the server: `stale` code with no version, `untracked` exports,
+   `poetics_status` (with a path `scope` to narrow it) reports the state of
+   the changed paths, changed or not: `stale` code with no version, `untracked` exports,
    `missing` code, stale docs and notes, units with no linked tests, and
    unresolved uses. Steps 3–6 are what these automate; confirm their warnings.
 3. **Changed units:** every exported function, hook, component or type the
@@ -27,13 +27,13 @@ description: Use when reviewing a diff or pull request in a Poetics repo, to lis
    `poetics_impact` with those `units`; every `interface-caller` it lists must
    have been updated in the diff.
 5. **Refactors:** renames, moves, splits and merges keep uids and add
-   `lineage` (`poetics_history` shows it). A deleted unit file is a finding:
+   `lineage` (`poetics_unit` shows it). A deleted unit file is a finding:
    removals are a final `removed` version, and their dependents need versions
    too. For each `lone-match` warning (an entry with `via: "lone"`), compare
    the old and new code: a different unit taking the old one's history is a
    finding, fixed by declaring lineage.
 6. **Tests:** each `behaviour` or `interface` change has a changed or new test
-   (`poetics_tests_for` lists a unit's linked tests).
+   (`poetics_unit` lists a unit's linked tests).
 7. **Rationale quality:** specific to the unit, says why rather than what, and
    cites an issue, task, decision or plan section. `poetics_signals` shows the
    issues and pull requests a unit links, to check the citation fits.

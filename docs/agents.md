@@ -62,9 +62,10 @@ call it to catch up at the start of a task. With `impact: true` it also ranks
 the units those changes reach, as `poetics_impact` does.
 
 The read-only tools answered today are `poetics_context_pack`,
-`poetics_search`, `poetics_unit`, `poetics_history`, `poetics_changes`,
-`poetics_impact`, `poetics_tests_for`, `poetics_verify`, `poetics_signals` and
-`poetics_notes`.
+`poetics_search`, `poetics_unit`, `poetics_changes`, `poetics_impact`,
+`poetics_status`, `poetics_signals` and `poetics_notes`. Every listed tool is
+resent to the model on each turn, so a new tool has to be worth that cost
+([ADR 0039](decisions/0039-thirteen-mcp-tools.md)).
 Each call brings the SQLite index up to date first, so edits between calls are
 seen, and the tools that read code index it through the TypeScript indexer's
 cache. Units are referenced by uid, name, or `file#name` when a name is shared;
@@ -91,7 +92,14 @@ an ambiguous name is refused with its candidates.
   composition graph by distance: `own`, `closure`, or `interface-caller` for
   direct callers of an interface change or removal. It lists the unresolved
   uses inside those units, where the graph may be incomplete.
-- `poetics_verify` checks a path `scope` (default: everything). `ok` is false
+- `poetics_unit` returns a unit's current state, latest version, lineage,
+  dependencies and callers, and its linked tests, each with `verified` when it
+  was recorded against the current version; pass or fail needs a test-runner
+  integration. With `history: n` it adds the newest `n` versions, newest
+  first, each with its sequence, change class, rationale and provenance.
+- `poetics_status` reports the state of a path `scope` (default: everything),
+  changed or not. It is not the check that a change is recorded: that is
+  `poetics verify`, which looks only at what changed since a ref. `ok` is false
   when code has changed without a version (`stale`), has no unit
   (`untracked`), or a unit's code is gone (`missing`): run `poetics index`.
   It is false too when a file in `.poetics/` breaks the schemas or the store
@@ -110,8 +118,6 @@ an ambiguous name is refused with its candidates.
   the review comments those pull requests left on the unit's file (with lines
   as the pull request saw them). Production errors need an error-monitoring
   integration and are listed under `missing`.
-- `poetics_tests_for` reports `verified` when a test was recorded against the
-  current version; pass or fail needs a test-runner integration.
 
 Uses inside a non-exported helper count as uses by the exported unit that calls
 it.

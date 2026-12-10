@@ -48,11 +48,9 @@ const SERVED = new Set([
   "poetics_changes",
   "poetics_context_pack",
   "poetics_impact",
-  "poetics_verify",
+  "poetics_status",
   "poetics_search",
   "poetics_unit",
-  "poetics_history",
-  "poetics_tests_for",
   "poetics_notes",
 ]);
 

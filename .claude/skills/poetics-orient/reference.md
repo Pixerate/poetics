@@ -5,11 +5,11 @@
 - `poetics_context_pack` refuses an ambiguous name with its candidates; pick
   one and call again. Its `tokenBudget` defaults to 4000; ask for a larger
   one, or use `poetics_unit` or the file itself, when it is cut.
-- `poetics_history` gives every version newest first, with change class,
-  rationale, links and commit. Follow `plan` links into `docs/plan.md` and
+- `poetics_unit` with `history: n` gives the newest `n` versions, newest
+  first, with change class, rationale, links and commit. Follow `plan` links into `docs/plan.md` and
   `decision` links into `docs/decisions/`.
-- `poetics_tests_for` says which linked tests were recorded against the
-  current version.
+- `poetics_unit` says which linked tests were recorded against the current
+  version (`verified`).
 - `poetics_changes` with `impact: true` adds the units each change reaches.
 
 ## Reading flags
