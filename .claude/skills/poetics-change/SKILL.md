@@ -34,7 +34,10 @@ read the unit's `poetics_context_pack` yet, start there. Without an MCP server,
    - `removed`: the export was deleted; its unit file stays.
 5. **Update the docs** if behaviour or interface changed: `poetics_set_docs`
    with the unit and the new docs writes the doc comment in source and the
-   unit's `docs` together.
+   unit's `docs` together. `poetics index --write` also copies an edited doc
+   comment into `docs`. Verify warns `stale-docs` only after an `interface`
+   change whose docs were not set again for the new version: set them, even
+   to the same words, or leave the warning if they still hold.
 6. **Notes.** If verify says a note on a unit you changed needs re-checking,
    confirm it still holds (`poetics_record_note` with `confirm` and its id) or
    retire it (`poetics-gotcha`). Record a pitfall that cost you time with
