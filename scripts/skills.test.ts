@@ -86,6 +86,14 @@ describe("syncSkills", () => {
     expect(text).not.toContain("Use `poetics-orient` first");
   });
 
+  it("says when verify calls docs stale, so agents need not read its code", async () => {
+    // Evals: two of three runs grepped the CLI's built code for staleDocs, about eight turns each.
+    const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, "poetics-change", "SKILL.md"), "utf8")).replace(/\s+/g, " ");
+    expect(text).toContain("`stale-docs`");
+    expect(text).toContain("only after an `interface` change");
+    expect(text).toContain("copies an edited doc comment");
+  });
+
   it("keeps this repository's mirrors identical to .agents/skills", async () => {
     for (const mirror of SKILLS_MIRRORS) expect(await skillsDrift(REPO_ROOT, mirror)).toEqual([]);
   });
