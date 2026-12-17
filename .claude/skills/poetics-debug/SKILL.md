@@ -20,7 +20,7 @@ The Poetics MCP server answers steps 2 and 3; without it, see the fallback.
    `poetics_impact` with `since` and the failing unit in `units` ranks the
    reach by distance; its unresolved uses are where the graph may miss a cause.
 3. **Narrow down:** keep the changed units the failing unit reaches. Read each
-   one's `poetics_history`, preferring `behaviour` and `interface` versions;
+   one's history (`poetics_unit` with `history`), preferring `behaviour` and `interface` versions;
    their rationale often names the cause, and `poetics_signals` shows issues
    and review comments raised about them. `git bisect` over the commits that
    added those versions if it is not obvious.

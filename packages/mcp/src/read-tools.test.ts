@@ -158,7 +158,7 @@ describe("callReadTool", () => {
   it("resolves unit references by uid, name or file#name, refusing ambiguous ones", async () => {
     const ctx = await repo();
     expect(await callReadTool(ctx, "poetics_unit", { unit: "src/b.ts#render" })).toMatchObject({ uid: UID_D });
-    await expect(callReadTool(ctx, "poetics_history", { unit: "render" })).rejects.toThrow(/render is ambiguous/);
+    await expect(callReadTool(ctx, "poetics_unit", { unit: "render", history: 1 })).rejects.toThrow(/render is ambiguous/);
   });
 
   it("poetics_unit returns current state, dependencies and callers", async () => {
@@ -171,23 +171,32 @@ describe("callReadTool", () => {
     });
   });
 
-  it("poetics_history lists versions newest first with their sequence", async () => {
+  it("poetics_unit with history lists that many versions, newest first with their sequence (ADR 0039)", async () => {
     const ctx = await repo();
-    const history = (await callReadTool(ctx, "poetics_history", { unit: UID_A })) as { versions: Array<{ seq: number }> };
-    expect(history.versions.map((version) => version.seq)).toEqual([1, 0]);
-    const latest = (await callReadTool(ctx, "poetics_history", { unit: UID_A, limit: 1 })) as typeof history;
-    expect(latest.versions).toMatchObject([{ seq: 1, rationale: "Rounds half up" }]);
+    const history = (await callReadTool(ctx, "poetics_unit", { unit: UID_A, history: 10 })) as { history: Array<{ seq: number }> };
+    expect(history.history.map((version) => version.seq)).toEqual([1, 0]);
+    const latest = (await callReadTool(ctx, "poetics_unit", { unit: UID_A, history: 1 })) as typeof history;
+    expect(latest.history).toMatchObject([{ seq: 1, rationale: "Rounds half up" }]);
+    expect(await callReadTool(ctx, "poetics_unit", { unit: UID_A })).not.toHaveProperty("history");
+    await expect(callReadTool(ctx, "poetics_unit", { unit: UID_A, history: 0 })).rejects.toThrow("history must be a positive integer");
   });
 
-  it("poetics_tests_for says which tests were verified against the current version", async () => {
+  it("poetics_unit says which tests were verified against the current version (ADR 0039)", async () => {
     const ctx = await repo();
-    expect(await callReadTool(ctx, "poetics_tests_for", { unit: UID_A })).toMatchObject({
-      contentHash: hash("2"),
+    expect(await callReadTool(ctx, "poetics_unit", { unit: UID_A })).toMatchObject({
+      latest: { contentHash: hash("2") },
       tests: [
         { file: "src/lib.test.ts", verified: true },
         { file: "src/other.test.ts", verified: false },
       ],
     });
+  });
+
+  it("no longer answers the tools ADR 0039 retired", async () => {
+    const ctx = await repo();
+    for (const name of ["poetics_history", "poetics_tests_for", "poetics_verify"]) {
+      await expect(callReadTool(ctx, name, { unit: UID_A })).rejects.toThrow();
+    }
   });
 
   it("poetics_notes resolves a unit reference and needs at least one criterion", async () => {
@@ -204,7 +213,7 @@ describe("callReadTool", () => {
   it("says when a tool needs the code and the context has none", async () => {
     const ctx = await repo();
     await expect(callReadTool(ctx, "poetics_impact", { units: [UID_A] })).rejects.toThrow("poetics_impact needs the code");
-    await expect(callReadTool(ctx, "poetics_verify", {})).rejects.toThrow("poetics_verify needs the code");
+    await expect(callReadTool(ctx, "poetics_status", {})).rejects.toThrow("poetics_status needs the code");
     await expect(callReadTool(ctx, "poetics_impact", {})).rejects.toThrow("Pass since, units, or both");
     await expect(callReadTool(ctx, "poetics_impact", { units: "x" })).rejects.toThrow("units must be an array");
     await expect(callReadTool(ctx, "poetics_signals", {})).rejects.toThrow("unit must be a non-empty string");

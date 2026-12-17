@@ -17,8 +17,9 @@ the Poetics MCP server; without it, see `reference.md` in this skill's folder.
    `candidates`: a unit picked by search alone is a guess.
    `poetics_search` finds units by name, docs or rationale.
 2. **Read the history** if the latest rationale is not enough:
-   `poetics_history`, and `poetics_signals` for the issues, pull requests and
-   review comments behind it. Don't undo a recorded decision without saying
+   `poetics_unit` with `history` (a number of versions), and
+   `poetics_signals` for the issues, pull requests and review comments behind
+   it. Don't undo a recorded decision without saying
    so.
 3. **Check the neighbours:** the pack's callers are what an interface change
    breaks; `poetics_impact` with `units` ranks everything it reaches.

@@ -108,7 +108,7 @@ describe("poetics_set_docs", () => {
     // A doc comment never changes a content hash, so there is nothing for poetics index to record.
     const plan = await planIndex(root, CONFIG, { rationale: "Docs" });
     expect([...plan.versions, ...plan.created, ...plan.removed]).toEqual([]);
-    await expect(server.callTool("poetics_verify", {})).resolves.toMatchObject({ staleDocs: [] });
+    await expect(server.callTool("poetics_status", {})).resolves.toMatchObject({ staleDocs: [] });
   });
 
   it("refuses code changed since its latest version and docs that would end the comment, and writes nothing", async () => {

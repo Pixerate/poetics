@@ -503,35 +503,32 @@ function limitArg(args: Record<string, unknown>, fallback: number): number {
   return value as number;
 }
 
+/** An optional positive integer argument, undefined when absent. */
+function optionalPositive(args: Record<string, unknown>, key: string): number | undefined {
+  const value = args[key];
+  if (value === undefined) return undefined;
+  if (!Number.isInteger(value) || (value as number) < 1) throw new Error(`${key} must be a positive integer`);
+  return value as number;
+}
+
 /** Answers one read-only tool call. Arguments come from an agent, so each handler checks what it reads. */
 export async function callReadTool(ctx: ReadContext, name: string, args: Record<string, unknown>): Promise<unknown> {
   switch (name) {
     case "poetics_search":
       return { units: searchUnits(ctx.db, stringArg(args, "query")).slice(0, limitArg(args, DEFAULT_LIMIT)).map(hit) };
+    // One tool for a unit's state, history and tests, since every listed tool is resent each turn (ADR 0039).
     case "poetics_unit": {
       const unit = await resolveUnit(ctx, stringArg(args, "unit"));
+      const history = optionalPositive(args, "history");
+      const current = unit.versions.at(-1)!.contentHash;
       return {
         ...summarise(unit),
         lineage: unit.lineage ?? [],
-        tests: unit.tests ?? [],
+        // Pass/fail needs a test runner integration; until then, say whether a run was recorded against this version.
+        tests: (unit.tests ?? []).map((test) => ({ ...test, verified: test.verifiedAgainst === current })),
         dependencies: Object.keys(unit.versions.at(-1)!.deps ?? {}).map((uid) => brief(ctx.db, uid)),
         callers: dependentsOf(ctx.db, unit.uid).map((uid) => brief(ctx.db, uid)),
-      };
-    }
-    case "poetics_history": {
-      const unit = await resolveUnit(ctx, stringArg(args, "unit"));
-      const limit = limitArg(args, unit.versions.length);
-      const versions = unit.versions.map((version, seq) => ({ seq, ...version })).reverse();
-      return { uid: unit.uid, name: unit.name, lineage: unit.lineage ?? [], versions: versions.slice(0, limit) };
-    }
-    case "poetics_tests_for": {
-      const unit = await resolveUnit(ctx, stringArg(args, "unit"));
-      const current = unit.versions.at(-1)!.contentHash;
-      // Pass/fail needs a test runner integration; until then, report whether a run was recorded against this version.
-      return {
-        uid: unit.uid,
-        contentHash: current,
-        tests: (unit.tests ?? []).map((test) => ({ ...test, verified: test.verifiedAgainst === current })),
+        ...(history === undefined ? {} : { history: unit.versions.map((version, seq) => ({ seq, ...version })).reverse().slice(0, history) }),
       };
     }
     case "poetics_notes": {
@@ -569,7 +566,7 @@ export async function callReadTool(ctx: ReadContext, name: string, args: Record<
       }
       return impactReport(ctx, view, [...changed].sort(), [...interfaceChanged]);
     }
-    case "poetics_verify":
+    case "poetics_status":
       return verifyScope(ctx, await requireCode(ctx, name), optionalString(args, "scope"));
     case "poetics_signals": {
       const unit = await resolveUnit(ctx, stringArg(args, "unit"));

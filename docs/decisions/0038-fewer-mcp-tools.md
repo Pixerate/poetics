@@ -1,6 +1,6 @@
 # 0038. The MCP server serves twelve tools, not fifteen
 
-- Status: Proposed
+- Status: Superseded by [0039](0039-thirteen-mcp-tools.md)
 - Date: 2026-12-10
 
 ## Context

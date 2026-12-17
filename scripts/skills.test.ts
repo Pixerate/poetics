@@ -75,7 +75,7 @@ describe("syncSkills", () => {
     // Evals: agents ran both, then each again after every fix, about five calls a task.
     for (const skill of ["poetics-change", "poetics-refactor"]) {
       const text = (await readFile(join(REPO_ROOT, SKILLS_SOURCE, skill, "SKILL.md"), "utf8")).replace(/\s+/g, " ");
-      expect(text, skill).not.toMatch(/`poetics_verify`[^.]*then `poetics verify`/);
+      expect(text, skill).not.toMatch(/`poetics_(verify|status)`[^.]*then `poetics verify`/);
       expect(text, skill).toContain("`poetics verify` once");
     }
   });
