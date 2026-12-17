@@ -45,5 +45,6 @@ new record here.
 | [0036](0036-docs-sync-fills-gaps.md) | `poetics docs sync` fills gaps and never overwrites a doc comment | Accepted |
 | [0037](0037-index-keeps-docs-in-step.md) | `poetics index` keeps stored docs in step with the doc comment | Accepted |
 | [0038](0038-fewer-mcp-tools.md) | The MCP server serves twelve tools, not fifteen | Proposed |
+| [0040](0040-test-evidence.md) | Test results are recorded as evidence, against the code and closure they ran on | Proposed |
 
 New records copy [`template.md`](template.md).
