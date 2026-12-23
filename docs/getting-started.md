@@ -27,7 +27,7 @@ pnpm install
 | `pnpm test:watch` | Vitest in watch mode |
 | `pnpm typecheck` | `tsc -b` over all packages, then type-check tests and scripts |
 | `pnpm check` | `sv check` on the Svelte fixture, `tsc` on the React fixture |
-| `pnpm validate` | Validate `.poetics/` (units and notes) against `schemas/` and the store rules |
+| `pnpm validate` | Validate `.poetics/` (units, notes and evidence) against `schemas/` and the store rules |
 | `pnpm gotchas [--check]` | `poetics gotchas`: generate `GOTCHAS.md` from `.poetics/notes/`, or check it is up to date |
 | `pnpm skills [--check]` | Copy `.agents/skills/` to `.claude/skills/`, or check the copy matches |
 | `pnpm poetics help [<command>] [--json]` | One line per command; with a command (or `poetics <command> --help`), its usage and what it does |
@@ -138,8 +138,9 @@ GOTCHAS.md                pitfalls and workarounds (generated from notes)
   config.json             adapters, globs, policy
   units/                  one JSON file per unit (source of truth, in git)
   notes/                  one JSON file per gotcha, workaround or invariant
+  evidence/               one JSON file per recorded test run (planned: nothing writes it yet)
   cache/index.db          SQLite index (gitignored, rebuilt)
-schemas/                  JSON Schemas for unit files, config and lock
+schemas/                  JSON Schemas for unit, note and evidence files, config and lock
 scripts/                  validate, reindex, bundle-schemas, skills, site data
 packages/
   core/                   unit model, uids, hashes, graph (stubs)

@@ -96,6 +96,29 @@
           "ref": "packages/store/src/schemas.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6395502eaaf4a0e204c86dd72da7dd99d3caf59b1de1570a38812a2e3e123670",
+      "interfaceHash": "b3:d47ac6c50b49e55c7ffd9ea4039330478a778c2116273d32fab4838738b8c408",
+      "parent": "b3:8cfd1c8ea14d13d86b9cc06d974d8939e5e76613ecebc84a44c923389f3de911",
+      "change": "behaviour",
+      "rationale": "Compiles the evidence schema after the unit schema, whose uid and actor definitions it refers to (ADR 0040).",
+      "deps": {
+        "01M5XDBC8K811GV0YB89JTHPV8": "b3:d3642f4572dc131b81b15153456695a206cbd3be5ed9f6be494fd797ea14518f",
+        "01M5XDBC8NQB03HCECHYV9JTGH": "b3:c5972e0c5475f488ecfc9dbe8f7f0db61d76f8893d3ab5eaee199c8ea221022d",
+        "01M5XDBC8MMX8HZ26P0EFRVYC3": "b3:45efcec160477b33a3abd60136f3e57813882d530cbc7399b7e1006a389c7775"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "tests": [

@@ -201,7 +201,7 @@
         "file": { "type": "string", "minLength": 1 },
         "name": { "type": "string" },
         "via": { "enum": ["static", "coverage", "explicit"] },
-        "verifiedAgainst": { "$ref": "#/$defs/hash" }
+        "verifiedAgainst": { "$ref": "#/$defs/hash", "description": "No longer used: whether a test passed is recorded as evidence (ADR 0040). Kept so existing files stay valid." }
       }
     }
   }

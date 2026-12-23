@@ -8,6 +8,7 @@ export interface StorePaths {
   config: string;
   units: string;
   notes: string;
+  evidence: string;
   lock: string;
   cache: string;
   indexDb: string;
@@ -23,6 +24,7 @@ export function storePaths(root: string): StorePaths {
     config: join(dir, "config.json"),
     units: join(dir, "units"),
     notes: join(dir, "notes"),
+    evidence: join(dir, "evidence"),
     lock: join(dir, "poetics.lock"),
     cache,
     indexDb: join(cache, "index.db"),

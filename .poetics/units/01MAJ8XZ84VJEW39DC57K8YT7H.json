@@ -1,0 +1,31 @@
+{
+  "uid": "01MAJ8XZ84VJEW39DC57K8YT7H",
+  "kind": "type",
+  "framework": "none",
+  "name": "EvidenceTool",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:4311a48837792788f8e483007a6d81155eb12207301d6356033a9eeb8e97e3e4",
+      "interfaceHash": "b3:c483e4b8411f57663261f8d69c09c75bca6bc4e5ba0aab48c3926ee89598930d",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Names the runner and the runtime with their versions, so Poetics records which ones were used without choosing any (ADR 0040).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A program that took part in a recorded test run, such as `vitest` or `node`, and its version.",
+  "docsAgainst": "b3:4311a48837792788f8e483007a6d81155eb12207301d6356033a9eeb8e97e3e4"
+}

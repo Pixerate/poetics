@@ -52,5 +52,7 @@
       "file": "packages/store/src/index-db.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docs": "What a rebuild did with the unit files; evidence files are indexed too, but not counted.",
+  "docsAgainst": "b3:2fe46bcfe9b3d6d8c2a6576ba4942bf6438d4ce1f2e032ad9706b8bfbc61cb76"
 }

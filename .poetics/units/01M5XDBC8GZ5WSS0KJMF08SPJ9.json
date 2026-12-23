@@ -64,6 +64,24 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:11894db50660ca09ded99c7a299a92ea87e675941165a986cf161d3c82d0b872",
+      "interfaceHash": "b3:20bfb30a53e4f5d929114def81e28939d71c0b866e3e366b5eeffb54de545ab3",
+      "parent": "b3:d8ec2c1af3288dbe92e7066f79bba2940e4e914ce93c32d1dfe17df754df2c36",
+      "change": "interface",
+      "rationale": "Adds the evidence folder, where ADR 0040 keeps one file per recorded test run.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "tests": [

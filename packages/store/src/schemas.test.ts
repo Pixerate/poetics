@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH, adapterResponseProblems } from "@poetics/core";
 import { SCHEMA_FILES, bundledSchemaDir, createValidator, loadBundledSchemaSet, loadSchemaSet } from "./schemas.ts";
-import { REPO_SCHEMAS, UID_A, defaultConfig, hash, makeNote, makeOpenItem, makeUnit } from "./test-helpers.ts";
+import { REPO_SCHEMAS, UID_A, defaultConfig, hash, makeEvidence, makeNote, makeOpenItem, makeUnit } from "./test-helpers.ts";
 
 const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
 
@@ -320,5 +320,34 @@ describe("bundled schemas", () => {
       expect(await readFile(join(dir, name), "utf8"), stale).toBe(await readFile(join(REPO_SCHEMAS, name), "utf8"));
     }
     expect(await loadBundledSchemaSet()).toEqual(await loadSchemaSet(REPO_SCHEMAS));
+  });
+});
+
+describe("evidence schema (ADR 0040)", () => {
+  it("accepts a run by an agent or a person, whatever its tests did", () => {
+    expect(validator.evidence(makeEvidence()).errors).toEqual([]);
+    const tests = (["passed", "failed", "skipped"] as const).map((outcome) => ({ name: `is ${outcome}`, outcome }));
+    expect(validator.evidence(makeEvidence({ actor: { kind: "human" }, testFiles: [{ file: "a.test.ts", hash: hash("b", "b3"), tests }] })).errors).toEqual([]);
+  });
+
+  it("rejects provisional hashes, unknown outcomes and runs that show nothing", () => {
+    const testFile = makeEvidence().testFiles[0]!;
+    const bad = [
+      { units: { [UID_A]: { contentHash: hash("1"), closureHash: hash("c", "b3") } } },
+      { units: { [UID_A]: { contentHash: hash("1", "b3") } } },
+      { units: { nope: { contentHash: hash("1", "b3"), closureHash: hash("c", "b3") } } },
+      { units: {} },
+      { testFiles: [] },
+      { testFiles: [{ ...testFile, tests: [] }] },
+      { testFiles: [{ ...testFile, tests: [{ name: "x", outcome: "flaky" }] }] },
+      { verified: true },
+    ];
+    for (const extra of bad) expect(validator.evidence({ ...makeEvidence(), ...extra }).valid, JSON.stringify(extra)).toBe(false);
+  });
+
+  it("requires everything that decides whether the evidence is fresh", () => {
+    for (const field of ["actor", "runner", "runtime", "lockfile", "testFiles", "units"]) {
+      expect(validator.evidence({ ...makeEvidence(), [field]: undefined }).valid, field).toBe(false);
+    }
   });
 });

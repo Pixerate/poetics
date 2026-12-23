@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Recorded test runs, not written to be read in a diff (ADR 0040)
+.poetics/evidence/*.json linguist-generated=true

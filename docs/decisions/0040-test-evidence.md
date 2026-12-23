@@ -1,6 +1,6 @@
 # 0040. Test results are recorded as evidence, against the code and closure they ran on
 
-- Status: Proposed
+- Status: Accepted (2026-12-23)
 - Date: 2026-12-17
 
 ## Context

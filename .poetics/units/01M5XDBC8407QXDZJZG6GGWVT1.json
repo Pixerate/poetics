@@ -47,11 +47,12 @@
       ]
     }
   ],
-  "docs": "A JSON file read from the store: a unit file or a note file.",
+  "docs": "A JSON file read from the store: a unit, note or evidence file.",
   "tests": [
     {
       "file": "packages/store/src/json-store.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:63f5e0e2ddcc3214d18ad97176b1affad1db318f2344faf5df2b085f48ae9246"
 }

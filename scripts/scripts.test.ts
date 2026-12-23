@@ -52,7 +52,7 @@ async function validate(...argv: string[]) {
 describe("scripts/validate.ts", () => {
   it("passes a valid store", async () => {
     const result = await validate("--root", await repoWith(goodUnit));
-    expect(result).toMatchObject({ code: 0, out: "Checked 1 unit(s) and 0 note(s): 0 error(s), 0 warning(s)." });
+    expect(result).toMatchObject({ code: 0, out: "Checked 1 unit(s), 0 note(s) and 0 evidence file(s): 0 error(s), 0 warning(s)." });
   });
 
   it("exits 1 and reports problems", async () => {
@@ -63,7 +63,7 @@ describe("scripts/validate.ts", () => {
 
   it("emits JSON for agents", async () => {
     const result = await validate("--json", "--root", await repoWith(goodUnit));
-    expect(JSON.parse(result.out)).toEqual({ units: 1, notes: 0, problems: [] });
+    expect(JSON.parse(result.out)).toEqual({ units: 1, notes: 0, evidence: 0, problems: [] });
   });
 
   it("validates this repository's own store", async () => {

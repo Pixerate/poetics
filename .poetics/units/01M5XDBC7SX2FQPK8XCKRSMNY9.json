@@ -64,6 +64,27 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:acd9824b6e25049d60b4af217105aea544f04f323f51b7f31c1b232e1b7f5c7e",
+      "interfaceHash": "b3:9883084605e0c16b6dcb1c86cc21d6a0b171b79a0b2f548bc35ab8e7cafa6373",
+      "parent": "b3:ae16f3317c8f3dbb32515444948ffb6d4bca366da4394c9068cbe33cd2848ee7",
+      "change": "interface",
+      "rationale": "Adds the number of evidence files checked, so `pnpm validate` can report them beside units and notes.",
+      "deps": {
+        "01M5XDBC7RWXY5VAHMN3WYVYY4": "b3:a0f02318e4a5f8f3691bd22b64b26ac0771045780bcb7d6461804b7a2296398a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "tests": [

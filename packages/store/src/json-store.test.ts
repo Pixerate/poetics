@@ -11,8 +11,11 @@ import {
   createUnit,
   extendsPrehistory,
   linkTest,
+  listEvidenceFiles,
   listUnitFiles,
+  parseEvidence,
   parseUnit,
+  readEvidenceFiles,
   readUnit,
   readUnitFiles,
   reclassifyUnit,
@@ -24,7 +27,7 @@ import {
 } from "./json-store.ts";
 import { storePaths } from "./paths.ts";
 import { createValidator, loadSchemaSet } from "./schemas.ts";
-import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, hash, makeNote, makeRepo, makeUnit, writeUnit } from "./test-helpers.ts";
+import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, hash, makeEvidence, makeNote, makeRepo, makeUnit, writeEvidence, writeUnit } from "./test-helpers.ts";
 
 describe("reading unit files", () => {
   it("returns nothing when there is no store", async () => {
@@ -49,6 +52,23 @@ describe("reading unit files", () => {
 
   it("names the file when JSON is invalid", () => {
     expect(() => parseUnit({ path: "/x", relativePath: ".poetics/units/x.json", raw: "{" })).toThrow(/\.poetics\/units\/x\.json/);
+  });
+});
+
+describe("reading evidence files (ADR 0040)", () => {
+  it("returns nothing when no run was recorded, and every run in order otherwise", async () => {
+    const root = await makeRepo([]);
+    const paths = storePaths(root);
+    expect(await listEvidenceFiles(paths)).toEqual([]);
+
+    await writeEvidence(root, makeEvidence({ id: UID_B }));
+    await writeEvidence(root, makeEvidence({ id: UID_A }));
+    expect(await listEvidenceFiles(paths)).toEqual([UID_A, UID_B].map((id) => join(paths.evidence, `${id}.json`)));
+    expect((await readEvidenceFiles(paths)).map(parseEvidence)).toEqual([makeEvidence({ id: UID_A }), makeEvidence({ id: UID_B })]);
+  });
+
+  it("names the file that is not JSON", () => {
+    expect(() => parseEvidence({ path: "/x", relativePath: ".poetics/evidence/x.json", raw: "{" })).toThrow(/^\.poetics\/evidence\/x\.json: /);
   });
 });
 

@@ -1,8 +1,8 @@
 import { access, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { isOpenItem, isProvisional, isRemoved } from "@poetics/core";
-import type { Note, Unit } from "@poetics/core";
-import { readNoteFiles, readUnitFiles } from "./json-store.ts";
+import type { Evidence, Note, Unit } from "@poetics/core";
+import { readEvidenceFiles, readNoteFiles, readUnitFiles } from "./json-store.ts";
 import type { StorePaths } from "./paths.ts";
 import type { StoreValidator } from "./schemas.ts";
 
@@ -15,14 +15,15 @@ export interface Problem {
 export interface CheckResult {
   units: number;
   notes: number;
+  evidence: number;
   problems: Problem[];
 }
 
 /**
- * Validates the whole store: config, lock, every unit file and every note
- * against their JSON Schemas, then the rules a schema cannot express (ids
+ * Validates the whole store: config, lock, every unit file, note and
+ * evidence file against their JSON Schemas, then the rules a schema cannot express (ids
  * match filenames, version chains are intact, references point at real units,
- * notes and files, and notes are flagged when their units have moved on).
+ * notes and files, and notes and evidence are flagged when their units have moved on).
  * Removed units keep their files but need not point at code that still exists.
  */
 export async function checkStore(paths: StorePaths, validator: StoreValidator): Promise<CheckResult> {
@@ -108,7 +109,53 @@ export async function checkStore(paths: StorePaths, validator: StoreValidator): 
 
   const notes = await checkNotes(paths, validator, units, error, warning);
 
-  return { units: units.size, notes, problems };
+  const evidence = await checkEvidence(paths, validator, units, error, warning);
+
+  return { units: units.size, notes, evidence, problems };
+}
+
+/**
+ * Evidence is not history (ADR 0040), so a record that matches no current code, its units changed,
+ * removed or unknown here, is stale and safe to delete, never an error. Only content hashes are
+ * compared: closure, test file and lockfile hashes need the code itself, which the store does not read.
+ */
+async function checkEvidence(
+  paths: StorePaths,
+  validator: StoreValidator,
+  units: ReadonlyMap<string, { unit: Unit }>,
+  error: (file: string, message: string) => void,
+  warning: (file: string, message: string) => void,
+): Promise<number> {
+  const seen = new Map<string, string>();
+  for (const file of await readEvidenceFiles(paths)) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(file.raw);
+    } catch (cause) {
+      error(file.relativePath, `invalid JSON: ${(cause as Error).message}`);
+      continue;
+    }
+    const result = validator.evidence(parsed);
+    if (!result.valid) {
+      for (const message of result.errors) error(file.relativePath, message);
+      continue;
+    }
+    const evidence = parsed as Evidence;
+    if (basename(file.path, ".json") !== evidence.id) error(file.relativePath, `filename does not match id ${evidence.id}`);
+    if (seen.has(evidence.id)) {
+      error(file.relativePath, `duplicate evidence id, also in ${seen.get(evidence.id)!}`);
+      continue;
+    }
+    seen.set(evidence.id, file.relativePath);
+
+    const testFiles = evidence.testFiles.map((test) => test.file);
+    for (const repeated of new Set(testFiles.filter((name, i) => testFiles.indexOf(name) !== i))) {
+      error(file.relativePath, `lists test file ${repeated} more than once`);
+    }
+    const current = Object.entries(evidence.units).some(([uid, ran]) => units.get(uid)?.unit.versions.at(-1)?.contentHash === ran.contentHash);
+    if (!current) warning(file.relativePath, "stale: every unit it covers has changed since, or is not in the store; delete it, or run the tests again");
+  }
+  return seen.size;
 }
 
 async function checkNotes(

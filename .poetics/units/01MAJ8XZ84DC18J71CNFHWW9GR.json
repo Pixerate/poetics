@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJ8XZ84DC18J71CNFHWW9GR",
+  "kind": "function",
+  "framework": "none",
+  "name": "listEvidenceFiles",
+  "location": {
+    "file": "packages/store/src/json-store.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b89d86bbd9d1df65cdca149204973248ff018bdd918742eb2a88fda0e09fc660",
+      "interfaceHash": "b3:c166fef4e819ee205d6cb8ce59313420f773a1884143a6f8453dc4a894646f00",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Finds recorded test runs as listUnitFiles finds units. A repository with none is normal, so a missing folder gives an empty list.",
+      "deps": {
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:11894db50660ca09ded99c7a299a92ea87e675941165a986cf161d3c82d0b872"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Every `*.json` under `.poetics/evidence/`, sorted by path.",
+  "docsAgainst": "b3:b89d86bbd9d1df65cdca149204973248ff018bdd918742eb2a88fda0e09fc660",
+  "tests": [
+    {
+      "file": "packages/store/src/json-store.test.ts",
+      "via": "static"
+    }
+  ]
+}

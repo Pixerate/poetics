@@ -45,13 +45,44 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:1c44219edfb40e1fc05c837be65acd3d453193c622303885535fba58cd79d43e",
+      "interfaceHash": "b3:59944a5679dd084cddb90ec0b4c972593aeee486e7c5424abe682d52faa72926",
+      "parent": "b3:cb7aed0d7d23b89a53175102d540c2535be1b5aec38e7c2686290a645e106f3f",
+      "change": "behaviour",
+      "rationale": "Indexes evidence files in the same transaction as units, so later checks can look up a unit's runs without reading every file. Skips files with unchanged bytes and drops the rows of deleted ones, since evidence may be deleted. The stats still count unit files only.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5XDBC7WKV811Y85RM54H596": "b3:2fe46bcfe9b3d6d8c2a6576ba4942bf6438d4ce1f2e032ad9706b8bfbc61cb76",
+        "01M5XDBC7VGCSGJXZPVP5ZPWG7": "b3:84310788aa2e6ddf577bdd3b71a23607e6246e8709702f165ab8a19716c7dc43",
+        "01M5XDBC8407QXDZJZG6GGWVT1": "b3:63f5e0e2ddcc3214d18ad97176b1affad1db318f2344faf5df2b085f48ae9246",
+        "01MAJ8XZ85D3YWHXG4QS77QZGN": "b3:97f26d77f8c5b3dd49381acedc565a17ddb2ab994bff682af88b99fda117b26d",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01MAJ8XZ85Y9SHKCW3RXJ62NAC": "b3:05cd690ecc4e4e819ad754be7a77f0fe7b37333211d2c9a4a4a8ccaca45aefd4",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:11894db50660ca09ded99c7a299a92ea87e675941165a986cf161d3c82d0b872"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
-  "docs": "Brings the index in line with the unit files. Files whose bytes are\nunchanged since the last run are skipped; deleting the index and running\nthis again produces identical contents.",
+  "docs": "Brings the index in line with the unit and evidence files. Files whose bytes are\nunchanged since the last run are skipped; deleting the index and running\nthis again produces identical contents.",
   "tests": [
     {
       "file": "packages/store/src/index-db.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:1c44219edfb40e1fc05c837be65acd3d453193c622303885535fba58cd79d43e"
 }
