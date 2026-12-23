@@ -24,6 +24,12 @@
   "store": {
     "layout": "flat"
   },
+  "test": {
+    "command": [
+      "pnpm",
+      "test"
+    ]
+  },
   "policy": {
     "requireRationale": true,
     "agentRationaleNeedsReview": true,

@@ -163,6 +163,16 @@ describe("note schema", () => {
   });
 });
 
+describe("config test settings", () => {
+  it("takes a command of at least one part and globs to ignore, and nothing else", () => {
+    const withTest = (test: object) => validator.config({ ...defaultConfig(), test }).valid;
+    expect(withTest({ command: ["pnpm", "test"], ignore: ["**/*.md"] })).toBe(true);
+    expect(withTest({ command: [] })).toBe(false);
+    expect(withTest({ command: "pnpm test" })).toBe(false);
+    expect(withTest({ runner: "vitest" })).toBe(false);
+  });
+});
+
 describe("config policy", () => {
   it("accepts requireEvidence as a boolean only", () => {
     const withPolicy = (requireEvidence: unknown) => ({ ...defaultConfig(), policy: { requireEvidence } });

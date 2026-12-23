@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJJAJ3EFVBXHPS2GX9T14Y0",
+  "kind": "function",
+  "framework": "none",
+  "name": "runTests",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:4326b42b9971bee46009e1fef8f2d08ac6decc9a7f97b2ec8a394e9522ad5a1d",
+      "interfaceHash": "b3:b0c88514085af4a734ceb5f09a5df4cdffb370d73deb7d848b6f86714af7cdc3",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Runs the project's command without a shell, so a test path is only ever an argument.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Runs `command` from the repository root without a shell, with the plan's files as its last arguments,\nor none for the whole suite. Its output goes to this process's, or all to stderr with `quiet`.",
+  "docsAgainst": "b3:4326b42b9971bee46009e1fef8f2d08ac6decc9a7f97b2ec8a394e9522ad5a1d",
+  "tests": [
+    {
+      "file": "packages/cli/src/testing.test.ts",
+      "via": "static"
+    }
+  ]
+}

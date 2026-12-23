@@ -163,6 +163,47 @@ describe("poetics CLI", () => {
     });
   });
 
+  describe("test", () => {
+    const UID = "01JB8K0000000000000000000A";
+    const repo = async (test?: object) => {
+      const root = await makeGitRepo(UID);
+      await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"], ...(test ? { test } : {}) }));
+      execFileSync("git", ["add", "-A"], { cwd: root });
+      execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "config"], { cwd: root });
+      return root;
+    };
+    const exits = (code: number) => ({ command: [process.execPath, "-e", `process.exit(${code})`, "--"] });
+    const edit = (root: string) => write(root, "src/a.ts", FN_A.replace("1", "2"));
+
+    it("exits 0 when the affected tests pass or there are none, and 1 when they fail", async () => {
+      const [passing, failing] = [await repo(exits(0)), await repo(exits(7))];
+      expect(await execIn(failing, "test")).toMatchObject({ code: 0, out: expect.stringMatching(/No tests to run\.$/) });
+      await edit(passing);
+      await edit(failing);
+      expect(await execIn(passing, "test")).toMatchObject({ code: 0, out: expect.stringContaining("1 test file(s):\n  src/a.test.ts") });
+      expect((await execIn(failing, "test")).code).toBe(1);
+      expect(JSON.parse((await execIn(failing, "test", "--json")).out)).toMatchObject({ files: ["src/a.test.ts"], whole: [], exitCode: 7 });
+    });
+
+    it("lists without running with --list, and needs a command otherwise", async () => {
+      const root = await repo();
+      await edit(root);
+      expect(await execIn(root, "test", "--list")).toMatchObject({ code: 0, out: expect.stringContaining("src/a.test.ts") });
+      expect(JSON.parse((await execIn(root, "test", "--list", "--json")).out)).not.toHaveProperty("exitCode");
+      const result = await execIn(root, "test");
+      expect(result.code).toBe(2);
+      expect(result.err).toMatch(/Set the command that runs your tests/);
+    });
+
+    it("exits 2 for bad arguments, unknown refs and a command that cannot start", async () => {
+      const root = await repo({ command: ["no-such-program-here"] });
+      expect((await execIn(root, "test", "main")).code).toBe(2);
+      expect((await execIn(root, "test", "--since", "nope")).code).toBe(2);
+      await edit(root);
+      expect(await execIn(root, "test")).toMatchObject({ code: 2, err: expect.stringContaining("could not run no-such-program-here") });
+    });
+  });
+
   describe("verify", () => {
     const UID = "01JB8K0000000000000000000A";
     const config = JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] });

@@ -1,0 +1,37 @@
+{
+  "uid": "01MAJJAJ3ESSVFGEN1KXRQG8QW",
+  "kind": "type",
+  "framework": "none",
+  "name": "TestPlan",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20",
+      "interfaceHash": "b3:de5229c61a05fe96b5aa322db91a754cd9a549039557cdbade60f9e1139679c7",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keeps the reasons for a whole-suite run with the plan, so whoever runs it sees why it was not narrowed.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty.",
+  "docsAgainst": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20",
+  "tests": [
+    {
+      "file": "packages/cli/src/testing.test.ts",
+      "via": "static"
+    }
+  ]
+}

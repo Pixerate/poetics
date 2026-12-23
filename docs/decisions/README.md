@@ -48,5 +48,6 @@ new record here.
 | [0039](0039-thirteen-mcp-tools.md) | The MCP server serves thirteen tools, and `poetics_verify` becomes `poetics_status` | Accepted |
 | [0040](0040-test-evidence.md) | Test results are recorded as evidence, against the code and closure they ran on | Accepted |
 | [0041](0041-a-failing-test-outweighs-a-pass.md) | A recorded failure outweighs another test's pass | Accepted |
+| [0042](0042-which-tests-a-change-needs.md) | `poetics test` runs the linked tests a change reaches, or everything when it cannot tell | Accepted |
 
 New records copy [`template.md`](template.md).
