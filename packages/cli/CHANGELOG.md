@@ -1,5 +1,16 @@
 # @poetics/cli
 
+## 0.26.0
+
+### Minor Changes
+
+- [#181](https://github.com/Pixerate/poetics/pull/181) [`b1fce35`](https://github.com/Pixerate/poetics/commit/b1fce35c1f9cfd1e46a12c1580f5cff3be1eb66b) Thanks [@surrealroad](https://github.com/surrealroad)! - Add `poetics test`, which runs the tests a change affects with the command in `test.command`: those linked to the units it reaches, and the test files it changed. It runs the whole suite, and says why, when it cannot tell (ADR 0042). `--list` shows the tests without running them.
+
+### Patch Changes
+
+- Updated dependencies [[`b1fce35`](https://github.com/Pixerate/poetics/commit/b1fce35c1f9cfd1e46a12c1580f5cff3be1eb66b)]:
+  - @poetics/store@0.15.0
+
 ## 0.25.0
 
 ### Minor Changes
