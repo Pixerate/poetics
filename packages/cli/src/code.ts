@@ -1,4 +1,4 @@
-// The code as the MCP server's tools and the evidence reporter see it: the units the configured adapters index, each
+// The code as the MCP server's tools, the evidence reporter and poetics verify see it: the units the configured adapters index, each
 // joined to the store unit recorded at its place, with the edges between them
 // as a composition graph over uids.
 import { readFileSync } from "node:fs";

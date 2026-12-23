@@ -5,14 +5,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { createMatcher, extendsPrehistory, isParseable, parseNote, parseUnit, readUnitFiles, storePaths } from "@poetics/store";
-import type { Scope } from "@poetics/store";
-import { isProvisional } from "@poetics/core";
+import type { PoeticsConfig, Scope } from "@poetics/store";
+import { isProvisional, isRemoved } from "@poetics/core";
 import type { Unit } from "@poetics/core";
 import { declarationsOf } from "./declarations.ts";
 import type { Declaration } from "./declarations.ts";
 import { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";
 import { changesSince, showAt } from "./git.ts";
 import { addedUnreferencedTodos } from "./open-items.ts";
+import { currentHashes, isStale, readEvidence, verificationOf } from "./verification.ts";
+import type { Verification } from "./verification.ts";
 
 export type ChangeFindingKind =
   | "store"
@@ -27,6 +29,7 @@ export type ChangeFindingKind =
   | "lone-match"
   | "no-links"
   | "unverified"
+  | "stale-evidence"
   | "stale-docs"
   | "callers-not-updated"
   | "repeated-rationale"
@@ -47,7 +50,7 @@ export interface ChangeReport {
   findings: ChangeFinding[];
 }
 
-export async function checkChange(root: string, since: string, scope: Scope): Promise<ChangeReport> {
+export async function checkChange(root: string, since: string, scope: Scope & Pick<PoeticsConfig, "policy">): Promise<ChangeReport> {
   const { base, changes } = changesSince(root, since);
   const inScope = createMatcher(scope.include, scope.exclude ?? []);
   const changedPaths = new Set(changes.flatMap((c) => (c.from ? [c.path, c.from] : [c.path])));
@@ -140,6 +143,12 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
     return declarationCache.get(file)!;
   };
 
+  // Closures need all the code indexed, not only what changed, so only a store with evidence pays for it.
+  const evidence = await readEvidence(root);
+  const now = evidence.length > 0 ? await currentHashes(root, units) : undefined;
+  const verification = (unit: Unit): Verification => (now ? verificationOf(unit, evidence, now) : { state: "none" });
+
+  const testsChecked = new Set<string>();
   const docsChecked = new Set<string>();
   for (const { unit, file, version } of newVersions) {
     // A rehash claims the code did not change: it must sit on the code's own provisional hash (ADR 0014), or on
@@ -177,23 +186,11 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
         message: `${unit.name}: the same rationale is used for ${rationaleCounts.get(version.rationale)} units; say what changed for this one in its version's rationale (poetics_record_rationale)`,
       });
     }
-    if (version.change === "behaviour" || version.change === "interface") {
-      const tests = unit.tests ?? [];
-      if (tests.length === 0) {
-        findings.push({
-          severity: "warning",
-          kind: "unverified",
-          file,
-          message: `${unit.name}: ${version.change} change but the unit has no linked tests; write a test beside it that names it (${unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`))}) and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")`,
-        });
-      } else if (!tests.some((test) => changedPaths.has(test.file))) {
-        findings.push({
-          severity: "warning",
-          kind: "unverified",
-          file,
-          message: `${unit.name}: ${version.change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")}); add a test for the change there, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")`,
-        });
-      }
+    // Evidence is about the code as it is now, so a unit is asked for it once, and not after its code has gone.
+    if ((version.change === "behaviour" || version.change === "interface") && !isRemoved(unit) && !testsChecked.has(unit.uid)) {
+      testsChecked.add(unit.uid);
+      const message = unverifiedMessage(unit, version.change, verification(unit), changedPaths, scope.policy?.requireEvidence === true);
+      if (message !== undefined) findings.push({ severity: scope.policy?.requireEvidence ? "error" : "warning", kind: "unverified", file, message });
     }
     // Docs written before an interface change in the range may no longer hold (ADR 0035). Without docsAgainst they
     // are as old as the unit's first version, as far as anyone can tell.
@@ -223,7 +220,22 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
     }
   }
 
-  // 3. Open items the change adds (ADR 0012): a TODO should say what tracks it, and an assumption how it is checked.
+  // 3. Evidence that no longer says anything. checkStore reports a run whose units have all changed; this adds
+  // what only the code can show: a changed dependency, test file or lockfile.
+  if (now) {
+    const latest = new Map(units.map((unit) => [unit.uid, unit.versions.at(-1)?.contentHash]));
+    for (const run of evidence) {
+      if (!isStale(run, now) || !Object.entries(run.units).some(([uid, ran]) => latest.get(uid) === ran.contentHash)) continue;
+      findings.push({
+        severity: "warning",
+        kind: "stale-evidence",
+        file: `.poetics/evidence/${run.id}.json`,
+        message: "matches no current code: what its units depend on, its test files or the lockfile changed since; delete it, or run the tests again",
+      });
+    }
+  }
+
+  // 4. Open items the change adds (ADR 0012): a TODO should say what tracks it, and an assumption how it is checked.
   for (const { path, text } of texts) {
     if (text === undefined) continue;
     const change = changes.find((c) => c.path === path);
@@ -247,4 +259,30 @@ export async function checkChange(root: string, since: string, scope: Scope): Pr
   }
 
   return { base, changedCodeFiles: codeFiles, changedUnits: unitChanges.length, findings };
+}
+
+const RECORD = "record a passing run (vitest run --reporter=default --reporter=@poetics/testlink)";
+
+/** Why a changed unit is unverified and what would clear it, or undefined when it is verified (ADR 0040, ADR 0041). */
+function unverifiedMessage(unit: Unit, change: string, verification: Verification, changedPaths: ReadonlySet<string>, requireEvidence: boolean): string | undefined {
+  if (verification.state === "verified") return undefined;
+  const tests = unit.tests ?? [];
+  if (tests.length === 0) {
+    const beside = unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
+    return (
+      `${unit.name}: ${change} change but the unit has no linked tests; write a test beside it that names it (${beside}) and run poetics index --write to link it, ` +
+      `or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${requireEvidence ? `; then ${RECORD}` : ""}`
+    );
+  }
+  if (verification.state === "failing") {
+    const what = verification.test === verification.file ? `${verification.file} failed` : `"${verification.test}" in ${verification.file} failed`;
+    return `${unit.name}: ${change} change, but ${what} against this code (.poetics/evidence/${verification.evidence}.json); fix it, then ${RECORD}`;
+  }
+  const stale = verification.state === "stale" ? `the last recorded run is out of date (${verification.changed.join(", ")} changed since)` : undefined;
+  if (requireEvidence) return `${unit.name}: ${change} change but ${stale ?? "no recorded run covers it"}, and policy.requireEvidence is set; ${RECORD}`;
+  if (tests.some((test) => changedPaths.has(test.file))) return undefined;
+  return (
+    `${unit.name}: ${change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")})${stale ? ` and ${stale}` : ""}; ` +
+    `add a test for the change there, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${stale ? `, or ${RECORD}` : ""}`
+  );
 }

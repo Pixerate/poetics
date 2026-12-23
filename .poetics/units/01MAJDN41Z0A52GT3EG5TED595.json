@@ -1,0 +1,49 @@
+{
+  "uid": "01MAJDN41Z0A52GT3EG5TED595",
+  "kind": "function",
+  "framework": "none",
+  "name": "currentHashes",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:0fac60d4fd43b80b1520cd03aacba31cd97504c94017a935dab439df4c4f48cf",
+      "interfaceHash": "b3:5962180458c1899640d89cdff76b7798a3917a18ab1fd195932dcd132d63d6e9",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Indexes everything in scope, as a closure can reach any of it, so callers ask for it only when there is evidence to compare.",
+      "deps": {
+        "01MAJBNT8RTXV8Z11EQQDKKF50": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:f9c5f5ed2cbea450ff16ca32aa5533ce4448b09a8400a22326d3da80fff5e019",
+        "01MAJDN41Y66TP25D4V89NFEMH": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The working tree's hashes. It indexes all the code in scope, since a closure can reach any of it.",
+  "docsAgainst": "b3:0fac60d4fd43b80b1520cd03aacba31cd97504c94017a935dab439df4c4f48cf",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

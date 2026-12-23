@@ -162,6 +162,10 @@
         "allowProvisionalHashes": {
           "type": "boolean"
         },
+        "requireEvidence": {
+          "type": "boolean",
+          "description": "Whether poetics verify fails a behaviour or interface change with no fresh passing test evidence (ADR 0040), instead of warning. Default false."
+        },
         "coverage": {
           "type": "object",
           "additionalProperties": false,

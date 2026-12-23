@@ -80,4 +80,9 @@ describe("unitsCovered", () => {
     expect(names(units, [{ name: "price > on sale", outcome: "passed" }])).toEqual(["price > on sale", "on sale"]);
     expect(names(units, [{ name: "price > on sale", outcome: "skipped" }, { name: "other", outcome: "passed" }])).toEqual([]);
   });
+
+  it("covers a named test's unit when the file did not load, so the failure is recorded against it", () => {
+    const units = [unit("price", [{ file: "a.test.ts", name: "on sale", via: "explicit" }])];
+    expect(names(units, [{ name: "a.test.ts", outcome: "failed" }])).toEqual(["price"]);
+  });
 });

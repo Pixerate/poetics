@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isUid } from "@poetics/core";
+import { gitBlobHash, isUid } from "@poetics/core";
 import { COMMANDS } from "./commands.ts";
 import { VERSION, run } from "./run.ts";
-import { FN_A, makeGitRepo, write } from "./test-helpers.ts";
+import { FN_A, makeGitRepo, unitFor, write, writeUnitFile } from "./test-helpers.ts";
 
 async function exec(...argv: string[]) {
   return execIn(process.cwd(), ...argv);
@@ -207,6 +207,23 @@ describe("poetics CLI", () => {
       expect(result.err).toMatch(/error: store: \.poetics\/config\.json: \/ must NOT have additional properties/);
       const report = JSON.parse((await execIn(root, "verify", "--json")).out) as { findings: Array<{ kind: string; severity: string }> };
       expect(report.findings[0]).toMatchObject({ kind: "store", severity: "error" });
+    });
+
+    it("fails a changed unit with no recorded run only when the config sets policy.requireEvidence (ADR 0040)", async () => {
+      const root = await repo();
+      const changed = FN_A.replace("1", "2");
+      await write(root, "src/a.ts", `${changed}\n`);
+      const unit = unitFor(UID, "a", FN_A);
+      const created = unit.versions[0]!;
+      unit.versions.push({ ...created, contentHash: gitBlobHash(changed), parent: created.contentHash, change: "behaviour", rationale: "Return 2" });
+      await writeUnitFile(root, unit);
+      const byDefault = await execIn(root, "verify");
+      expect(byDefault.code).toBe(0);
+      expect(byDefault.err).toMatch(/warning: unverified: /);
+      await write(root, ".poetics/config.json", JSON.stringify({ ...JSON.parse(config), policy: { requireEvidence: true } }));
+      const required = await execIn(root, "verify");
+      expect(required.code).toBe(1);
+      expect(required.err).toMatch(/error: unverified: .*policy\.requireEvidence is set/);
     });
 
     it("exits 2 for bad arguments and unknown refs", async () => {

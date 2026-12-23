@@ -1,0 +1,49 @@
+{
+  "uid": "01MAJDN41ZT5R7M286M510ZGY9",
+  "kind": "function",
+  "framework": "none",
+  "name": "readEvidence",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ca541c42051323b510e8a3d81795c031d52407469d5658a215a12fb3e13f129a",
+      "interfaceHash": "b3:520bb3912ded35a05bef4cee240c967f67fa61b2b9c28841f852c2cc033ac7eb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Leaves invalid files out, since they must not verify anything and checkStore already reports them.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01MAJ8XZ85D3YWHXG4QS77QZGN": "b3:97f26d77f8c5b3dd49381acedc565a17ddb2ab994bff682af88b99fda117b26d",
+        "01MAJ8XZ85Y9SHKCW3RXJ62NAC": "b3:05cd690ecc4e4e819ad754be7a77f0fe7b37333211d2c9a4a4a8ccaca45aefd4",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M5XDBC8Q3CFWVE0X24JVG5V7": "b3:6395502eaaf4a0e204c86dd72da7dd99d3caf59b1de1570a38812a2e3e123670",
+        "01M8TV4ZEG7994JMQZ6BBJG2QV": "b3:b9da4e0b7d64573fa0cc72ea69166229c99f78d6d8d37e49561be513cf63ec47"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The store's evidence, newest first. Invalid files are left out, since checkStore reports them and they must not verify anything.",
+  "docsAgainst": "b3:ca541c42051323b510e8a3d81795c031d52407469d5658a215a12fb3e13f129a",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

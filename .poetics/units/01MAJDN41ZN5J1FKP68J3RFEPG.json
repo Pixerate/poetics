@@ -1,0 +1,45 @@
+{
+  "uid": "01MAJDN41ZN5J1FKP68J3RFEPG",
+  "kind": "function",
+  "framework": "none",
+  "name": "isStale",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:dea3f5572262b39f424665e774c0b370ee1b47d08bb3f3b219918e33de28f0f9",
+      "interfaceHash": "b3:b6a6cef7dc68aab47c916a8af3370a77410271bd3a266556a3b50d41d2baddef",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Finds runs that say nothing about today's code, which ADR 0040 has verify report as stale rather than as an error.",
+      "deps": {
+        "01MAJDN41Y66TP25D4V89NFEMH": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a run says nothing about the code as it is now: every unit it covered, every test file or the lockfile has changed.",
+  "docsAgainst": "b3:dea3f5572262b39f424665e774c0b370ee1b47d08bb3f3b219918e33de28f0f9",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

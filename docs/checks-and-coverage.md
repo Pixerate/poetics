@@ -48,7 +48,8 @@ before you commit.
 | `lone-match` | warning | `poetics index` paired a unit only because it was its file's one leftover unit on each side (`via: "lone"`, [ADR 0028](decisions/0028-lone-pair-in-a-file.md)). Check it is the same unit; if not, declare which is which with lineage ([ADR 0029](decisions/0029-inferred-lineage-says-how.md)). |
 | `no-links` | warning | A new version cites no issue, task, decision or plan section. Add the one it came from to the version's `links`. Leave it if nothing tracked asked for the change. |
 | `repeated-rationale` | warning | Three or more new versions share one rationale. Say what changed for each unit. |
-| `unverified` | warning | A `behaviour` or `interface` version, but none of the unit's linked tests changed (or it has none). Add a test for the change. A test beside the unit that names it is linked by `poetics index`; link one elsewhere with the `poetics_link_test` MCP tool, or by hand with `"via": "explicit"`. |
+| `unverified` | warning, or error under `policy.requireEvidence` | A `behaviour` or `interface` version with no fresh passing [evidence](#evidence), and none of the unit's linked tests changed (or it has none); or a linked test's recorded run failed against this code. Add a test for the change, or record a passing run. A test beside the unit that names it is linked by `poetics index`; link one elsewhere with the `poetics_link_test` MCP tool, or by hand with `"via": "explicit"`. |
+| `stale-evidence` | warning | A recorded run matches no current code, because a dependency, its test files or the lockfile changed. Delete the file, or run the tests again. |
 | `stale-docs` | warning | An `interface` version, but the unit's docs were written against an earlier version (its `docsAgainst`, or its first version when it has none). Rewrite them with the `poetics_set_docs` MCP tool, or by hand in both the doc comment and the unit's `docs`; leave it if they still hold ([ADR 0035](decisions/0035-set-docs-writes-source.md)). |
 | `callers-not-updated` | warning | An `interface` or `removed` version, but units depending on it got no version. Check each still works with it; leave it if it needed no change. |
 | `unreferenced-todo` | warning | The change adds a `TODO`, `FIXME` or `HACK` comment that references nothing. Write `TODO(#123)` for a tracker item or `TODO(note:<id>)` for a note ([ADR 0012](decisions/0012-open-items-as-notes.md)). |
@@ -60,6 +61,33 @@ compared with the hash of its normalised syntax tree, so formatting and
 comment-only edits never show as `stale`. A unit still on a provisional `git:`
 hash is compared with the hash of its raw text, as recorded before the rehash
 ([ADR 0014](decisions/0014-rehash-versions.md)).
+
+### Evidence
+
+When `.poetics/evidence/` has recorded test runs
+([how to record one](testing.md#recording-evidence)), a changed unit is
+**verified** by a passing run of a linked test, as long as the unit, everything
+it depends on, the test file and the lockfile are as they were
+([ADR 0040](decisions/0040-test-evidence.md)). That clears `unverified` without a
+changed test. A linked test whose newest result is a failure leaves the unit
+unverified, whatever else passed
+([ADR 0041](decisions/0041-a-failing-test-outweighs-a-pass.md)).
+
+To require a recorded run for every `behaviour` and `interface` change, set this
+in `.poetics/config.json`:
+
+```json
+"policy": { "requireEvidence": true }
+```
+
+`unverified` is then an error, and a changed test no longer clears it.
+
+- **Evidence is a claim, not a proof.** Anyone who can write the file can write a
+  pass that never happened, so keep running the tests in CI.
+- **It covers what the graph knows.** A change to a test helper, a fixture, code
+  with no unit, or a use the indexer could not resolve does not make a run stale.
+- With evidence in the store, `verify` indexes all the code in scope, not only
+  what changed. Without any, it costs nothing.
 
 ## `pnpm poetics:coverage`
 

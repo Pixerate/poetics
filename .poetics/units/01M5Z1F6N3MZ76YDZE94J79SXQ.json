@@ -511,6 +511,55 @@
         "model": "claude-opus-5-5",
         "reviewed": false
       }
+    },
+    {
+      "contentHash": "b3:eb7ca24df95ee9bf28388e175803b4c08fc8db3f898259c0d181370e1ad28755",
+      "interfaceHash": "b3:15332fb8130f89a1df503b371ac517e1995492d84bb392078dc07abd83b9533d",
+      "parent": "b3:62858dffa5333730d39d9801175b6cfba811d3d5a345f82fef55a415e432aabf",
+      "change": "interface",
+      "rationale": "A fresh recorded pass clears unverified, since it shows more than a changed test file does; a recorded failure is reported even when a test changed; requireEvidence makes it an error. Each unit is asked once, and removed units not at all, because evidence is about the code as it is now.",
+      "deps": {
+        "01M5Z1F6N1FTYYAR23HPRTR5EE": "b3:b9ace4b4528f8bd168f1d5cf1ea5d00310d85703aea9f5bbf024d8ed830b703e",
+        "01M5Z1F6N2W72KV89NHZA85J1J": "b3:629fb60c03c2dcca7cb3b0403a4babf0fe527310d8661be76e80eaad3b6b7ffc",
+        "01M5Z1F6ND8XM1DD3V2T49XSGD": "b3:9fc05d69431271176899fb4c0582763056c6b96a555ec5082f709bd060a45369",
+        "01M7MT8427DY0QEERXCQCV3YAM": "b3:40217d916d2a0d4b6e9d91823d17ffefecb3c0d9964acc63758aedec41e6d2e0",
+        "01M5Z1F6NNZ764QBAJ2DY8QTQY": "b3:01858c5a7e4434f72ec59027f2d11ed15ae15e35ab7dd4496374a9ebf73910a7",
+        "01M5Z1F6NSEZG78RH31S5GZANP": "b3:6f1bd4d062f93cf88e1b3e890edcadcbb79a8311e3f82efce3a6250f7308a575",
+        "01M5Z1F6NQR9T376HTSH2ZYP8C": "b3:85859a81a9f157d7de29c1cfe6fed88d978006bd3ed9ea8645bd87f785770203",
+        "01M8J7M85J7DV826X2NMTPHERW": "b3:610e93756bdb1df27ed31bb565f6458567924a86793824d71f8452ef09b49b8e",
+        "01MAJDN41YC32AS8308ARFWTJ9": "b3:da7980453b7cd6c6c6b95037984a50345de5a10be4e7e5c2fa631d6c078a82e9",
+        "01MAJDN41Z0A52GT3EG5TED595": "b3:0fac60d4fd43b80b1520cd03aacba31cd97504c94017a935dab439df4c4f48cf",
+        "01MAJDN41ZN5J1FKP68J3RFEPG": "b3:dea3f5572262b39f424665e774c0b370ee1b47d08bb3f3b219918e33de28f0f9",
+        "01MAJDN41ZT5R7M286M510ZGY9": "b3:ca541c42051323b510e8a3d81795c031d52407469d5658a215a12fb3e13f129a",
+        "01MAJDN41Z0WJDEHP2KB0GY43R": "b3:20e11c1a7057c0049652c0156b43526270641a5a89a4e3c1d36dd587171f8986",
+        "01M5XDBC6R15PA0T08670RYQVW": "b3:c7034313ef971387c011fbcdcf06bfe2f467ae890db397d3a5de9836190a5313",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:540c0695be92b448596b9f71e3e4a64f131ddab20d4041edc303d7b04de1c4e9",
+        "01M5Z1F6NV9Q4BF2C1KBZD09MQ": "b3:73bb120c04ff81df07603ebd00c8a7b85a52b560589afe2ec8b7691c4be3c18a",
+        "01M7197DPX923K14R9JAV6MB6S": "b3:c445b73411996b115dd57f71ec857a513589e0938eec690a6f40538e32e962d5",
+        "01M5YKJ3K4JGM3F2JMZCKGF0S6": "b3:2a80e27214dbceeea2c451d8b7edd66262977008ecd8b8840a233be48f100387",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M5Z1F6NEEP85GB1637ED9BB3": "b3:03046b777ca23622988fda2a578ec3eb10efecb92933aab0ac053bb8513f916a",
+        "01M73SYHXD5TXVNXQN4ZXTNDGT": "b3:d4e7879f01ef61c2a8f11d61f12de418945e4f0168bdf6fd8ded0c74d0123c26"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
     }
   ],
   "tests": [

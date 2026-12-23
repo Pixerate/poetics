@@ -1,0 +1,49 @@
+{
+  "uid": "01MAJDN41Z0WJDEHP2KB0GY43R",
+  "kind": "function",
+  "framework": "none",
+  "name": "verificationOf",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:20e11c1a7057c0049652c0156b43526270641a5a89a4e3c1d36dd587171f8986",
+      "interfaceHash": "b3:51010308ded81507ba3840089f5b7cea6ffc1193a58b8cb1230d1d0fad76e175",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One pass in a file of failures must not verify a unit, and a partial run must not hide a failure, so each test's newest fresh result counts and any failure wins (ADR 0041).",
+      "deps": {
+        "01MAJDN41Y66TP25D4V89NFEMH": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+        "01MAJDN41YC32AS8308ARFWTJ9": "b3:da7980453b7cd6c6c6b95037984a50345de5a10be4e7e5c2fa631d6c078a82e9",
+        "01MAJDN41YTTPS037ZSX06GSHB": "b3:032fa28a941a9efd957fabb63887d00424b71a4a9cd98886cff328e03fdaea05",
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A unit's state from `evidence`, newest first. Only results against the current closure, test file and\nlockfile count, and only each test's newest: a failure outweighs another test's pass, and within one\nrun a test that both failed and passed (a retry, or two projects) counts as failed.",
+  "docsAgainst": "b3:20e11c1a7057c0049652c0156b43526270641a5a89a4e3c1d36dd587171f8986",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

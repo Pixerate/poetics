@@ -1,0 +1,44 @@
+{
+  "uid": "01MAJDN41YTTPS037ZSX06GSHB",
+  "kind": "function",
+  "framework": "none",
+  "name": "linkCovers",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:032fa28a941a9efd957fabb63887d00424b71a4a9cd98886cff328e03fdaea05",
+      "interfaceHash": "b3:2298ef1d98f4ccee88b3d6cdfa2698d9983df76efb297ed3487ffd0e6d7edd81",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One rule for which results a test link covers, shared by the reporter that records them and the check that reads them.",
+      "deps": {
+        "01M5XDBC78NTWPRZAK3APY6PXR": "b3:caf1dacf5c4f34cfc778bf77fc31ef7437ff7250eba442c11fa80e651acd83cb"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a test in `file` is one `link` names. A link may give the test's own name, without the\ndescribe blocks before it. A result named after the file itself (it did not load) is about every test in it.",
+  "docsAgainst": "b3:032fa28a941a9efd957fabb63887d00424b71a4a9cd98886cff328e03fdaea05",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

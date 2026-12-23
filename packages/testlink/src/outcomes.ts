@@ -1,5 +1,6 @@
 // What a Vitest run says, in the terms evidence uses. No I/O, so it is tested without running Vitest.
 import { relative, sep } from "node:path";
+import { linkCovers } from "@poetics/cli";
 import { isRemoved } from "@poetics/core";
 import type { EvidenceTestFile, TestOutcome, Unit } from "@poetics/core";
 
@@ -49,12 +50,8 @@ export function outcomesOf(root: string, modules: Iterable<ReportedModule>): Fil
   return [...files].map(([file, tests]) => ({ file, tests })).sort((a, b) => (a.file < b.file ? -1 : 1));
 }
 
-/** The live units linked to a test that ran: one in a linked file, by name when the link names it. */
+/** The live units linked to a test that ran, by the same rule poetics verify reads the results with. */
 export function unitsCovered(units: readonly Unit[], files: readonly FileOutcomes[]): Unit[] {
-  const ran = new Map(files.map(({ file, tests }) => [file, tests.filter((test) => test.outcome !== "skipped").map((test) => test.name)]));
-  // A link may give the test's own name, without the describe blocks Vitest puts before it.
-  const names = (full: string, name: string) => full === name || full.endsWith(` > ${name}`);
-  return units.filter(
-    (unit) => !isRemoved(unit) && (unit.tests ?? []).some((link) => ran.get(link.file)?.some((full) => link.name === undefined || names(full, link.name))),
-  );
+  const ran = files.flatMap(({ file, tests }) => tests.filter((test) => test.outcome !== "skipped").map((test) => ({ file, name: test.name })));
+  return units.filter((unit) => !isRemoved(unit) && (unit.tests ?? []).some((link) => ran.some(({ file, name }) => linkCovers(link, file, name))));
 }
