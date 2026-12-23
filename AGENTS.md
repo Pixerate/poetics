@@ -20,6 +20,7 @@ with Poetics: the code's history, rationale and tests are recorded in
 ```bash
 pnpm install          # Node >= 24.15, pnpm 12 via corepack
 pnpm test             # Vitest, all unit tests
+pnpm poetics test     # only the tests your change affects (--list to see them)
 pnpm typecheck        # tsc -b, then tests and scripts
 pnpm check            # sv check (Svelte fixture) + tsc (React fixture)
 pnpm validate         # .poetics/ against schemas/ and store rules

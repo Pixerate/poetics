@@ -1,0 +1,38 @@
+{
+  "uid": "01MAJJAJ3EDHFWB7GKMV8X0S7G",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatTestPlan",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:154a66dd9ab47a6bd5efad9cab84d37cb6771df1825bfdb229ba164cfa5178d6",
+      "interfaceHash": "b3:e9d5707aabf4e99fa831ef0265a57ab5e89005a12640bd535ae07a1078d7b875",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Lists the files before they run, and counts unresolved uses elsewhere, since a narrowed run must not look more certain than it is.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/cli/src/testing.test.ts",
+      "via": "static"
+    }
+  ]
+}

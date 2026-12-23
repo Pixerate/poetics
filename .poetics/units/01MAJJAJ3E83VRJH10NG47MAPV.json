@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJJAJ3E83VRJH10NG47MAPV",
+  "kind": "function",
+  "framework": "none",
+  "name": "hasTests",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:274f583ceb310ea227046657abb55e426fa9ffe6e413ecc9a13e661ad31c22c2",
+      "interfaceHash": "b3:ff137f95880e4739268f92fad24be5ac2220a79e3f44f044520bada6fc6167dd",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Tells a plan with nothing to run from one for the whole suite, as both have no files.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether the plan leaves nothing to run.",
+  "docsAgainst": "b3:274f583ceb310ea227046657abb55e426fa9ffe6e413ecc9a13e661ad31c22c2",
+  "tests": [
+    {
+      "file": "packages/cli/src/testing.test.ts",
+      "via": "static"
+    }
+  ]
+}

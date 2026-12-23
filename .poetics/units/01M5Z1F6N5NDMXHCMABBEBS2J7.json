@@ -185,6 +185,29 @@
           "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6e98de6526e764d055379737eb911a83c7177854e2b4b04a43c48fce834638ca",
+      "interfaceHash": "b3:d7bc2c744ce1b1cff612702a11b3493c8603f836b3e6aea1ccc9fe2b087729ed",
+      "parent": "b3:540c0695be92b448596b9f71e3e4a64f131ddab20d4041edc303d7b04de1c4e9",
+      "change": "interface",
+      "rationale": "test.command says how the project runs its tests, since Poetics chooses no runner, and test.ignore which files affect none.",
+      "deps": {
+        "01M5Z1F6N42D94MR75JZ15KF7K": "b3:d295d2a951e88c108030e57fbd4b7642daf0e7ec96d4604ea38b8d8bdc84366f",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24",
+        "01M5Z1F6NEEP85GB1637ED9BB3": "b3:03046b777ca23622988fda2a578ec3eb10efecb92933aab0ac053bb8513f916a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
     }
   ],
   "tests": [

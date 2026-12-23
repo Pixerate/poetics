@@ -19,6 +19,8 @@ import { applyInit, formatInitPlan, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
+import { formatTestPlan, hasTests, planTests, runTests } from "./testing.ts";
+import type { TestPlan } from "./testing.ts";
 import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
 
 export interface Io {
@@ -68,6 +70,7 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
     if (command.name === "changes") return await changes(args.slice(1), io, json, root);
     if (command.name === "log" || command.name === "why") return await history(command.name, args.slice(1), io, json, root);
     if (command.name === "verify") return await verify(args.slice(1), io, json, root);
+    if (command.name === "test") return await test(args.slice(1), io, json, root);
     if (command.name === "coverage") return await coverage(args.slice(1), io, json, root);
     if (command.name === "hash") return await hash(args.slice(1), io, json, root);
     if (command.name === "rehash") return await rehash(args.slice(1), io, json, root);
@@ -174,6 +177,45 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
     );
   }
   return errors > 0 ? 1 : 0;
+}
+
+async function test(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const parsed = parseFlags(args, ["--list"], ["--since"]);
+  if (!parsed) {
+    report(io, json, { error: "usage", command: "test", message: "Usage: poetics test [--since <ref>] [--list]" });
+    return 2;
+  }
+  const since = parsed.values.get("--since") ?? "HEAD";
+  const list = parsed.flags.has("--list");
+  let plan: TestPlan;
+  let command: readonly string[] | undefined;
+  try {
+    const config = await readConfig(root);
+    command = config.test?.command;
+    plan = await planTests(root, since, config);
+  } catch (error) {
+    if (error instanceof AdapterError) throw error;
+    report(io, json, { error: "invalid-argument", command: "test", message: (error as Error).message });
+    return 2;
+  }
+  if (!json) io.out(formatTestPlan(plan, since));
+  if (list || !hasTests(plan)) {
+    if (json) io.out(JSON.stringify(plan));
+    return 0;
+  }
+  if (!command?.length) {
+    report(io, json, { error: "no-test-command", command: "test", message: 'Set the command that runs your tests in .poetics/config.json, e.g. "test": { "command": ["npx", "vitest", "run"] }; test files are added as its last arguments. Or use --list.' });
+    return 2;
+  }
+  let exitCode: number;
+  try {
+    exitCode = await runTests(root, command, plan, { quiet: json });
+  } catch (error) {
+    report(io, json, { error: "test-command-failed", command: "test", message: (error as Error).message });
+    return 2;
+  }
+  if (json) io.out(JSON.stringify({ ...plan, exitCode }));
+  return exitCode === 0 ? 0 : 1;
 }
 
 function uid(args: readonly string[], io: Io, json: boolean): number {

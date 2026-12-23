@@ -36,6 +36,7 @@ pnpm install
 | `pnpm poetics why <unit> [--json]` | The rationale chain that led to a unit's current version, oldest first |
 | `pnpm poetics changes [from] [to] [--json]` | What changed and why: every recorded unit change between two refs, grouped by commit (default: your branch since it forked, plus uncommitted work) |
 | `pnpm poetics:check [--since <ref>] [--json]` | `poetics verify`: validate `.poetics/` against the schemas `@poetics/store` ships, and check a change recorded itself in it (default: working tree vs `HEAD`) ([ADR 0033](decisions/0033-skills-name-only-poetics-commands.md)) |
+| `pnpm poetics test [--since <ref>] [--list] [--json]` | Run the tests a change affects (default: working tree vs `HEAD`), or list them ([Running the affected tests](testing.md#running-the-affected-tests)) |
 | `pnpm poetics:coverage [--json]` | `poetics coverage`: coverage of the code by `.poetics/`, failing below `policy.coverage` |
 | `pnpm build` | Build every package to `dist/` |
 | `pnpm preflight` | Everything CI runs, in order |

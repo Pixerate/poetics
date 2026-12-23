@@ -27,6 +27,37 @@ Conventions:
 - Tests are linked from unit files (`tests` with `via: "static"`).
 - When a test exists to catch a gotcha, point the note's `check` at it.
 
+## Running the affected tests
+
+While you work, run only the tests your change affects:
+
+```bash
+pnpm poetics test
+```
+
+It takes the tests linked to every unit in a file you changed and to everything
+that depends on those units, plus the test files you changed. `--since <ref>`
+compares with another ref, and `--list` shows the tests without running them.
+It exits 1 when the tests fail.
+
+It runs the whole suite, and says why, when it cannot tell what a change affects:
+for example after a change to a fixture, a dependency or an exported constant
+([ADR 0042](decisions/0042-which-tests-a-change-needs.md)).
+
+**Still run `pnpm preflight` before you commit.** A test that uses your code but is
+linked to no unit it reaches is missed.
+
+A project names its command in `.poetics/config.json`. The test files are added as
+its last arguments:
+
+```json
+"test": { "command": ["npx", "vitest", "run"], "ignore": ["**/*.md"] }
+```
+
+`ignore` lists files outside the code in scope that affect no test; it is Markdown by
+default. Add `"--reporter=default", "--reporter=@poetics/testlink"` to the command to
+record each run as evidence.
+
 ## Recording evidence
 
 `@poetics/testlink` is a Vitest reporter that records a run as

@@ -1,0 +1,37 @@
+{
+  "uid": "01MAJJAJ3E7A2RY7RGGVYWQZDW",
+  "kind": "function",
+  "framework": "none",
+  "name": "outsideUnits",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:25894a1ee6d23b9fdf6ba2064db2bdbdb0a17dadd316c2fc693f6752945f5f4b",
+      "interfaceHash": "b3:8a8e5b80a19c8037337b105f37236f2b83d3c8e301f4ede1663a563b36c26b38",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "An exported constant or class is no unit, so nothing records who uses it. Comparing only the code outside units avoids a whole-suite run for every edit to a file that exports one.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Why a change to a file may affect code the graph does not know of, if it may. An exported constant\nor class is no unit, so nothing records who uses it. Imports and re-exports are left out: the units\nusing an import are in this file, and the indexer follows re-exports. `units` are the units' names in either text.",
+  "docsAgainst": "b3:25894a1ee6d23b9fdf6ba2064db2bdbdb0a17dadd316c2fc693f6752945f5f4b",
+  "tests": [
+    {
+      "file": "packages/cli/src/testing.test.ts",
+      "via": "static"
+    }
+  ]
+}

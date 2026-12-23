@@ -19,6 +19,8 @@ export interface PoeticsConfig extends Scope {
   store?: { layout?: "flat" | "sharded" };
   /** `backfill.draft.command`: what `poetics backfill --draft` runs to draft rationale; no model is named here (ADR 0017). */
   backfill?: { draft?: { command: readonly string[]; timeoutSeconds?: number } };
+  /** `command` is what `poetics test` runs; a change to a file matching `ignore` needs no test (ADR 0042). */
+  test?: { command?: readonly string[]; ignore?: readonly string[] };
   /** `requireEvidence`: `poetics verify` fails a changed unit with no fresh passing evidence (ADR 0040). */
   policy?: { coverage?: CoverageThresholds; requireEvidence?: boolean };
 }
