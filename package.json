@@ -19,6 +19,7 @@
     "check": "pnpm -r --if-present check",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:evidence": "vitest run --reporter=default --reporter=./packages/testlink/src/index.ts",
     "validate": "node --conditions=poetics-source scripts/validate.ts",
     "reindex": "node --conditions=poetics-source scripts/reindex.ts",
     "mint-uid": "node --conditions=poetics-source packages/cli/src/bin.ts uid",

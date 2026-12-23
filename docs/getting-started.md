@@ -27,6 +27,7 @@ pnpm install
 | `pnpm test:watch` | Vitest in watch mode |
 | `pnpm typecheck` | `tsc -b` over all packages, then type-check tests and scripts |
 | `pnpm check` | `sv check` on the Svelte fixture, `tsc` on the React fixture |
+| `pnpm test:evidence [<vitest args>]` | Run the tests and record the run in `.poetics/evidence/` ([Recording evidence](testing.md#recording-evidence)) |
 | `pnpm validate` | Validate `.poetics/` (units, notes and evidence) against `schemas/` and the store rules |
 | `pnpm gotchas [--check]` | `poetics gotchas`: generate `GOTCHAS.md` from `.poetics/notes/`, or check it is up to date |
 | `pnpm skills [--check]` | Copy `.agents/skills/` to `.claude/skills/`, or check the copy matches |
@@ -138,7 +139,7 @@ GOTCHAS.md                pitfalls and workarounds (generated from notes)
   config.json             adapters, globs, policy
   units/                  one JSON file per unit (source of truth, in git)
   notes/                  one JSON file per gotcha, workaround or invariant
-  evidence/               one JSON file per recorded test run (planned: nothing writes it yet)
+  evidence/               one JSON file per recorded test run
   cache/index.db          SQLite index (gitignored, rebuilt)
 schemas/                  JSON Schemas for unit, note and evidence files, config and lock
 scripts/                  validate, reindex, bundle-schemas, skills, site data
@@ -147,6 +148,7 @@ packages/
   store/                  JSON store, validation, SQLite index
   adapter-react/          React detection (stub)
   adapter-svelte/         Svelte components through svelte2tsx
+  testlink/               Vitest reporter that records test runs as evidence
   mcp/                    MCP tool definitions and the read-only stdio server
   cli/                    poetics CLI (help and changes work; the rest stubbed)
 site/                     the GitHub Pages demo (Svelte)

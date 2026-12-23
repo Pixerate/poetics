@@ -106,6 +106,7 @@ the build. See [Getting started](docs/getting-started.md) for every command.
 | [`@poetics/adapter-react`](packages/adapter-react) | Components, hooks and functions in `.ts`/`.tsx` |
 | [`@poetics/adapter-svelte`](packages/adapter-svelte) | Components and functions in `.svelte`/`.svelte.ts` |
 | [`@poetics/mcp`](packages/mcp) | MCP server for coding agents |
+| [`@poetics/testlink`](packages/testlink) | Vitest reporter that records which tests passed against which code |
 | [`@poetics/cli`](packages/cli) | `poetics` command line, with `--json` |
 
 ## Documentation

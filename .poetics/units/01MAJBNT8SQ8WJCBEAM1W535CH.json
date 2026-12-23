@@ -1,0 +1,43 @@
+{
+  "uid": "01MAJBNT8SQ8WJCBEAM1W535CH",
+  "kind": "function",
+  "framework": "none",
+  "name": "outcomesOf",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f612e3dce4ea157da5142166224b728d70e773ff67eb1a628e0fe15ed89a4199",
+      "interfaceHash": "b3:09f67308bad4ecb31e8f19666ac271de8640d334436eb394682eee14ecd1b5be",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Evidence must not look better than the run. A file that failed to load has no tests to report, and a retried pass hides its failure, so both get a failed entry.",
+      "deps": {
+        "01MAJ8XZ84734HS5AGHWN7HW3A": "b3:b3f4b737db6b030f75924554819bc9d96465daf7cef6d308c0ad0b058984e81f",
+        "01MAJBNT8STZA1XKPZMWRTEFFQ": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81",
+        "01MAJBNT8SKFH83D8H82MAKJWS": "b3:3c6235bfe2821c9aa1e65671b013bbab1f3fb306c6b7018a0069707288ae7383",
+        "01MAJBNT8S259Z2Y8M8PR31ESV": "b3:6e117c510bcd2450eb009fa08f35650e988cb55744b775d4d6d7046ef5a49f1f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Each test file's outcomes, sorted by path. A file run by several Vitest projects is listed once\nwith all its tests. A test that passed only on a retry is listed as failed and as passed. A file\nthat failed without a failing test (it did not load, or a hook threw) gets a failed entry under\nits own path, so evidence never hides it. A file with no tests is left out.",
+  "docsAgainst": "b3:f612e3dce4ea157da5142166224b728d70e773ff67eb1a628e0fe15ed89a4199",
+  "tests": [
+    {
+      "file": "packages/testlink/src/outcomes.test.ts",
+      "via": "static"
+    }
+  ]
+}

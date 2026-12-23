@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJBNT8SYKM86DVH4Z9M0S98",
+  "kind": "function",
+  "framework": "none",
+  "name": "findRoot",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:67c052ddf308f52064c1d4048b6b94c67cbfd8b0fa6bda2fd22bf4a526640f0d",
+      "interfaceHash": "b3:1e307049756f902bef109260f511f3a1b58dca14f9ff2ab09e3be3942eafee82",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Vitest often runs in a package of a monorepo whose store is at the root above it.",
+      "deps": {
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The nearest folder at or above `from` that has a Poetics store.",
+  "docsAgainst": "b3:67c052ddf308f52064c1d4048b6b94c67cbfd8b0fa6bda2fd22bf4a526640f0d",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ export type { UnitFile, WriteContext } from "./json-store.ts";
 export {
   appendVersion,
   confirmNote,
+  createEvidence,
   createNote,
   createUnit,
   extendsPrehistory,

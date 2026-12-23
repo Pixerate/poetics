@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJBNT8SMFD766PS9Q5Q9PG1",
+  "kind": "type",
+  "framework": "none",
+  "name": "Snapshot",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3",
+      "interfaceHash": "b3:d01a9b869e04747c298665f48c447315cc86c25df45db86aeaa2d5ed8000633d",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Holds the hashes from before the run, so a file edited during it can be noticed.",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The files a run's evidence rests on, hashed: the code in scope, the test files and the lockfile.",
+  "docsAgainst": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

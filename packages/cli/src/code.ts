@@ -1,13 +1,13 @@
-// The code as the read tools see it: the units the configured adapters index, each
+// The code as the MCP server's tools and the evidence reporter see it: the units the configured adapters index, each
 // joined to the store unit recorded at its place, with the edges between them
 // as a composition graph over uids.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { adaptersFor, indexReport, readsAny } from "@poetics/cli";
-import type { AdaptedUnit } from "@poetics/cli";
-import { createGraph, isRemoved } from "@poetics/core";
-import type { CompositionGraph, Edge, Uid, Unit, UnresolvedEdge } from "@poetics/core";
+import { computeClosureHashes, createGraph, isRemoved } from "@poetics/core";
+import type { CompositionGraph, Edge, Hash, Uid, Unit, UnresolvedEdge } from "@poetics/core";
 import { createMatcher, filesInScope, readConfig } from "@poetics/store";
+import { adaptersFor, indexReport, readsAny } from "./adapters.ts";
+import type { AdaptedUnit } from "./adapters.ts";
 
 /** Indexed code joined to the store: units by uid, the graph, untracked code and missing units. */
 export interface CodeView {
@@ -91,4 +91,12 @@ export function joinCode(
       return { startLine: lineAt(source, unit.span.start), endLine: lineAt(source, unit.span.end) };
     },
   };
+}
+
+/**
+ * The closure hash of every unit in the view, from the code as it is now. It covers what the graph
+ * knows: a use the indexer could not resolve, or of code with no unit yet, is not in it.
+ */
+export function closureHashesOf(view: Pick<CodeView, "byUid" | "graph">): Map<Uid, Hash> {
+  return computeClosureHashes(view.graph, new Map([...view.byUid].map(([uid, code]) => [uid, code.contentHash])));
 }

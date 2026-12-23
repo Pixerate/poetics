@@ -9,7 +9,7 @@ import { NOTE_KINDS, OPEN_ITEM_KINDS, mintUid } from "@poetics/core";
 import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, TestLink, UnitKind } from "@poetics/core";
 import { buildGotchas, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore, setDocs } from "@poetics/store";
 import type { Unit } from "@poetics/core";
-import type { CodeView } from "./code.ts";
+import type { CodeView } from "@poetics/cli";
 import type { ReadContext } from "./read-tools.ts";
 
 function resolveUnit(ctx: ReadContext, ref: string): Promise<Unit> {

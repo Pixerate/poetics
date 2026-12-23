@@ -7,7 +7,7 @@ import type { TrackedIssue } from "@poetics/core";
 import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
 import { changesBetween, checkStore, createValidator, dependentsOf, getUnit, loadBundledSchemaSet, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
 import type { ChangeSet, Problem, StorePaths, StoreValidator, UnitRow } from "@poetics/store";
-import type { CodeView } from "./code.ts";
+import type { CodeView } from "@poetics/cli";
 import { parseIssueRef, relatedIssues, unitSignals, unitsForIssue } from "./issues.ts";
 import type { IssueMatch, TrackerAccess } from "./issues.ts";
 

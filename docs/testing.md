@@ -27,6 +27,37 @@ Conventions:
 - Tests are linked from unit files (`tests` with `via: "static"`).
 - When a test exists to catch a gotcha, point the note's `check` at it.
 
+## Recording evidence
+
+`@poetics/testlink` is a Vitest reporter that records a run as
+[evidence](data-model.md#evidence): which tests passed or failed, against which
+code. Add it to the run you want recorded:
+
+```bash
+vitest run --reporter=default --reporter=@poetics/testlink
+```
+
+In this repository, `pnpm test:evidence` runs it from source, and takes the same
+arguments as `pnpm test`:
+
+```bash
+POETICS_AGENT=claude-code pnpm test:evidence packages/store
+```
+
+- **Run `poetics index --write` first** if you added exports or tests: only units
+  linked to a test that ran are recorded.
+- **Say who ran it.** `POETICS_AGENT` and `POETICS_MODEL` attribute the run to an
+  agent; without them it is recorded as a person's. In a Vitest config, the
+  reporter also takes `agent`, `model`, `root` and `lockfile` options.
+- **It records failures too**, a file that does not load included. A test that
+  passed only on a retry is recorded as failed and as passed.
+- **It says why when it records nothing:** the code, a test file or the lockfile
+  changed during the run; the run was interrupted or had unhandled errors; or no
+  unit is linked to a test that ran. Watch mode is never recorded. The run's own
+  exit code never changes.
+
+Evidence is not needed for a pull request yet, since nothing reads it.
+
 ## Type checks
 
 ```bash

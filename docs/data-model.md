@@ -167,8 +167,10 @@ read before starting work and they would dilute it; `poetics_notes` with
 
 A recorded test run is **evidence**: one JSON file in `.poetics/evidence/`,
 saying which tests passed or failed against which code
-([ADR 0040](decisions/0040-test-evidence.md)). Nothing writes these files yet;
-the Vitest reporter in `@poetics/testlink` will.
+([ADR 0040](decisions/0040-test-evidence.md)). The Vitest
+reporter in `@poetics/testlink` writes them (see
+[Recording evidence](testing.md#recording-evidence)); `poetics verify` does not
+ask for them yet.
 
 | Field | Notes |
 | --- | --- |
@@ -176,8 +178,8 @@ the Vitest reporter in `@poetics/testlink` will.
 | `actor` | As on versions: who ran the tests |
 | `runner`, `runtime` | `name` and `version` of each, such as `vitest` and `node` |
 | `lockfile` | Its `file` and `hash` |
-| `testFiles` | Each test file that ran, once: its `file`, its `hash`, and `tests`, each with a `name` and an `outcome` (`passed`, `failed` or `skipped`) |
-| `units` | `uid → { contentHash, closureHash }` at the time of the run, for each unit linked to those tests |
+| `testFiles` | Each test file that ran, once: its `file`, its `hash`, and `tests`, each with a `name` and an `outcome` (`passed`, `failed` or `skipped`). A name may repeat: a test that passed on a retry has both outcomes. A file that failed without a failing test has a `failed` entry named after the file |
+| `units` | `uid → { contentHash, closureHash }` at the time of the run, for each unit linked to those tests. A closure covers what the graph knows: not a use the indexer could not resolve, nor code with no unit |
 
 Every hash is `b3:`. A file's is `fileHash` in `@poetics/core`, which ignores
 CRLF line endings. The links from tests to units stay in the unit files. Their

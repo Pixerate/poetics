@@ -1,0 +1,41 @@
+{
+  "uid": "01MAJBNT8SVWPFY2CWD92W28T6",
+  "kind": "function",
+  "framework": "none",
+  "name": "createEvidence",
+  "location": {
+    "file": "packages/store/src/json-store.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9225be67c3e8f6c2343c02abe55c19cd20e1b0224c9606cc71972661d4c8492b",
+      "interfaceHash": "b3:f89bf12cd3baa9ccc3a9b3a0815032b4232a58384e05050199a976e4c6e526ec",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Writes a run as createNote writes a note: a new id only, valid against the schema, and attributed to the writer rather than to whatever the payload says.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01M5XDBC898NK9SFW67483HRZP": "b3:e7700ce887b5ee465cedbcd55a226dbc989c7aad2a73e4e5bfb5545b86880520"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Writes a new evidence file for a recorded test run (ADR 0040). Its id must be new, and it is\nattributed to `ctx.actor`.",
+  "docsAgainst": "b3:9225be67c3e8f6c2343c02abe55c19cd20e1b0224c9606cc71972661d4c8492b",
+  "tests": [
+    {
+      "file": "packages/store/src/json-store.test.ts",
+      "via": "static"
+    }
+  ]
+}

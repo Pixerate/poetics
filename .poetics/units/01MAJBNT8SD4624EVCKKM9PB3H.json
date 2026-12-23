@@ -1,0 +1,41 @@
+{
+  "uid": "01MAJBNT8SD4624EVCKKM9PB3H",
+  "kind": "function",
+  "framework": "none",
+  "name": "actorFrom",
+  "location": {
+    "file": "packages/testlink/src/reporter.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c7ba927aa5f2aff842db5e9b0cf540bd7104016cf267b249d0e227c7fc7f95a6",
+      "interfaceHash": "b3:34545e3b6c8dd71143c912a7edace9007be226c9894a63cced27c5f6db33ce4c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The --reporter flag takes no options, so an agent names itself through the environment. The default is a person, as for poetics index without --agent.",
+      "deps": {
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01MAJBNT8SA9RBTS85DAQAFQBW": "b3:fde659966bcd646f62626359a7d49ef37ce6849b420f4f2eaf681691fae9ab5b"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Who a run is attributed to. An agent's runs are unreviewed, as its versions are.",
+  "docsAgainst": "b3:c7ba927aa5f2aff842db5e9b0cf540bd7104016cf267b249d0e227c7fc7f95a6",
+  "tests": [
+    {
+      "file": "packages/testlink/src/reporter.test.ts",
+      "via": "static"
+    }
+  ]
+}

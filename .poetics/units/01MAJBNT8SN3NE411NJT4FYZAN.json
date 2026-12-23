@@ -1,0 +1,43 @@
+{
+  "uid": "01MAJBNT8SN3NE411NJT4FYZAN",
+  "kind": "type",
+  "framework": "none",
+  "name": "FinishedRun",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f13b222ee61b626e3ce61e9ed1525519a35d03343f7f0ec950c437ac744af337",
+      "interfaceHash": "b3:613c7a57441b9171fe3ba536c1becd8eba80a951a98d3709d46a4984d162a261",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keeps the recording step independent of Vitest, so another runner's reporter can use it.",
+      "deps": {
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01MAJ8XZ84VJEW39DC57K8YT7H": "b3:4311a48837792788f8e483007a6d81155eb12207301d6356033a9eeb8e97e3e4",
+        "01MAJBNT8STZA1XKPZMWRTEFFQ": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81",
+        "01MAJBNT8SMFD766PS9Q5Q9PG1": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A finished run: what its tests did, who ran it and with what.",
+  "docsAgainst": "b3:f13b222ee61b626e3ce61e9ed1525519a35d03343f7f0ec950c437ac744af337",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

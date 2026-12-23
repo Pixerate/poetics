@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJBNT8S2ZTV2HPAWHYA6G8P",
+  "kind": "function",
+  "framework": "none",
+  "name": "changedFiles",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d5d1b6450888ae1480c34ee0c3a33b7997a216c30538fd9c0065df3813d61fed",
+      "interfaceHash": "b3:6ffc636c90c85c60f1bd62c89e944a932eccd5b0df1eeeaae359d40be53dad5c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Names the files edited during a run, so the message says why it was not recorded.",
+      "deps": {
+        "01MAJBNT8SMFD766PS9Q5Q9PG1": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The files added, removed or edited between two snapshots, sorted.",
+  "docsAgainst": "b3:d5d1b6450888ae1480c34ee0c3a33b7997a216c30538fd9c0065df3813d61fed",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}
