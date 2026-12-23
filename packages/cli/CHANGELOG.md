@@ -1,5 +1,16 @@
 # @poetics/cli
 
+## 0.24.0
+
+### Minor Changes
+
+- [#179](https://github.com/Pixerate/poetics/pull/179) [`ffb83c1`](https://github.com/Pixerate/poetics/commit/ffb83c146c46751d9deca1062802269cc75c89e6) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics verify` reads recorded test runs (ADR 0040, ADR 0041). A fresh passing run clears `unverified` without a changed test, a recorded failure is reported even when a test changed, and evidence that matches no current code is reported as `stale-evidence`. The new `policy.requireEvidence` setting makes `unverified` an error that only a recorded pass clears. `@poetics/testlink` now records a file that did not load against units linked to a test in it by name.
+
+### Patch Changes
+
+- Updated dependencies [[`ffb83c1`](https://github.com/Pixerate/poetics/commit/ffb83c146c46751d9deca1062802269cc75c89e6)]:
+  - @poetics/store@0.14.0
+
 ## 0.23.0
 
 ### Minor Changes
