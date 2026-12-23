@@ -36,10 +36,35 @@
           "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:46d038fe93049c3c058492e019f3ce2321f7bb4e1e719998a24ceb605af6fc8f",
+      "interfaceHash": "b3:65b84379a37b22f7cabc2c3573de0de169d9b326cb961c872cf69917ac389f4a",
+      "parent": "b3:0fac60d4fd43b80b1520cd03aacba31cd97504c94017a935dab439df4c4f48cf",
+      "change": "interface",
+      "rationale": "Takes a view instead of building one, so the MCP server can pass the view a tool call already has rather than index the code twice.",
+      "deps": {
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:e7fb52af7754f145e508a3d973695fb639db9df0a27e2175178fd4456e942cc3",
+        "01MAJBNT8RTXV8Z11EQQDKKF50": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+        "01MAJDN41Y66TP25D4V89NFEMH": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
-  "docs": "The working tree's hashes. It indexes all the code in scope, since a closure can reach any of it.",
-  "docsAgainst": "b3:0fac60d4fd43b80b1520cd03aacba31cd97504c94017a935dab439df4c4f48cf",
+  "docs": "The working tree's hashes: closures from `view`, which must hold all the code in scope, and files read as asked for.",
+  "docsAgainst": "b3:46d038fe93049c3c058492e019f3ce2321f7bb4e1e719998a24ceb605af6fc8f",
   "tests": [
     {
       "file": "packages/cli/src/verification.test.ts",

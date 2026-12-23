@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { fileHash } from "@poetics/core";
 import type { Evidence, Hash, TestLink, Uid, Unit } from "@poetics/core";
 import { createValidator, loadBundledSchemaSet, parseEvidence, readEvidenceFiles, storePaths } from "@poetics/store";
-import { closureHashesOf, codeView } from "./code.ts";
+import { closureHashesOf } from "./code.ts";
+import type { CodeView } from "./code.ts";
 
 /** The hashes evidence is compared with: the code, test files and lockfile as they are now. */
 export interface CurrentHashes {
@@ -101,9 +102,9 @@ export async function readEvidence(root: string): Promise<Evidence[]> {
   return valid.sort((a, b) => (a.id < b.id ? 1 : -1));
 }
 
-/** The working tree's hashes. It indexes all the code in scope, since a closure can reach any of it. */
-export async function currentHashes(root: string, units: readonly Unit[]): Promise<CurrentHashes> {
-  const closures = closureHashesOf(await codeView(root, units));
+/** The working tree's hashes: closures from `view`, which must hold all the code in scope, and files read as asked for. */
+export function currentHashes(root: string, view: Pick<CodeView, "byUid" | "graph">): CurrentHashes {
+  const closures = closureHashesOf(view);
   const files = new Map<string, Hash | undefined>();
   return {
     closures,

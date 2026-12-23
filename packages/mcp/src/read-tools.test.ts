@@ -181,15 +181,17 @@ describe("callReadTool", () => {
     await expect(callReadTool(ctx, "poetics_unit", { unit: UID_A, history: 0 })).rejects.toThrow("history must be a positive integer");
   });
 
-  it("poetics_unit says which tests were verified against the current version (ADR 0039)", async () => {
-    const ctx = await repo();
+  it("poetics_unit ignores verifiedAgainst, which nothing writes, and says no run is recorded without indexing code (ADR 0040)", async () => {
+    const ctx = { ...(await repo()), code: () => Promise.reject(new Error("indexed")) };
     expect(await callReadTool(ctx, "poetics_unit", { unit: UID_A })).toMatchObject({
       latest: { contentHash: hash("2") },
+      verification: { state: "none" },
       tests: [
-        { file: "src/lib.test.ts", verified: true },
-        { file: "src/other.test.ts", verified: false },
+        { file: "src/lib.test.ts", via: "static", verified: false },
+        { file: "src/other.test.ts", via: "explicit", verified: false },
       ],
     });
+    expect(JSON.stringify(await callReadTool(ctx, "poetics_unit", { unit: UID_A }))).not.toContain("verifiedAgainst");
   });
 
   it("no longer answers the tools ADR 0039 retired", async () => {

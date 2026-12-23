@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH, fileHash, gitBlobHash } from "@poetics/core";
 import type { TestOutcome, Unit } from "@poetics/core";
 import { checkChange } from "./change.ts";
+import { codeView } from "./code.ts";
 import { declarationsIn } from "./declarations.ts";
 import { currentHashes } from "./verification.ts";
 import { FN_A, SCOPE, makeGitRepo, runGit, unitFor, write, writeUnitFile } from "./test-helpers.ts";
@@ -96,7 +97,7 @@ describe("checkChange", () => {
 
     /** Records a run of the linked test against the code as it is. */
     async function record({ root, units }: { root: string; units: Unit[] }, outcome: TestOutcome): Promise<void> {
-      const now = await currentHashes(root, units);
+      const now = currentHashes(root, await codeView(root, units));
       const evidence = {
         id: RUN,
         actor: { kind: "human" },

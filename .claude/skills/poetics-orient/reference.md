@@ -8,8 +8,10 @@
 - `poetics_unit` with `history: n` gives the newest `n` versions, newest
   first, with change class, rationale, links and commit. Follow `plan` links into `docs/plan.md` and
   `decision` links into `docs/decisions/`.
-- `poetics_unit` says which linked tests were recorded against the current
-  version (`verified`).
+- `poetics_unit` says whether recorded test runs cover the code as it is now:
+  `verification` for the unit (`verified`, `failing`, `stale` or `none`) and
+  `verified` for each linked test. `none` means no run was recorded, not that
+  the tests fail. A recorded pass is a claim by whoever ran it.
 - `poetics_changes` with `impact: true` adds the units each change reaches.
 
 ## Reading flags

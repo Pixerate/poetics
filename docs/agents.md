@@ -93,9 +93,11 @@ an ambiguous name is refused with its candidates.
   direct callers of an interface change or removal. It lists the unresolved
   uses inside those units, where the graph may be incomplete.
 - `poetics_unit` returns a unit's current state, latest version, lineage,
-  dependencies and callers, and its linked tests, each with `verified` when it
-  was recorded against the current version; pass or fail needs a test-runner
-  integration. With `history: n` it adds the newest `n` versions, newest
+  dependencies and callers, and its linked tests, each with `verified`:
+  whether a recorded run passed on the code as it is now. `verification` says
+  the same for the unit, by the rules `poetics verify` uses
+  ([Evidence](checks-and-coverage.md#evidence)): `verified`; `failing`, with the
+  test; `stale`, with what changed since the run; or `none`. With `history: n` it adds the newest `n` versions, newest
   first, each with its sequence, change class, rationale and provenance.
 - `poetics_status` reports the state of a path `scope` (default: everything),
   changed or not. It is not the check that a change is recorded: that is
