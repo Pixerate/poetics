@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.25.0
+
+### Minor Changes
+
+- [#180](https://github.com/Pixerate/poetics/pull/180) [`68e11f5`](https://github.com/Pixerate/poetics/commit/68e11f50735d0597d9e979e141db2f870d97a049) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics_unit` takes `verified` from recorded test runs, by the same rules as `poetics verify`, instead of from `verifiedAgainst`, which nothing writes (ADR 0040). A new `verification` field gives the unit's state: `verified`, `failing`, `stale` or `none`. `currentHashes` now takes a `CodeView` rather than building one.
+
 ## 0.24.0
 
 ### Minor Changes
