@@ -1,5 +1,11 @@
 # @poetics/core
 
+## 0.16.0
+
+### Minor Changes
+
+- [#177](https://github.com/Pixerate/poetics/pull/177) [`6152090`](https://github.com/Pixerate/poetics/commit/6152090974b3d612378a8ee454a7058dcebfe5c8) Thanks [@surrealroad](https://github.com/surrealroad)! - Add the format for test evidence (ADR 0040): the `Evidence` type and `fileHash` in `@poetics/core`, and `evidence.schema.json`, `readEvidenceFiles`, a store check and index tables in `@poetics/store`. `checkStore` also returns how many evidence files it checked. Nothing records evidence yet.
+
 ## 0.15.0
 
 ### Minor Changes
