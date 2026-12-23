@@ -1,0 +1,29 @@
+{
+  "uid": "01MAJ8XZ84734HS5AGHWN7HW3A",
+  "kind": "type",
+  "framework": "none",
+  "name": "TestOutcome",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b3f4b737db6b030f75924554819bc9d96465daf7cef6d308c0ad0b058984e81f",
+      "interfaceHash": "b3:6b8312e094fe037b63db441bf248a6f7bc0e2956d314749c2bf9d7b874d1f232",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Failures and skips are recorded as well as passes, so a test that fails then passes on the same code shows up as flaky (ADR 0040).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ]
+}

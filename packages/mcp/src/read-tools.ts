@@ -416,7 +416,7 @@ export async function verifyScope(ctx: ReadContext, view: CodeView, scope = ""):
   const scoped = [...view.byUid].filter(([, code]) => inScope(code.span.file)).map(([uid]) => uid);
   report.unresolved = impactReport(ctx, view, scoped).unresolved;
   bundledValidator ??= loadBundledSchemaSet().then(createValidator);
-  // A unit file is scoped by its code's location. One that cannot be read, and the config, lock and notes, always count.
+  // A unit file is scoped by its code's location. One that cannot be read, and the config, lock, notes and evidence, always count.
   const unitFile = (file: string) => /^\.poetics\/units\/([0-9A-Z]+)\.json$/.exec(file)?.[1] as Uid | undefined;
   report.store = (await checkStore(ctx.paths, await bundledValidator)).problems.filter((problem) => {
     const unit = units.get(unitFile(problem.file) as Uid);

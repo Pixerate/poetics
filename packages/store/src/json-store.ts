@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { isRemoved } from "@poetics/core";
-import type { Hash, LineageEntry, Link, Note, TestLink, Unit, Version } from "@poetics/core";
+import type { Evidence, Hash, LineageEntry, Link, Note, TestLink, Unit, Version } from "@poetics/core";
 import { unitFilePath } from "./paths.ts";
 import type { StoreLayout, StorePaths } from "./paths.ts";
 import type { StoreValidator } from "./schemas.ts";
 
-/** A JSON file read from the store: a unit file or a note file. */
+/** A JSON file read from the store: a unit, note or evidence file. */
 export interface UnitFile {
   /** Absolute path. */
   path: string;
@@ -24,6 +24,11 @@ export async function listUnitFiles(paths: StorePaths): Promise<string[]> {
 /** Every `*.json` under `.poetics/notes/`, sorted by path. */
 export async function listNoteFiles(paths: StorePaths): Promise<string[]> {
   return listJsonFiles(paths.notes);
+}
+
+/** Every `*.json` under `.poetics/evidence/`, sorted by path. */
+export async function listEvidenceFiles(paths: StorePaths): Promise<string[]> {
+  return listJsonFiles(paths.evidence);
 }
 
 async function listJsonFiles(dir: string): Promise<string[]> {
@@ -46,6 +51,11 @@ export async function readUnitFiles(paths: StorePaths): Promise<UnitFile[]> {
 
 export async function readNoteFiles(paths: StorePaths): Promise<UnitFile[]> {
   return readFiles(paths, await listNoteFiles(paths));
+}
+
+/** Every evidence file, sorted by path. */
+export async function readEvidenceFiles(paths: StorePaths): Promise<UnitFile[]> {
+  return readFiles(paths, await listEvidenceFiles(paths));
 }
 
 async function readFiles(paths: StorePaths, files: string[]): Promise<UnitFile[]> {
@@ -74,6 +84,15 @@ export function parseUnit(file: UnitFile): Unit {
 export function parseNote(file: UnitFile): Note {
   try {
     return JSON.parse(file.raw) as Note;
+  } catch (error) {
+    throw new SyntaxError(`${file.relativePath}: ${(error as Error).message}`);
+  }
+}
+
+/** Parses an evidence file, naming the file if it is not JSON. */
+export function parseEvidence(file: UnitFile): Evidence {
+  try {
+    return JSON.parse(file.raw) as Evidence;
   } catch (error) {
     throw new SyntaxError(`${file.relativePath}: ${(error as Error).message}`);
   }

@@ -116,14 +116,35 @@
           "ref": "docs/decisions/0033-skills-name-only-poetics-commands.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:217b4abeafa16ac43e13e2648a7cb9f1017abd91652f4e681f6b23be5a8b883b",
+      "interfaceHash": "b3:7b06b3c35f864f17d1774ac188dac0c709b48c8eea063a50b5511214694bdff6",
+      "parent": "b3:0e5102aaf17744afbc021b9dd2749dd6645ffba513046fd77f6a4157230f5aff",
+      "change": "behaviour",
+      "rationale": "Also loads evidence.schema.json, which the store package now ships (ADR 0040, ADR 0033).",
+      "deps": {
+        "01M5XDBC8K811GV0YB89JTHPV8": "b3:d3642f4572dc131b81b15153456695a206cbd3be5ed9f6be494fd797ea14518f"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
-  "docs": "Reads the unit, note, config, lock and adapter protocol schemas from a directory.",
+  "docs": "Reads the unit, note, config, lock, adapter protocol and evidence schemas from a directory.",
   "tests": [
     {
       "file": "packages/store/src/schemas.test.ts",
       "via": "static"
     }
   ],
-  "docsAgainst": "b3:0e5102aaf17744afbc021b9dd2749dd6645ffba513046fd77f6a4157230f5aff"
+  "docsAgainst": "b3:217b4abeafa16ac43e13e2648a7cb9f1017abd91652f4e681f6b23be5a8b883b"
 }

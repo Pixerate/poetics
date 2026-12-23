@@ -73,6 +73,7 @@ only records the committer.
   config.json           validated by schemas/config.schema.json
   units/<uid>.json      validated by schemas/unit.schema.json
   notes/<id>.json       validated by schemas/note.schema.json
+  evidence/<id>.json    validated by schemas/evidence.schema.json
   poetics.lock          optional, validated by schemas/lock.schema.json
   cache/index.db        gitignored SQLite index
   cache/typescript.json gitignored per-file cache of the TypeScript indexer
@@ -162,6 +163,38 @@ read before starting work and they would dilute it; `poetics_notes` with
 `kind` lists them. CI runs
 `pnpm gotchas --check`.
 
+## Evidence
+
+A recorded test run is **evidence**: one JSON file in `.poetics/evidence/`,
+saying which tests passed or failed against which code
+([ADR 0040](decisions/0040-test-evidence.md)). Nothing writes these files yet;
+the Vitest reporter in `@poetics/testlink` will.
+
+| Field | Notes |
+| --- | --- |
+| `id` | ULID; the filename. It also says when the run was recorded |
+| `actor` | As on versions: who ran the tests |
+| `runner`, `runtime` | `name` and `version` of each, such as `vitest` and `node` |
+| `lockfile` | Its `file` and `hash` |
+| `testFiles` | Each test file that ran, once: its `file`, its `hash`, and `tests`, each with a `name` and an `outcome` (`passed`, `failed` or `skipped`) |
+| `units` | `uid → { contentHash, closureHash }` at the time of the run, for each unit linked to those tests |
+
+Every hash is `b3:`. A file's is `fileHash` in `@poetics/core`, which ignores
+CRLF line endings. The links from tests to units stay in the unit files. Their
+`verifiedAgainst` field is no longer used, and is kept so existing files stay
+valid.
+
+**Evidence is a claim, not a proof:** whoever wrote the file could have written
+a pass that never happened. It is also **not history**: it is the only tracked
+part of `.poetics/` that may be deleted, since running the tests again makes
+more.
+
+`checkStore` validates each file's schema, that its id matches its filename and
+is used once, and that no test file is listed twice. It **warns** that evidence
+is stale when none of its units' latest versions has the `contentHash` it
+recorded, including units that were removed or are not in the store. Staleness
+through a dependency, the test file or the lockfile is not checked yet.
+
 ## The SQLite index
 
 `@poetics/store`'s `rebuildIndex` builds `.poetics/cache/index.db` with
@@ -174,6 +207,8 @@ read before starting work and they would dilute it; `poetics_notes` with
 | `versions` | Every version, flattened, with `inferred_confidence` for backfilled ones |
 | `deps` | The newest version's dependencies; indexed by `to_uid` for reverse lookups |
 | `test_links`, `lineage` | Flattened from the unit file |
+| `evidence_files` | As `unit_files`, for evidence |
+| `evidence`, `evidence_tests`, `evidence_units` | Each recorded run, its tests' outcomes in order, and the units it covered, indexed by `uid` |
 | `units_fts` | FTS5 table of each unit's name (with its camelCase parts), docs and every version's rationale, for `searchUnits` |
 | `meta` | `schema_version` |
 
@@ -181,8 +216,8 @@ Guarantees, covered by tests in `packages/store/src/index-db.test.ts`:
 
 - **Incremental:** files with unchanged bytes are skipped.
 - **Disposable:** deleting `cache/` and rebuilding gives an identical dump.
-- **Atomic:** a rebuild runs in one transaction; an unreadable unit file rolls
-  it back.
+- **Atomic:** a rebuild runs in one transaction; an unreadable unit or evidence file
+  rolls it back.
 - **Never migrated:** a different `INDEX_SCHEMA_VERSION` drops the tables and
   rebuilds.
 

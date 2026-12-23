@@ -6,6 +6,7 @@ describe("storePaths", () => {
   it("puts the index in the gitignored cache folder", () => {
     const paths = storePaths("/repo");
     expect(paths.units).toBe(join("/repo", ".poetics", "units"));
+    expect(paths.evidence).toBe(join("/repo", ".poetics", "evidence"));
     expect(paths.indexDb).toBe(join("/repo", ".poetics", "cache", "index.db"));
   });
 });

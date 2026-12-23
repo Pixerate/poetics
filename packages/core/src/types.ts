@@ -83,6 +83,7 @@ export interface TestLink {
   file: string;
   name?: string;
   via: "static" | "coverage" | "explicit";
+  /** No longer used: whether a test passed is recorded as `Evidence` (ADR 0040). */
   verifiedAgainst?: Hash;
 }
 
@@ -201,3 +202,34 @@ export interface OpenItemNote extends NoteBase {
  * GOTCHAS.md is generated from the problem notes.
  */
 export type Note = ProblemNote | OpenItemNote;
+
+export type TestOutcome = "passed" | "failed" | "skipped";
+
+/** A program that took part in a recorded test run, such as `vitest` or `node`, and its version. */
+export interface EvidenceTool {
+  name: string;
+  version: string;
+}
+
+/** One test file as it was when it ran, and what each of its tests did. */
+export interface EvidenceTestFile {
+  file: string;
+  hash: Hash;
+  tests: Array<{ name: string; outcome: TestOutcome }>;
+}
+
+/**
+ * One recorded test run: the shape of one `.poetics/evidence/<id>.json` file (ADR 0040).
+ * A claim by its actor, not a proof, and not history: the file may be deleted.
+ */
+export interface Evidence {
+  /** A ULID, so it also says when the run was recorded. */
+  id: Uid;
+  actor: Actor;
+  runner: EvidenceTool;
+  runtime: EvidenceTool;
+  lockfile: { file: string; hash: Hash };
+  testFiles: EvidenceTestFile[];
+  /** The hashes, at the time of the run, of each unit linked to these tests. */
+  units: Record<Uid, { contentHash: Hash; closureHash: Hash }>;
+}

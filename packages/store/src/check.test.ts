@@ -6,7 +6,7 @@ import type { Hash, Version } from "@poetics/core";
 import { checkStore } from "./check.ts";
 import { storePaths } from "./paths.ts";
 import { createValidator, loadSchemaSet } from "./schemas.ts";
-import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, UID_C, defaultConfig, hash, makeNote, makeOpenItem, makeRepo, makeUnit, writeNote, writeUnit } from "./test-helpers.ts";
+import { EVIDENCE_ID, NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, UID_C, defaultConfig, hash, makeEvidence, makeNote, makeOpenItem, makeRepo, makeUnit, writeEvidence, writeNote, writeUnit } from "./test-helpers.ts";
 
 const validator = createValidator(await loadSchemaSet(REPO_SCHEMAS));
 const check = async (root: string) => checkStore(storePaths(root), validator);
@@ -33,7 +33,7 @@ const inferredVersion = (hash: Hash, parent: Hash | null, change: Version["chang
 describe("checkStore", () => {
   it("passes a consistent store", async () => {
     const root = await makeRepo([makeUnit(UID_A), makeUnit(UID_B, { versions: [{ ...makeUnit(UID_B).versions[0]!, deps: { [UID_A]: hash("1") } }] })]);
-    expect(await check(root)).toEqual({ units: 2, notes: 0, problems: [] });
+    expect(await check(root)).toEqual({ units: 2, notes: 0, evidence: 0, problems: [] });
   });
 
   it("reports a missing config", async () => {
@@ -108,7 +108,7 @@ describe("checkStore", () => {
   it("does not require a removed unit's file or tests to exist", async () => {
     const unit = makeUnit(UID_A, { location: { file: "src/gone.ts" }, tests: [{ file: "src/gone.test.ts", via: "static" }] });
     unit.versions.push(removedVersion(hash("1")));
-    expect(await check(await makeRepo([unit]))).toEqual({ units: 1, notes: 0, problems: [] });
+    expect(await check(await makeRepo([unit]))).toEqual({ units: 1, notes: 0, evidence: 0, problems: [] });
   });
 
   it("exempts the removed sentinel from the provisional-hash policy", async () => {
@@ -241,7 +241,7 @@ describe("checkStore notes", () => {
   it("counts valid notes", async () => {
     const root = await makeRepo([makeUnit(UID_A)]);
     await writeNote(root, makeNote({ anchors: { units: [{ uid: UID_A, observedAt: hash("1") }], paths: ["src/lib.ts"] } }));
-    expect(await check(root)).toEqual({ units: 1, notes: 1, problems: [] });
+    expect(await check(root)).toEqual({ units: 1, notes: 1, evidence: 0, problems: [] });
   });
 
   it("reports schema errors and filename mismatches", async () => {
@@ -328,5 +328,59 @@ describe("checkStore notes", () => {
       "prehistory[1] has no inferred record; prehistory is always reconstructed",
       'prehistory[1] cannot be "removed"; prehistory only reconstructs changes to code',
     ]);
+  });
+});
+
+describe("checkStore evidence (ADR 0040)", () => {
+  const at = (uid: string, char: string) => {
+    const unit = makeUnit(uid);
+    return { ...unit, versions: [{ ...unit.versions[0]!, contentHash: hash(char, "b3"), provisional: false }] };
+  };
+  const ran = (char: string) => ({ contentHash: hash(char, "b3"), closureHash: hash("c", "b3") });
+  const file = `.poetics/evidence/${EVIDENCE_ID}.json`;
+  const stale = "stale: every unit it covers has changed since, or is not in the store; delete it, or run the tests again";
+
+  it("counts evidence that matches the code, failures included", async () => {
+    const root = await makeRepo([at(UID_A, "1")]);
+    await writeEvidence(root, makeEvidence({ testFiles: [{ file: "src/lib.test.ts", hash: hash("b", "b3"), tests: [{ name: "works", outcome: "failed" }] }] }));
+    expect(await check(root)).toEqual({ units: 1, notes: 0, evidence: 1, problems: [] });
+  });
+
+  it("warns, never errors, once no unit it covers is as it ran", async () => {
+    const root = await makeRepo([at(UID_A, "2"), at(UID_B, "1")]);
+    await writeEvidence(root, makeEvidence());
+    expect((await check(root)).problems).toEqual([{ severity: "warning", file, message: stale }]);
+
+    // Still says something about B, so it is worth keeping.
+    await writeEvidence(root, makeEvidence({ units: { [UID_A]: ran("1"), [UID_B]: ran("1") } }));
+    expect((await check(root)).problems).toEqual([]);
+  });
+
+  it("calls evidence for unknown or removed units stale", async () => {
+    const removed = at(UID_A, "1");
+    const root = await makeRepo([{ ...removed, versions: [...removed.versions, removedVersion(hash("1", "b3"))] }]);
+    await writeEvidence(root, makeEvidence({ units: { [UID_A]: ran("1"), [UID_C]: ran("1") } }));
+    expect((await check(root)).problems).toEqual([{ severity: "warning", file, message: stale }]);
+  });
+
+  it("reports invalid files, ids that do not match and repeated test files", async () => {
+    const root = await makeRepo([at(UID_A, "1")]);
+    await writeEvidence(root, { ...makeEvidence(), runner: undefined } as never);
+    expect(messages(await check(root))).toEqual(["/ must have required property 'runner'"]);
+
+    await writeFile(join(root, file), "{ nope");
+    expect(messages(await check(root))[0]).toMatch(/invalid JSON/);
+
+    await writeEvidence(root, makeEvidence());
+    await writeEvidence(root, makeEvidence(), join(".poetics", "evidence", `${UID_B}.json`));
+    expect((await check(root)).problems.map((p) => [p.severity, p.message])).toEqual([
+      ["error", `filename does not match id ${EVIDENCE_ID}`],
+      ["error", `duplicate evidence id, also in ${file}`],
+    ]);
+    await rm(join(root, ".poetics", "evidence", `${UID_B}.json`));
+
+    const [testFile] = makeEvidence().testFiles;
+    await writeEvidence(root, makeEvidence({ testFiles: [testFile!, testFile!] }));
+    expect(messages(await check(root))).toEqual(["lists test file src/lib.test.ts more than once"]);
   });
 });

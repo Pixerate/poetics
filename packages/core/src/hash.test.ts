@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { closureHash, contentHash, gitBlobHash, interfaceHash, isHash, isProvisional } from "./hash.ts";
+import { closureHash, contentHash, fileHash, gitBlobHash, interfaceHash, isHash, isProvisional } from "./hash.ts";
 import type { Hash } from "./types.ts";
 
 describe("gitBlobHash", () => {
@@ -78,6 +78,15 @@ describe("interfaceHash", () => {
     expect(interfaceHash(signature)).not.toBe(contentHash(signature));
     expect(interfaceHash(signature)).toBe(interfaceHash(structuredClone(signature)));
     expect(isHash(interfaceHash(signature))).toBe(true);
+  });
+});
+
+describe("fileHash", () => {
+  it("changes with the text, but not with a checkout's line endings", () => {
+    expect(isHash(fileHash("a\nb\n"))).toBe(true);
+    expect(fileHash("a\r\nb\r\n")).toBe(fileHash("a\nb\n"));
+    expect(fileHash("a\nb")).not.toBe(fileHash("a\nb\n"));
+    expect(fileHash("a")).not.toBe(contentHash("a"));
   });
 });
 

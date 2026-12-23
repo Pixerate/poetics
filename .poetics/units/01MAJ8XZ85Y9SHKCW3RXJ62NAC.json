@@ -1,0 +1,43 @@
+{
+  "uid": "01MAJ8XZ85Y9SHKCW3RXJ62NAC",
+  "kind": "function",
+  "framework": "none",
+  "name": "readEvidenceFiles",
+  "location": {
+    "file": "packages/store/src/json-store.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:05cd690ecc4e4e819ad754be7a77f0fe7b37333211d2c9a4a4a8ccaca45aefd4",
+      "interfaceHash": "b3:c97492be3adf7c7e4cd1684823c54c6a885392504dc90fa572f5092dd5db5bcd",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One reader of evidence files for both the store check and the index.",
+      "deps": {
+        "01M5XDBC8407QXDZJZG6GGWVT1": "b3:63f5e0e2ddcc3214d18ad97176b1affad1db318f2344faf5df2b085f48ae9246",
+        "01MAJ8XZ84DC18J71CNFHWW9GR": "b3:b89d86bbd9d1df65cdca149204973248ff018bdd918742eb2a88fda0e09fc660",
+        "01M5XDBC88CMF854R75G7BYSSG": "b3:627d4c9245f05b016bc0b027245ee463a6644f23fdf8b4876bd559ac71b44709",
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:11894db50660ca09ded99c7a299a92ea87e675941165a986cf161d3c82d0b872"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Every evidence file, sorted by path.",
+  "docsAgainst": "b3:05cd690ecc4e4e819ad754be7a77f0fe7b37333211d2c9a4a4a8ccaca45aefd4",
+  "tests": [
+    {
+      "file": "packages/store/src/json-store.test.ts",
+      "via": "static"
+    }
+  ]
+}

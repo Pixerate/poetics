@@ -7,6 +7,7 @@ import type { ErrorObject, ValidateFunction } from "ajv";
 export interface SchemaSet {
   unit: object;
   note: object;
+  evidence: object;
   config: object;
   lock: object;
   adapterRequest: object;
@@ -23,6 +24,8 @@ export interface StoreValidator {
   config(value: unknown): ValidationResult;
   lock(value: unknown): ValidationResult;
   note(value: unknown): ValidationResult;
+  /** A recorded test run (ADR 0040). */
+  evidence(value: unknown): ValidationResult;
   /** What the core sends an out-of-process adapter (ADR 0025). */
   adapterRequest(value: unknown): ValidationResult;
   /** What an out-of-process adapter answers. */
@@ -37,13 +40,14 @@ export const SCHEMA_FILES = [
   "lock.schema.json",
   "adapter-request.schema.json",
   "adapter-response.schema.json",
+  "evidence.schema.json",
 ] as const;
 
-/** Reads the unit, note, config, lock and adapter protocol schemas from a directory. */
+/** Reads the unit, note, config, lock, adapter protocol and evidence schemas from a directory. */
 export async function loadSchemaSet(dir: string): Promise<SchemaSet> {
   const read = async (name: string): Promise<object> => JSON.parse(await readFile(join(dir, name), "utf8")) as object;
-  const [unit, note, config, lock, adapterRequest, adapterResponse] = await Promise.all(SCHEMA_FILES.map(read));
-  return { unit: unit!, note: note!, config: config!, lock: lock!, adapterRequest: adapterRequest!, adapterResponse: adapterResponse! };
+  const [unit, note, config, lock, adapterRequest, adapterResponse, evidence] = await Promise.all(SCHEMA_FILES.map(read));
+  return { unit: unit!, note: note!, config: config!, lock: lock!, adapterRequest: adapterRequest!, adapterResponse: adapterResponse!, evidence: evidence! };
 }
 
 /**
@@ -79,13 +83,14 @@ export function createValidator(schemas: SchemaSet): StoreValidator {
       const valid = validate(value);
       return { valid, errors: valid ? [] : formatErrors(validate.errors ?? []) };
     };
-  // The note schema refers to definitions in the unit schema, so the unit schema is compiled first.
+  // The note and evidence schemas refer to definitions in the unit schema, so the unit schema is compiled first.
   // The adapter response refers to the unit schema's kinds and the request's path rule, so both come first.
   const unit = wrap(ajv.compile(schemas.unit));
   const adapterRequest = wrap(ajv.compile(schemas.adapterRequest));
   return {
     unit,
     note: wrap(ajv.compile(schemas.note)),
+    evidence: wrap(ajv.compile(schemas.evidence)),
     config: wrap(ajv.compile(schemas.config)),
     lock: wrap(ajv.compile(schemas.lock)),
     adapterRequest,

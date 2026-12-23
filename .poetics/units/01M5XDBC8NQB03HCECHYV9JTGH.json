@@ -94,6 +94,27 @@
           "ref": "packages/store/src/schemas.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:c5972e0c5475f488ecfc9dbe8f7f0db61d76f8893d3ab5eaee199c8ea221022d",
+      "interfaceHash": "b3:8ad3774bcccdc1197a51c50bb8d9ab5421731b9e1e88fc22deb0d7e3ccaa265e",
+      "parent": "b3:90d38bb662ac17eaca30f29bdd9780c35dc2274c7960cacc466edb07aa91de07",
+      "change": "interface",
+      "rationale": "Adds `evidence`, which checkStore and the planned reporter validate recorded test runs with (ADR 0040).",
+      "deps": {
+        "01M5XDBC8MMX8HZ26P0EFRVYC3": "b3:45efcec160477b33a3abd60136f3e57813882d530cbc7399b7e1006a389c7775"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "tests": [

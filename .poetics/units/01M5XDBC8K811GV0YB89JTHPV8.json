@@ -91,6 +91,24 @@
           "ref": "packages/store/src/schemas.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:d3642f4572dc131b81b15153456695a206cbd3be5ed9f6be494fd797ea14518f",
+      "interfaceHash": "b3:807bc2b71915ca1cf662aebc2c02c402fe13dfe60ab42a880b505acafbfb00a2",
+      "parent": "b3:43552ab2186672a8e4f531b47684b82ce717c95a3d81f3cdc217968a8f464826",
+      "change": "interface",
+      "rationale": "Adds the evidence schema, so stores that hold recorded test runs can be validated (ADR 0040).",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "tests": [

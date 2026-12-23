@@ -1,0 +1,35 @@
+{
+  "uid": "01MAJ8XZ84DK31ZGDE54CG396W",
+  "kind": "type",
+  "framework": "none",
+  "name": "EvidenceTestFile",
+  "location": {
+    "file": "packages/core/src/types.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758",
+      "interfaceHash": "b3:37b236edf4a8bcabdea690d842d3844a7c9fb24e928adc25ae96b9b1d47ca75e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Groups a run's tests by file, so each file's hash is written once and cannot disagree between tests.",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01MAJ8XZ84734HS5AGHWN7HW3A": "b3:b3f4b737db6b030f75924554819bc9d96465daf7cef6d308c0ad0b058984e81f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "One test file as it was when it ran, and what each of its tests did.",
+  "docsAgainst": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758"
+}

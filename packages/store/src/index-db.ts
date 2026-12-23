@@ -2,15 +2,16 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Unit } from "@poetics/core";
-import { parseUnit, readUnitFiles } from "./json-store.ts";
+import type { Evidence, Unit } from "@poetics/core";
+import { parseEvidence, parseUnit, readEvidenceFiles, readUnitFiles } from "./json-store.ts";
+import type { UnitFile } from "./json-store.ts";
 import type { StorePaths } from "./paths.ts";
 
 /**
  * The local SQLite index at `.poetics/cache/index.db`. It is derived data:
- * gitignored, rebuilt from `.poetics/units/*.json`, and safe to delete.
+ * gitignored, rebuilt from `.poetics/units/` and `.poetics/evidence/`, and safe to delete.
  */
-export const INDEX_SCHEMA_VERSION = 3;
+export const INDEX_SCHEMA_VERSION = 4;
 
 const DDL = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -69,6 +70,41 @@ CREATE TABLE IF NOT EXISTS lineage (
   from_path TEXT,
   PRIMARY KEY (uid, seq)
 );
+CREATE TABLE IF NOT EXISTS evidence_files (
+  path TEXT PRIMARY KEY,
+  file_hash TEXT NOT NULL,
+  id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS evidence (
+  id TEXT PRIMARY KEY,
+  actor_kind TEXT NOT NULL,
+  actor_tool TEXT,
+  actor_model TEXT,
+  reviewed INTEGER,
+  runner TEXT NOT NULL,
+  runner_version TEXT NOT NULL,
+  runtime TEXT NOT NULL,
+  runtime_version TEXT NOT NULL,
+  lockfile TEXT NOT NULL,
+  lockfile_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS evidence_tests (
+  id TEXT NOT NULL,
+  seq INTEGER NOT NULL,
+  file TEXT NOT NULL,
+  file_hash TEXT NOT NULL,
+  name TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  PRIMARY KEY (id, seq)
+);
+CREATE TABLE IF NOT EXISTS evidence_units (
+  id TEXT NOT NULL,
+  uid TEXT NOT NULL,
+  content_hash TEXT NOT NULL,
+  closure_hash TEXT NOT NULL,
+  PRIMARY KEY (id, uid)
+);
+CREATE INDEX IF NOT EXISTS evidence_units_uid ON evidence_units (uid);
 CREATE VIRTUAL TABLE IF NOT EXISTS units_fts USING fts5 (uid UNINDEXED, name, docs, rationale);
 `;
 
@@ -80,6 +116,10 @@ const TABLES: ReadonlyArray<readonly [string, string]> = [
   ["deps", "from_uid, to_uid"],
   ["test_links", "uid, file, name"],
   ["lineage", "uid, seq"],
+  ["evidence_files", "path"],
+  ["evidence", "id"],
+  ["evidence_tests", "id, seq"],
+  ["evidence_units", "id, uid"],
   ["units_fts", "uid"],
 ];
 
@@ -105,6 +145,7 @@ function currentSchemaVersion(db: DatabaseSync): number | undefined {
   return row ? Number(row.value) : undefined;
 }
 
+/** What a rebuild did with the unit files; evidence files are indexed too, but not counted. */
 export interface RebuildStats {
   added: number;
   updated: number;
@@ -113,12 +154,13 @@ export interface RebuildStats {
 }
 
 /**
- * Brings the index in line with the unit files. Files whose bytes are
+ * Brings the index in line with the unit and evidence files. Files whose bytes are
  * unchanged since the last run are skipped; deleting the index and running
  * this again produces identical contents.
  */
 export async function rebuildIndex(paths: StorePaths, db: DatabaseSync = openIndex(paths.indexDb)): Promise<RebuildStats> {
   const files = await readUnitFiles(paths);
+  const evidenceFiles = await readEvidenceFiles(paths);
   const known = new Map(
     (db.prepare("SELECT path, file_hash, uid FROM unit_files").all() as Array<{ path: string; file_hash: string; uid: string }>).map(
       (row) => [row.path, row],
@@ -158,12 +200,72 @@ export async function rebuildIndex(paths: StorePaths, db: DatabaseSync = openInd
         unit.uid,
       );
     }
+    indexEvidence(db, evidenceFiles);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
   }
   return stats;
+}
+
+function indexEvidence(db: DatabaseSync, files: readonly UnitFile[]): void {
+  const known = new Map(
+    (db.prepare("SELECT path, file_hash, id FROM evidence_files").all() as Array<{ path: string; file_hash: string; id: string }>).map(
+      (row) => [row.path, row],
+    ),
+  );
+  const present = new Set(files.map((file) => file.relativePath));
+  // Removals first, as for units: evidence may be deleted at any time (ADR 0040).
+  for (const gone of known.values()) {
+    if (present.has(gone.path)) continue;
+    deleteEvidenceRows(db, gone.id);
+    db.prepare("DELETE FROM evidence_files WHERE path = ?").run(gone.path);
+  }
+  for (const file of files) {
+    const fileHash = createHash("sha256").update(file.raw).digest("hex");
+    const previous = known.get(file.relativePath);
+    if (previous?.file_hash === fileHash) continue;
+    const evidence = parseEvidence(file);
+    if (previous) deleteEvidenceRows(db, previous.id);
+    insertEvidence(db, evidence);
+    db.prepare("INSERT OR REPLACE INTO evidence_files (path, file_hash, id) VALUES (?, ?, ?)").run(file.relativePath, fileHash, evidence.id);
+  }
+}
+
+function deleteEvidenceRows(db: DatabaseSync, id: string): void {
+  for (const table of ["evidence", "evidence_tests", "evidence_units"]) db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(id);
+}
+
+function insertEvidence(db: DatabaseSync, evidence: Evidence): void {
+  const { id, actor, runner, runtime, lockfile } = evidence;
+  const agent = actor.kind === "agent" ? actor : undefined;
+  db.prepare(
+    `INSERT INTO evidence (id, actor_kind, actor_tool, actor_model, reviewed, runner, runner_version,
+                           runtime, runtime_version, lockfile, lockfile_hash)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    id,
+    actor.kind,
+    agent?.tool ?? null,
+    agent?.model ?? null,
+    agent ? Number(agent.reviewed) : null,
+    runner.name,
+    runner.version,
+    runtime.name,
+    runtime.version,
+    lockfile.file,
+    lockfile.hash,
+  );
+
+  // Numbered across files, since a runner may report two tests in a file under one name.
+  const insertTest = db.prepare("INSERT INTO evidence_tests (id, seq, file, file_hash, name, outcome) VALUES (?, ?, ?, ?, ?, ?)");
+  evidence.testFiles
+    .flatMap(({ file, hash, tests }) => tests.map((test) => ({ file, hash, ...test })))
+    .forEach((test, seq) => insertTest.run(id, seq, test.file, test.hash, test.name, test.outcome));
+
+  const insertUnitHashes = db.prepare("INSERT INTO evidence_units (id, uid, content_hash, closure_hash) VALUES (?, ?, ?, ?)");
+  for (const [uid, ran] of Object.entries(evidence.units)) insertUnitHashes.run(id, uid, ran.contentHash, ran.closureHash);
 }
 
 function deleteUnitRows(db: DatabaseSync, uid: string): void {

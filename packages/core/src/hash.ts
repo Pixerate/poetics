@@ -43,6 +43,14 @@ export function closureHash(content: Hash, dependencyClosures: readonly Hash[]):
   return b3("closure", [content, ...[...dependencyClosures].sort()].join("\n"));
 }
 
+/**
+ * BLAKE3 of a whole file's text, for a test file or lockfile named in evidence (ADR 0040).
+ * Line endings are normalised, so a checkout that converts them hashes the same.
+ */
+export function fileHash(text: string): Hash {
+  return b3("file", text.replaceAll("\r\n", "\n"));
+}
+
 // The tag keeps a content hash and an interface hash of the same value apart.
 function b3(tag: string, text: string): Hash {
   return `b3:${bytesToHex(blake3(utf8ToBytes(`poetics:${tag}\0${text}`)))}`;

@@ -64,6 +64,27 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+      "interfaceHash": "b3:23afc4598154cd40fccec17aa910042be4b0c575a330b8300becf8524b49da8f",
+      "parent": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6",
+      "change": "behaviour",
+      "rationale": "Places evidence in `.poetics/evidence/`: tracked, unlike `cache/`, so CI and reviewers see it (ADR 0040).",
+      "deps": {
+        "01M5XDBC8GZ5WSS0KJMF08SPJ9": "b3:11894db50660ca09ded99c7a299a92ea87e675941165a986cf161d3c82d0b872"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "docs": "Locations inside `.poetics/` for a repository root.",

@@ -138,9 +138,11 @@ Metadata lives in a `.poetics/` folder at the repo root, as **one JSON file per 
     01JB8K…Q3.json       # one file per unit, named by uid
   notes/
     01M5YK…C9.json       # one file per gotcha, workaround or invariant
+  evidence/
+    01M8RD…2B.json       # one file per recorded test run; may be deleted
   poetics.lock           # optional closure pins for exported components
   cache/                 # gitignored, disposable
-    index.db             # SQLite index rebuilt from units/ (node:sqlite)
+    index.db             # SQLite index rebuilt from units/ and evidence/ (node:sqlite)
 ```
 
 A unit file:
@@ -200,7 +202,7 @@ Tests and docs stay in the files existing tools expect; Poetics owns the **links
 2. **Coverage links:** Poetics runs the suite with V8 coverage per test, maps covered ranges onto unit spans, and records exactly which tests exercise which units, including indirect use through a parent component.
 3. **Explicit links:** an optional `poetics.covers(PriceTag)` call inside a test for cases the first two miss, such as end-to-end tests.
 
-Each link records the unit version it was last verified against. When a unit gets a new `behaviour` or `interface` version and none of its linked tests changed or ran green against it, the unit is marked **unverified**.
+Results are recorded as **evidence**: one `.poetics/evidence/<ulid>.json` file per test run, with each test's outcome, failures included, and the content and closure hashes of the units it covers ([ADR 0040](decisions/0040-test-evidence.md)). A unit is **verified** while a linked test has a passing result against its current closure hash, with the test file and lockfile unchanged, so a change anywhere it depends on makes the result stale. When a unit gets a new `behaviour` or `interface` version with no fresh passing evidence, and none of its linked tests changed, it is marked **unverified**: a warning, or an error under `policy.requireEvidence`, which accepts only evidence. Evidence is a claim by whoever ran the tests, not a proof, and not history: it may be deleted. The format, its store check and its index tables exist; the reporter that writes it, and its use in `poetics verify`, are planned.
 
 ### Storybook
 
@@ -254,6 +256,8 @@ A standalone language server runs beside the TypeScript and Svelte language serv
 ### CI
 
 A GitHub Action posts an impact report on each pull request, and fails it when changes were not recorded (`poetics verify --since <base>`): units changed with their change class, interface breaks and their direct callers, components whose closure changed, and units changed without passing linked tests.
+
+Where agents record test runs, CI can re-check that evidence instead of starting from nothing: it confirms that every changed unit has fresh evidence, then reruns a sample chosen from the CI run's own randomness, or all of it for paths a policy marks as sensitive, and fails if a result differs ([ADR 0040](decisions/0040-test-evidence.md)). Only a re-run the agent does not control catches a false record, so CI stays.
 
 ## Agent interface
 
@@ -413,6 +417,7 @@ The first deliverable is the schema, not the indexer. Once the formats are fixed
 | Record rationale | Agent writes it into the unit file, per `poetics-change` | `poetics_record_rationale` | 2 |
 | Record lineage | Agent adds a lineage entry, per `poetics-refactor` | `poetics_declare_lineage`, checked against the diff | 2 |
 | Link tests | Explicit entries in the unit file | Coverage-based linking | 4 |
+| Show tests passed | CI reruns the whole suite | Evidence from the test runner's reporter, re-checked by CI ([ADR 0040](decisions/0040-test-evidence.md)) | 4 |
 
 Skills are written for day one and rewritten as each rung lands: a step that says "append a version entry to the unit file" becomes "call `poetics_record_rationale`". Once the eval suite exists, skill rewrites go through it like any other change.
 

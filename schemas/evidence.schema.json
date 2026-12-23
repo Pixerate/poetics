@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poetics.dev/schemas/evidence.schema.json",
+  "title": "Poetics test evidence",
+  "description": "One recorded test run: which tests passed or failed, against which code (ADR 0040). Stored as .poetics/evidence/<id>.json. A claim by its actor, not a proof, and not history: a file may be deleted, since running the tests again makes another.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "actor", "runner", "runtime", "lockfile", "testFiles", "units"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "unit.schema.json#/$defs/uid", "description": "ULID minted when the run was recorded, so it also says when." },
+    "actor": { "$ref": "unit.schema.json#/$defs/actor", "description": "Who ran the tests." },
+    "runner": { "$ref": "#/$defs/tool", "description": "The test runner, e.g. vitest." },
+    "runtime": { "$ref": "#/$defs/tool", "description": "What the tests ran on, e.g. node." },
+    "lockfile": { "$ref": "#/$defs/file", "description": "The dependency lockfile at the time of the run." },
+    "testFiles": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every test file that ran, once each.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "hash", "tests"],
+        "properties": {
+          "file": { "$ref": "#/$defs/path" },
+          "hash": { "$ref": "#/$defs/hash" },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "outcome"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "description": "The test's full name, as the runner reports it." },
+                "outcome": { "enum": ["passed", "failed", "skipped"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "uid -> the hashes, at the time of the run, of each unit linked to these tests.",
+      "propertyNames": { "$ref": "unit.schema.json#/$defs/uid" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contentHash", "closureHash"],
+        "properties": {
+          "contentHash": { "$ref": "#/$defs/hash" },
+          "closureHash": { "$ref": "#/$defs/hash", "description": "Also covers everything the unit depends on, so a change to a dependency makes the evidence stale." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^b3:[0-9a-f]{64}$", "description": "Never a provisional git: hash. A file's is fileHash in @poetics/core." },
+    "path": { "type": "string", "minLength": 1, "description": "Repo-relative, POSIX separators." },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "hash"],
+      "properties": { "file": { "$ref": "#/$defs/path" }, "hash": { "$ref": "#/$defs/hash" } }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

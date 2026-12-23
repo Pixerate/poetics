@@ -1,0 +1,41 @@
+{
+  "uid": "01MAJ8XZ85D3YWHXG4QS77QZGN",
+  "kind": "function",
+  "framework": "none",
+  "name": "parseEvidence",
+  "location": {
+    "file": "packages/store/src/json-store.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:97f26d77f8c5b3dd49381acedc565a17ddb2ab994bff682af88b99fda117b26d",
+      "interfaceHash": "b3:1e900cb50063b29e2fc885ca6ea87f1d2e3190e3781deb70e035f16ab4018fbe",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Names the evidence file when it is not JSON, as parseUnit does, so an index rebuild says which file to fix or delete.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01M5XDBC8407QXDZJZG6GGWVT1": "b3:63f5e0e2ddcc3214d18ad97176b1affad1db318f2344faf5df2b085f48ae9246"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Parses an evidence file, naming the file if it is not JSON.",
+  "docsAgainst": "b3:97f26d77f8c5b3dd49381acedc565a17ddb2ab994bff682af88b99fda117b26d",
+  "tests": [
+    {
+      "file": "packages/store/src/json-store.test.ts",
+      "via": "static"
+    }
+  ]
+}

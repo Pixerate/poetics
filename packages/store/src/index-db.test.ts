@@ -12,7 +12,7 @@ import {
   searchUnits,
 } from "./index-db.ts";
 import { storePaths } from "./paths.ts";
-import { UID_A, UID_B, UID_C, hash, makeRepo, makeUnit, writeUnit } from "./test-helpers.ts";
+import { EVIDENCE_ID, UID_A, UID_B, UID_C, hash, makeEvidence, makeRepo, makeUnit, writeEvidence, writeUnit } from "./test-helpers.ts";
 
 const withDep = (uid: string, dep: string) => {
   const unit = makeUnit(uid);
@@ -86,6 +86,67 @@ describe("rebuildIndex", () => {
     await writeFile(join(root, ".poetics", "units", `${UID_C}.json`), "{ broken");
     await expect(rebuildIndex(paths, db)).rejects.toThrow(SyntaxError);
     expect(dumpIndex(db)).toEqual(before);
+  });
+});
+
+describe("rebuildIndex evidence (ADR 0040)", () => {
+  it("indexes each run's tests, in order, and the units they covered", async () => {
+    const root = await makeRepo([makeUnit(UID_A)]);
+    const same = { name: "same name", outcome: "passed" as const };
+    await writeEvidence(root, makeEvidence({ testFiles: [{ file: "a.test.ts", hash: hash("b", "b3"), tests: [same, { ...same, outcome: "failed" }] }] }));
+    const db = openIndex(":memory:");
+    // Stats count unit files only.
+    expect(await rebuildIndex(storePaths(root), db)).toEqual({ added: 1, updated: 0, removed: 0, unchanged: 0 });
+    const dump = dumpIndex(db);
+    expect(dump["evidence"]).toEqual([
+      {
+        id: EVIDENCE_ID,
+        actor_kind: "agent",
+        actor_tool: "claude-code",
+        actor_model: null,
+        reviewed: 0,
+        runner: "vitest",
+        runner_version: "5.1.2",
+        runtime: "node",
+        runtime_version: "24.15.0",
+        lockfile: "pnpm-lock.yaml",
+        lockfile_hash: hash("a", "b3"),
+      },
+    ]);
+    expect(dump["evidence_tests"]).toEqual([
+      { id: EVIDENCE_ID, seq: 0, file: "a.test.ts", file_hash: hash("b", "b3"), name: "same name", outcome: "passed" },
+      { id: EVIDENCE_ID, seq: 1, file: "a.test.ts", file_hash: hash("b", "b3"), name: "same name", outcome: "failed" },
+    ]);
+    expect(dump["evidence_units"]).toEqual([{ id: EVIDENCE_ID, uid: UID_A, content_hash: hash("1", "b3"), closure_hash: hash("c", "b3") }]);
+  });
+
+  it("matches a from-scratch rebuild after evidence is edited, added and deleted", async () => {
+    const root = await makeRepo([makeUnit(UID_A)]);
+    const paths = storePaths(root);
+    const db = openIndex(":memory:");
+    await writeEvidence(root, makeEvidence());
+    await writeEvidence(root, makeEvidence({ id: UID_B }));
+    await rebuildIndex(paths, db);
+
+    await writeEvidence(root, makeEvidence({ runtime: { name: "node", version: "26.0.0" } }));
+    await writeEvidence(root, makeEvidence({ id: UID_C }));
+    await rm(join(paths.evidence, `${UID_B}.json`));
+    await rebuildIndex(paths, db);
+
+    const fresh = openIndex(":memory:");
+    await rebuildIndex(paths, fresh);
+    expect(dumpIndex(db)).toEqual(dumpIndex(fresh));
+    expect(dumpIndex(db)["evidence"]).toMatchObject([{ id: EVIDENCE_ID, runtime_version: "26.0.0" }, { id: UID_C }]);
+  });
+
+  it("rolls back when an evidence file is unreadable", async () => {
+    const root = await makeRepo([makeUnit(UID_A)]);
+    const db = openIndex(":memory:");
+    const { mkdir, writeFile } = await import("node:fs/promises");
+    await mkdir(join(root, ".poetics", "evidence"));
+    await writeFile(join(root, ".poetics", "evidence", "x.json"), "{ broken");
+    await expect(rebuildIndex(storePaths(root), db)).rejects.toThrow(/x\.json/);
+    expect(getUnit(db, UID_A)).toBeUndefined();
   });
 });
 
