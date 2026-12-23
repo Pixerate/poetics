@@ -8,6 +8,7 @@ import { createMatcher, extendsPrehistory, isParseable, parseNote, parseUnit, re
 import type { PoeticsConfig, Scope } from "@poetics/store";
 import { isProvisional, isRemoved } from "@poetics/core";
 import type { Unit } from "@poetics/core";
+import { codeView } from "./code.ts";
 import { declarationsOf } from "./declarations.ts";
 import type { Declaration } from "./declarations.ts";
 import { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";
@@ -145,7 +146,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
 
   // Closures need all the code indexed, not only what changed, so only a store with evidence pays for it.
   const evidence = await readEvidence(root);
-  const now = evidence.length > 0 ? await currentHashes(root, units) : undefined;
+  const now = evidence.length > 0 ? currentHashes(root, await codeView(root, units)) : undefined;
   const verification = (unit: Unit): Verification => (now ? verificationOf(unit, evidence, now) : { state: "none" });
 
   const testsChecked = new Set<string>();

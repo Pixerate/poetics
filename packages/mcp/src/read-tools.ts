@@ -7,7 +7,8 @@ import type { TrackedIssue } from "@poetics/core";
 import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
 import { changesBetween, checkStore, createValidator, dependentsOf, getUnit, loadBundledSchemaSet, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
 import type { ChangeSet, Problem, StorePaths, StoreValidator, UnitRow } from "@poetics/store";
-import type { CodeView } from "@poetics/cli";
+import { currentHashes, readEvidence, verificationOf } from "@poetics/cli";
+import type { CodeView, Verification } from "@poetics/cli";
 import { parseIssueRef, relatedIssues, unitSignals, unitsForIssue } from "./issues.ts";
 import type { IssueMatch, TrackerAccess } from "./issues.ts";
 
@@ -482,6 +483,18 @@ function latestHashes(db: DatabaseSync, notes: readonly Note[]): Map<Uid, Hash> 
   return latest;
 }
 
+/**
+ * Reads the unit's recorded runs as poetics verify does, or undefined when there are some but no code
+ * to compare them with. A unit no run covers needs no code, so asking about it does not index any.
+ */
+async function verifier(ctx: ReadContext, unit: Unit): Promise<((unit: Unit) => Verification) | undefined> {
+  const evidence = (await readEvidence(ctx.paths.root)).filter((run) => Object.hasOwn(run.units, unit.uid));
+  if (evidence.length === 0) return () => ({ state: "none" });
+  if (!ctx.code) return undefined;
+  const now = currentHashes(ctx.paths.root, await ctx.code());
+  return (asked) => verificationOf(asked, evidence, now);
+}
+
 async function requireCode(ctx: ReadContext, tool: string): Promise<CodeView> {
   if (!ctx.code) throw new Error(`${tool} needs the code: this server was started without a code view`);
   return ctx.code();
@@ -520,12 +533,16 @@ export async function callReadTool(ctx: ReadContext, name: string, args: Record<
     case "poetics_unit": {
       const unit = await resolveUnit(ctx, stringArg(args, "unit"));
       const history = optionalPositive(args, "history");
-      const current = unit.versions.at(-1)!.contentHash;
+      const verify = await verifier(ctx, unit);
       return {
         ...summarise(unit),
         lineage: unit.lineage ?? [],
-        // Pass/fail needs a test runner integration; until then, say whether a run was recorded against this version.
-        tests: (unit.tests ?? []).map((test) => ({ ...test, verified: test.verifiedAgainst === current })),
+        ...(verify ? { verification: verify(unit) } : {}),
+        // verifiedAgainst is no longer used, so it is not passed on (ADR 0040).
+        tests: (unit.tests ?? []).map(({ verifiedAgainst: _unused, ...test }) => ({
+          ...test,
+          ...(verify ? { verified: verify({ ...unit, tests: [test] }).state === "verified" } : {}),
+        })),
         dependencies: Object.keys(unit.versions.at(-1)!.deps ?? {}).map((uid) => brief(ctx.db, uid)),
         callers: dependentsOf(ctx.db, unit.uid).map((uid) => brief(ctx.db, uid)),
         ...(history === undefined ? {} : { history: unit.versions.map((version, seq) => ({ seq, ...version })).reverse().slice(0, history) }),

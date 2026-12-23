@@ -45,7 +45,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "poetics_unit",
     access: "read",
-    description: "One unit's current state, latest version and linked tests; with history, that many versions, newest first.",
+    description: "One unit's current state, latest version, linked tests and whether a recorded run verifies it; with history, that many versions, newest first.",
     inputSchema: {
       type: "object",
       properties: { unit: unitRef, history: { type: "integer", minimum: 1 } },

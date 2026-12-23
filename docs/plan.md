@@ -275,7 +275,7 @@ Agents use Poetics through an MCP server with structured, token-budgeted output 
 | --- | --- | --- |
 | `poetics_context_pack` | For a unit or a task description: the unit's code, signature, docs and latest rationale, plus the signatures of its callers and dependencies, its linked tests and the active notes anchored to anything in its closure, trimmed to a token budget | Read |
 | `poetics_search` | Units matching a query across names, docs and rationale | Read |
-| `poetics_unit` | One unit's current state and linked tests and, when asked, its newest versions with rationale and provenance. Whether the tests pass on its current version is planned | Read |
+| `poetics_unit` | One unit's current state and linked tests and, when asked, its newest versions with rationale and provenance. Whether the tests passed on its current code comes from recorded runs ([ADR 0040](decisions/0040-test-evidence.md)) | Read |
 | `poetics_changes` | What changed between two refs and why, grouped by commit, removals included | Read |
 | `poetics_impact` | Components whose closure changed since a ref, or would change if a unit changed | Read |
 | `poetics_status` | A scope's state, changed or not: unverified units, stale docs and notes, untested units, unresolved edges and invalid store files. Whether a change is recorded is `poetics verify`'s check ([ADR 0039](decisions/0039-thirteen-mcp-tools.md)) | Read |

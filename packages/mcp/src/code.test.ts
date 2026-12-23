@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createTypeScriptIndexer } from "@poetics/adapter-typescript";
-import { codeView } from "@poetics/cli";
+import { codeView, currentHashes } from "@poetics/cli";
 import { REMOVED_CONTENT_HASH } from "@poetics/core";
 import type { Unit } from "@poetics/core";
 import { openIndex, rebuildIndex, storePaths } from "@poetics/store";
@@ -229,5 +229,53 @@ describe("poetics_status on reverted code", () => {
     price.versions.push(edit(original, other));
     await writeFile(file, JSON.stringify(price));
     expect(await staleNotes()).toEqual([]);
+  });
+});
+
+describe("poetics_unit on recorded test runs (ADR 0040)", () => {
+  const RUN = "01JB8K0000000000000000001A";
+
+  /** Records a run of formatPrice's linked test against the code as it is. */
+  async function record({ root, ctx }: Awaited<ReturnType<typeof project>>, outcome: "passed" | "failed") {
+    await write(root, "pnpm-lock.yaml", "lock\n");
+    const view = await ctx.code!();
+    const now = currentHashes(root, view);
+    const run = {
+      id: RUN,
+      actor: { kind: "human" },
+      runner: { name: "vitest", version: "5.0.0" },
+      runtime: { name: "node", version: "24.15.0" },
+      lockfile: { file: "pnpm-lock.yaml", hash: now.fileHashOf("pnpm-lock.yaml") },
+      testFiles: [{ file: "src/price.test.ts", hash: now.fileHashOf("src/price.test.ts"), tests: [{ name: "works", outcome }] }],
+      units: { [UID.price]: { contentHash: view.byUid.get(UID.price)!.contentHash, closureHash: now.closures.get(UID.price) } },
+    };
+    await write(root, `.poetics/evidence/${RUN}.json`, JSON.stringify(run));
+  }
+  const price = (ctx: ReadContext) => callReadTool(ctx, "poetics_unit", { unit: UID.price });
+
+  it("verifies a unit and its test by a fresh pass, until something it calls changes", async () => {
+    const repo = await project();
+    await record(repo, "passed");
+    expect(await price(repo.ctx)).toMatchObject({ verification: { state: "verified", evidence: RUN }, tests: [{ file: "src/price.test.ts", verified: true }] });
+    await write(repo.root, "src/round.ts", FILES["src/round.ts"].replace("Math.round", "Math.floor"));
+    expect(await price(repo.ctx)).toMatchObject({
+      verification: { state: "stale", evidence: RUN, changed: ["its code or code it depends on"] },
+      tests: [{ verified: false }],
+    });
+  });
+
+  it("names the test whose recorded run failed", async () => {
+    const repo = await project();
+    await record(repo, "failed");
+    expect(await price(repo.ctx)).toMatchObject({ verification: { state: "failing", file: "src/price.test.ts", test: "works" }, tests: [{ verified: false }] });
+  });
+
+  it("leaves both out when there is a run but no code to compare it with", async () => {
+    const repo = await project();
+    await record(repo, "passed");
+    const { code: _code, ...storeOnly } = repo.ctx;
+    const unit = (await price(storeOnly)) as { tests: object[] };
+    expect(unit).not.toHaveProperty("verification");
+    expect(unit.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
   });
 });
