@@ -1,0 +1,52 @@
+{
+  "name": "@poetics/testlink",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vitest reporter that records which tests passed against which code, as Poetics evidence.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pixerate/poetics.git",
+    "directory": "packages/testlink"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "exports": {
+    ".": {
+      "poetics-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "dependencies": {
+    "@poetics/cli": "workspace:*",
+    "@poetics/core": "workspace:*",
+    "@poetics/store": "workspace:*"
+  },
+  "peerDependencies": {
+    "vitest": "^5.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

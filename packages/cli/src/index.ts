@@ -14,6 +14,8 @@ export type { DocTarget, DocsSyncPlan } from "./docs.ts";
 export { applyDocsSync, formatDocsSync, planDocsSync, withDocComment, writeDocs } from "./docs.ts";
 export type { AdaptedUnit, AdapterOptions, CodeAdapter, IndexReport, TextUnit } from "./adapters.ts";
 export { adaptersFor, indexReport, indexWith, readTextsWith, readsAny } from "./adapters.ts";
+export type { CodeView } from "./code.ts";
+export { closureHashesOf, codeView, joinCode } from "./code.ts";
 export { AdapterError } from "./command-adapter.ts";
 export type { Drift, DriftFinding, DriftKind } from "./drift.ts";
 export { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";

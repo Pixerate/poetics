@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH } from "@poetics/core";
 import type { IssueTracker, TrackedIssue, Unit, Version } from "@poetics/core";
 import type { AdaptedUnit } from "@poetics/cli";
-import type { CodeView } from "./code.ts";
+import type { CodeView } from "@poetics/cli";
 import { linkedNumber, linkedSignals, parseIssueRef, relatedIssues, unitSignals, unitsForIssue } from "./issues.ts";
 
 const hash = (char: string) => `git:${char.repeat(40)}` as const;

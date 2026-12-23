@@ -64,7 +64,7 @@ Source files flow down through an adapter into the core, which writes versions t
 | `@poetics/adapter-react` | Component, hook and function detection in `.ts` and `.tsx` |
 | `@poetics/adapter-svelte` | Same for `.svelte` and `.svelte.ts`, via `svelte2tsx` |
 | `@poetics/store` | Reads and writes `.poetics/`, git merge driver |
-| `@poetics/testlink` | Vitest and Jest coverage reporter that maps tests to units |
+| `@poetics/testlink` | Vitest reporter that records test runs as evidence ([ADR 0040](decisions/0040-test-evidence.md)); later, Jest, and coverage that maps tests to units |
 | `@poetics/cli` | Command-line interface with `--json` output, and git hooks |
 | `@poetics/lsp` | Language server, plus a thin VS Code extension |
 | `@poetics/action` | GitHub Action for pull request reports |
@@ -202,7 +202,7 @@ Tests and docs stay in the files existing tools expect; Poetics owns the **links
 2. **Coverage links:** Poetics runs the suite with V8 coverage per test, maps covered ranges onto unit spans, and records exactly which tests exercise which units, including indirect use through a parent component.
 3. **Explicit links:** an optional `poetics.covers(PriceTag)` call inside a test for cases the first two miss, such as end-to-end tests.
 
-Results are recorded as **evidence**: one `.poetics/evidence/<ulid>.json` file per test run, with each test's outcome, failures included, and the content and closure hashes of the units it covers ([ADR 0040](decisions/0040-test-evidence.md)). A unit is **verified** while a linked test has a passing result against its current closure hash, with the test file and lockfile unchanged, so a change anywhere it depends on makes the result stale. When a unit gets a new `behaviour` or `interface` version with no fresh passing evidence, and none of its linked tests changed, it is marked **unverified**: a warning, or an error under `policy.requireEvidence`, which accepts only evidence. Evidence is a claim by whoever ran the tests, not a proof, and not history: it may be deleted. The format, its store check and its index tables exist; the reporter that writes it, and its use in `poetics verify`, are planned.
+Results are recorded as **evidence**: one `.poetics/evidence/<ulid>.json` file per test run, with each test's outcome, failures included, and the content and closure hashes of the units it covers ([ADR 0040](decisions/0040-test-evidence.md)). A unit is **verified** while a linked test has a passing result against its current closure hash, with the test file and lockfile unchanged, so a change anywhere it depends on makes the result stale. When a unit gets a new `behaviour` or `interface` version with no fresh passing evidence, and none of its linked tests changed, it is marked **unverified**: a warning, or an error under `policy.requireEvidence`, which accepts only evidence. Evidence is a claim by whoever ran the tests, not a proof, and not history: it may be deleted. `@poetics/testlink` records Vitest runs; the use of evidence in `poetics verify` is planned.
 
 ### Storybook
 

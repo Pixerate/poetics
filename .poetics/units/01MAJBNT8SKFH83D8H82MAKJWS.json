@@ -1,0 +1,40 @@
+{
+  "uid": "01MAJBNT8SKFH83D8H82MAKJWS",
+  "kind": "type",
+  "framework": "none",
+  "name": "ReportedModule",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:3c6235bfe2821c9aa1e65671b013bbab1f3fb306c6b7018a0069707288ae7383",
+      "interfaceHash": "b3:370952529504aa1163ed9130f33cc87b1672fec6840391e3b438f9fc3f7e08f8",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Only what the reporter reads of Vitest's TestModule, so outcomes are tested without running Vitest.",
+      "deps": {
+        "01MAJBNT8SK4TZZGMW0XWJRRCP": "b3:5ab6ba2a2be4623f6dcc1342b22e7de7b3b8e348bd0348ea56c0ac4b74e313c3"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The parts of Vitest's `TestModule` the reporter reads.",
+  "docsAgainst": "b3:3c6235bfe2821c9aa1e65671b013bbab1f3fb306c6b7018a0069707288ae7383",
+  "tests": [
+    {
+      "file": "packages/testlink/src/outcomes.test.ts",
+      "via": "static"
+    }
+  ]
+}

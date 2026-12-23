@@ -1,0 +1,44 @@
+{
+  "uid": "01MAJBNT8SRMCBS2P20RGARRKB",
+  "kind": "function",
+  "framework": "none",
+  "name": "takeSnapshot",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:294a819080bfce45437141365a3893c24591b446682728bb6e8b8b7172ab33e9",
+      "interfaceHash": "b3:96fa76015e09efad5dde2956030e854f850ba653e90800db1b1f917b669ac7a8",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Hashes the code, test files and lockfile before the tests load and again after, which is far cheaper than indexing twice.",
+      "deps": {
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5Z1F6N6QK49CWHHTZ40TRE6": "b3:26000976264007442ede0a6b852a726e2e1c22c84ca25359cc7f931c75cd8f5c",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113",
+        "01MAJBNT8SMFD766PS9Q5Q9PG1": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Hashes everything a run's evidence rests on, as it is now. `testFiles` and `lockfile` are relative to `root`.",
+  "docsAgainst": "b3:294a819080bfce45437141365a3893c24591b446682728bb6e8b8b7172ab33e9",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "uid": "01MAJBNT8SA9RBTS85DAQAFQBW",
+  "kind": "type",
+  "framework": "none",
+  "name": "EvidenceReporterOptions",
+  "location": {
+    "file": "packages/testlink/src/reporter.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:fde659966bcd646f62626359a7d49ef37ce6849b420f4f2eaf681691fae9ab5b",
+      "interfaceHash": "b3:f0cf56f03c507b3fc083e05bc7d7f62f82b64cdea16d7e8a3f758737cf78b169",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Options for what cannot be detected: an unusual store folder or lockfile, and who runs the tests.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ]
+}

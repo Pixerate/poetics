@@ -4,7 +4,7 @@
 // demand through the issue tracker and handed to the agent as data.
 import { isRemoved } from "@poetics/core";
 import type { IssueTracker, Link, TrackedIssue, Uid, Unit } from "@poetics/core";
-import type { CodeView } from "./code.ts";
+import type { CodeView } from "@poetics/cli";
 
 /** The issue tracker for a tool call, or why there is none. */
 export interface TrackerAccess {

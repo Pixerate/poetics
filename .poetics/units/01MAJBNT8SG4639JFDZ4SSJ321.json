@@ -1,0 +1,42 @@
+{
+  "uid": "01MAJBNT8SG4639JFDZ4SSJ321",
+  "kind": "function",
+  "framework": "none",
+  "name": "unitsCovered",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2bc4486a088071481214d2978ab4306eb2c741836a8390c39500c9a0d996badb",
+      "interfaceHash": "b3:c3d28a981d98d0c8ceb2783ad266187822d89def2c7ee445e08770b5b5ebb45c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Records only units with a linked test that ran, since evidence for any other unit would claim more than was tested.",
+      "deps": {
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01MAJBNT8STZA1XKPZMWRTEFFQ": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The live units linked to a test that ran: one in a linked file, by name when the link names it.",
+  "docsAgainst": "b3:2bc4486a088071481214d2978ab4306eb2c741836a8390c39500c9a0d996badb",
+  "tests": [
+    {
+      "file": "packages/testlink/src/outcomes.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
     { "path": "packages/adapter-react" },
     { "path": "packages/adapter-svelte" },
     { "path": "packages/mcp" },
-    { "path": "packages/cli" }
+    { "path": "packages/cli" },
+    { "path": "packages/testlink" }
   ]
 }

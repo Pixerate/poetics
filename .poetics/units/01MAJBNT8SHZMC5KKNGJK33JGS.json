@@ -1,0 +1,37 @@
+{
+  "uid": "01MAJBNT8SHZMC5KKNGJK33JGS",
+  "kind": "function",
+  "framework": "none",
+  "name": "findLockfile",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:982ab43ccd774f6e46d2bfc8e500b2e1912b33fb68101377d37eb7048de6fdcf",
+      "interfaceHash": "b3:1e307049756f902bef109260f511f3a1b58dca14f9ff2ab09e3be3942eafee82",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Finds whichever package manager's lockfile is there, so Poetics chooses none (ADR 0040).",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The lockfile at `root`, for whichever package manager wrote it.",
+  "docsAgainst": "b3:982ab43ccd774f6e46d2bfc8e500b2e1912b33fb68101377d37eb7048de6fdcf",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

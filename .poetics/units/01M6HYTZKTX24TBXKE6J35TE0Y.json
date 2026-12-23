@@ -5,7 +5,7 @@
   "framework": "none",
   "name": "codeView",
   "location": {
-    "file": "packages/mcp/src/code.ts"
+    "file": "packages/cli/src/code.ts"
   },
   "versions": [
     {
@@ -184,6 +184,16 @@
     {
       "file": "packages/mcp/src/code.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/code.test.ts",
+      "via": "static"
+    }
+  ],
+  "lineage": [
+    {
+      "kind": "move",
+      "from": "packages/mcp/src/code.ts"
     }
   ]
 }

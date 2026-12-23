@@ -318,6 +318,28 @@ export async function createNote(ctx: WriteContext, note: Note): Promise<void> {
 }
 
 /**
+ * Writes a new evidence file for a recorded test run (ADR 0040). Its id must be new, and it is
+ * attributed to `ctx.actor`.
+ */
+export async function createEvidence(ctx: WriteContext, evidence: Evidence): Promise<void> {
+  const path = join(ctx.paths.evidence, `${evidence.id}.json`);
+  const fail = (reason: string): never => {
+    throw new Error(`Cannot record evidence ${evidence.id}: ${reason}`);
+  };
+  const existing = await readFile(path, "utf8").catch(() => undefined);
+  if (existing !== undefined) fail("evidence with that id exists");
+  const written: Evidence = { ...evidence, actor: ctx.actor };
+  if (ctx.validator) {
+    const result = ctx.validator.evidence(written);
+    if (!result.valid) fail(result.errors.join("; "));
+  }
+  await mkdir(ctx.paths.evidence, { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  await writeFile(temp, `${JSON.stringify(written, null, 2)}\n`);
+  await rename(temp, path);
+}
+
+/**
  * Confirms an active note against the code as it is: each anchored unit's
  * `observedAt` becomes its latest content hash, so the note is no longer
  * flagged for re-checking.

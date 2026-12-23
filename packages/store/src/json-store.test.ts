@@ -7,6 +7,7 @@ import type { Hash, Version } from "@poetics/core";
 import {
   appendVersion,
   confirmNote,
+  createEvidence,
   createNote,
   createUnit,
   extendsPrehistory,
@@ -27,7 +28,7 @@ import {
 } from "./json-store.ts";
 import { storePaths } from "./paths.ts";
 import { createValidator, loadSchemaSet } from "./schemas.ts";
-import { NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, hash, makeEvidence, makeNote, makeRepo, makeUnit, writeEvidence, writeUnit } from "./test-helpers.ts";
+import { EVIDENCE_ID, NOTE_ID, REPO_SCHEMAS, UID_A, UID_B, hash, makeEvidence, makeNote, makeRepo, makeUnit, writeEvidence, writeUnit } from "./test-helpers.ts";
 
 describe("reading unit files", () => {
   it("returns nothing when there is no store", async () => {
@@ -69,6 +70,19 @@ describe("reading evidence files (ADR 0040)", () => {
 
   it("names the file that is not JSON", () => {
     expect(() => parseEvidence({ path: "/x", relativePath: ".poetics/evidence/x.json", raw: "{" })).toThrow(/^\.poetics\/evidence\/x\.json: /);
+  });
+});
+
+describe("createEvidence (ADR 0040)", () => {
+  it("writes a run as the writer, refusing a second with its id and one the schema rejects", async () => {
+    const root = await makeRepo([makeUnit(UID_A)]);
+    const actor = { kind: "human" } as const;
+    const ctx = { paths: storePaths(root), actor, validator: createValidator(await loadSchemaSet(REPO_SCHEMAS)) };
+    await createEvidence(ctx, makeEvidence());
+    expect((await readEvidenceFiles(ctx.paths)).map(parseEvidence)).toEqual([makeEvidence({ actor })]);
+    await expect(createEvidence(ctx, makeEvidence())).rejects.toThrow(`Cannot record evidence ${EVIDENCE_ID}: evidence with that id exists`);
+    await expect(createEvidence(ctx, makeEvidence({ id: UID_B, testFiles: [] }))).rejects.toThrow("/testFiles must NOT have fewer than 1 items");
+    expect(await listEvidenceFiles(ctx.paths)).toHaveLength(1);
   });
 });
 

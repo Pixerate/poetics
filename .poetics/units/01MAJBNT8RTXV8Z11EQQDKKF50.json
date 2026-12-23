@@ -1,0 +1,43 @@
+{
+  "uid": "01MAJBNT8RTXV8Z11EQQDKKF50",
+  "kind": "function",
+  "framework": "none",
+  "name": "closureHashesOf",
+  "location": {
+    "file": "packages/cli/src/code.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+      "interfaceHash": "b3:c0abd0eeb0f11452cb39b20108d9e2bdf11a0445fc7379f527c5f53fc11b4731",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One way to compute closure hashes from the code as it is: evidence is fresh only while the hash recorded and the hash checked later agree, so both must come from here.",
+      "deps": {
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:e7fb52af7754f145e508a3d973695fb639db9df0a27e2175178fd4456e942cc3",
+        "01M5XDBC6N4YPDVMQM3397PTQ1": "b3:326b61818da569802f71a34ba91ea4bd3c87e3b7220b684323d4d14030c95a1a",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The closure hash of every unit in the view, from the code as it is now. It covers what the graph\nknows: a use the indexer could not resolve, or of code with no unit yet, is not in it.",
+  "docsAgainst": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+  "tests": [
+    {
+      "file": "packages/cli/src/code.test.ts",
+      "via": "static"
+    }
+  ]
+}

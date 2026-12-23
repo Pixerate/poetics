@@ -1,0 +1,54 @@
+{
+  "uid": "01MAJBNT8SSZRD22AX1BDY50G3",
+  "kind": "function",
+  "framework": "none",
+  "name": "recordRun",
+  "location": {
+    "file": "packages/testlink/src/record.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:fa6e31cefdcc76757c0ef984c9a45b2b1da0e11b04722b9a603140e055cdd3b9",
+      "interfaceHash": "b3:ddcda5db83fd0e96529945e6c8ba50a74bd195c56304908e48145e47dfbd35a5",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Refuses to record when a file changed during the run: agents edit while tests run, the tests may have loaded either version, and a wrong hash would make a false pass look fresh.",
+      "deps": {
+        "01MAJBNT8RTXV8Z11EQQDKKF50": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:f9c5f5ed2cbea450ff16ca32aa5533ce4448b09a8400a22326d3da80fff5e019",
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC7FTZ5GY3BX711BWGN6": "b3:3cf0225787144e59edd01ec041de70443d024e2b9e55b22dfceabec9025b44b7",
+        "01MAJBNT8SVWPFY2CWD92W28T6": "b3:9225be67c3e8f6c2343c02abe55c19cd20e1b0224c9606cc71972661d4c8492b",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M5XDBC8Q3CFWVE0X24JVG5V7": "b3:6395502eaaf4a0e204c86dd72da7dd99d3caf59b1de1570a38812a2e3e123670",
+        "01M8TV4ZEG7994JMQZ6BBJG2QV": "b3:b9da4e0b7d64573fa0cc72ea69166229c99f78d6d8d37e49561be513cf63ec47",
+        "01MAJBNT8SG4639JFDZ4SSJ321": "b3:2bc4486a088071481214d2978ab4306eb2c741836a8390c39500c9a0d996badb",
+        "01MAJBNT8SN3NE411NJT4FYZAN": "b3:f13b222ee61b626e3ce61e9ed1525519a35d03343f7f0ec950c437ac744af337",
+        "01MAJBNT8S2ZTV2HPAWHYA6G8P": "b3:d5d1b6450888ae1480c34ee0c3a33b7997a216c30538fd9c0065df3813d61fed",
+        "01MAJBNT8SRMCBS2P20RGARRKB": "b3:294a819080bfce45437141365a3893c24591b446682728bb6e8b8b7172ab33e9"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Writes the run's evidence file and returns it. Refuses with `NotRecorded` when no test ran, when\nno unit is linked to one, or when a file the run rests on changed while it ran: the tests may have\nloaded either version, so no hash would be true of the run.",
+  "docsAgainst": "b3:fa6e31cefdcc76757c0ef984c9a45b2b1da0e11b04722b9a603140e055cdd3b9",
+  "tests": [
+    {
+      "file": "packages/testlink/src/record.test.ts",
+      "via": "static"
+    }
+  ]
+}

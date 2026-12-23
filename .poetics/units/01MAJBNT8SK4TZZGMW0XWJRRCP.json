@@ -1,0 +1,37 @@
+{
+  "uid": "01MAJBNT8SK4TZZGMW0XWJRRCP",
+  "kind": "type",
+  "framework": "none",
+  "name": "ReportedTest",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:5ab6ba2a2be4623f6dcc1342b22e7de7b3b8e348bd0348ea56c0ac4b74e313c3",
+      "interfaceHash": "b3:2940436d316bd830171fa3b96d78ecdfe8c2ebd8ce20c59892f18fe4928e1c9f",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Only what the reporter reads of Vitest's TestCase, so outcomes are tested without running Vitest.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The parts of Vitest's `TestCase` the reporter reads.",
+  "docsAgainst": "b3:5ab6ba2a2be4623f6dcc1342b22e7de7b3b8e348bd0348ea56c0ac4b74e313c3",
+  "tests": [
+    {
+      "file": "packages/testlink/src/outcomes.test.ts",
+      "via": "static"
+    }
+  ]
+}

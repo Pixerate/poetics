@@ -1,0 +1,37 @@
+{
+  "uid": "01MAJBNT8S259Z2Y8M8PR31ESV",
+  "kind": "function",
+  "framework": "none",
+  "name": "repoPath",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:6e117c510bcd2450eb009fa08f35650e988cb55744b775d4d6d7046ef5a49f1f",
+      "interfaceHash": "b3:8a1ebe47e9bc37f3198dd9c0ffd607abd063d311eb974048969953589f00dd6e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Vitest gives absolute paths, while units link tests by POSIX paths from the repository root.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "`path` relative to `root` with POSIX separators, as the store writes paths.",
+  "docsAgainst": "b3:6e117c510bcd2450eb009fa08f35650e988cb55744b775d4d6d7046ef5a49f1f",
+  "tests": [
+    {
+      "file": "packages/testlink/src/outcomes.test.ts",
+      "via": "static"
+    }
+  ]
+}

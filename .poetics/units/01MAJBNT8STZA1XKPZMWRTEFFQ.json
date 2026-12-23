@@ -1,0 +1,34 @@
+{
+  "uid": "01MAJBNT8STZA1XKPZMWRTEFFQ",
+  "kind": "type",
+  "framework": "none",
+  "name": "FileOutcomes",
+  "location": {
+    "file": "packages/testlink/src/outcomes.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81",
+      "interfaceHash": "b3:9c59bde505cbc24fe43085187dcf303da4aa60cf093a927c12fc2a815d345b44",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A test file's outcomes come from Vitest and its hash from the snapshot, so they are separate until the evidence is written.",
+      "deps": {
+        "01MAJ8XZ84DK31ZGDE54CG396W": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A test file's outcomes, before its hash is known.",
+  "docsAgainst": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81"
+}
