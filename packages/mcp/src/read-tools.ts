@@ -4,7 +4,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { NOTE_KINDS, docsOutdated, impactOf, isProblemNote, isRemoved, notImplemented } from "@poetics/core";
 import type { TrackedIssue } from "@poetics/core";
-import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, Uid, Unit, Version } from "@poetics/core";
+import type { Hash, ImpactEntry, Note, NoteKind, OpenItemNote, ProblemNote, TestLink, Uid, Unit, Version } from "@poetics/core";
 import { changesBetween, checkStore, createValidator, dependentsOf, getUnit, loadBundledSchemaSet, parseNote, parseUnit, readNoteFiles, readUnit, readUnitFiles, resolveUnit as resolveInStore, searchUnits } from "@poetics/store";
 import type { ChangeSet, Problem, StorePaths, StoreValidator, UnitRow } from "@poetics/store";
 import { currentHashes, readEvidence, verificationOf } from "@poetics/cli";
@@ -122,7 +122,10 @@ export interface ContextPack {
   relatedIssues?: Array<{ ref: string; units: string[] }>;
   /** Problems met with their fix, and open items (ADR 0012): what is assumed, to weigh or planned for this code. */
   notes: NoteBrief[];
-  tests: Unit["tests"];
+  /** What recorded test runs say of the code as it is now; absent when none covers the unit. */
+  verification?: Verification;
+  /** Linked tests, each with `verified` when a recorded run covers the unit. */
+  tests: LinkedTest[];
   /** The unit's source text, as written. */
   code?: string;
   dependencies: Brief[];
@@ -135,6 +138,9 @@ export interface ContextPack {
   missing: string[];
   estimatedTokens: number;
 }
+
+/** A linked test, and whether a recorded run of it passed on the code as it is now. */
+type LinkedTest = Omit<TestLink, "verifiedAgainst"> & { verified?: boolean };
 
 interface Brief {
   uid: Uid;
@@ -199,6 +205,9 @@ export async function contextPack(ctx: ReadContext, request: ContextPackRequest)
     }
   }
 
+  const tested = await testedState(ctx, unit);
+  // A pack is read before every change, so it says nothing of runs when there are none.
+  const covered = tested.verification !== undefined && tested.verification.state !== "none";
   const missing: string[] = fromIssue?.missing ? [fromIssue.missing] : [];
   if (!view) missing.push("code and signatures: this server has no code view");
   else if (!code) missing.push(`code and signatures: no ${unit.kind} ${unit.name} in ${unit.location.file} that the TypeScript indexer can read`);
@@ -207,6 +216,7 @@ export async function contextPack(ctx: ReadContext, request: ContextPackRequest)
     ...(candidates ? { candidates } : {}),
     ...(fromIssue ? { issue: fromIssue.issue } : {}),
     notes: [],
+    ...(covered ? { verification: tested.verification! } : {}),
     tests: [],
     dependencies: [],
     callers: [],
@@ -250,7 +260,7 @@ export async function contextPack(ctx: ReadContext, request: ContextPackRequest)
 
   const sections: Array<[keyof ContextPack & string, unknown[]]> = [
     ["notes", notes.map(({ note }) => noteBrief(note))],
-    ["tests", unit.tests ?? []],
+    ["tests", covered ? tested.tests : tested.tests.map(({ verified: _none, ...test }) => test)],
     ...(fromIssue ? [["relatedIssues", fromIssue.related] as [keyof ContextPack & string, unknown[]]] : []),
     ["dependencies", deps.map((uid) => withSignature(brief(ctx.db, uid)))],
     ["callers", callers.map((uid) => withSignature(brief(ctx.db, uid)))],
@@ -484,15 +494,18 @@ function latestHashes(db: DatabaseSync, notes: readonly Note[]): Map<Uid, Hash> 
 }
 
 /**
- * Reads the unit's recorded runs as poetics verify does, or undefined when there are some but no code
- * to compare them with. A unit no run covers needs no code, so asking about it does not index any.
+ * What recorded runs say of a unit and each of its linked tests, by the rules poetics verify uses. Without
+ * code to compare the runs with, it lists the tests alone. A unit no run covers needs no code, so asking
+ * about it does not index any.
  */
-async function verifier(ctx: ReadContext, unit: Unit): Promise<((unit: Unit) => Verification) | undefined> {
+async function testedState(ctx: ReadContext, unit: Unit): Promise<{ verification?: Verification; tests: LinkedTest[] }> {
+  // verifiedAgainst is no longer used, so it is not passed on (ADR 0040).
+  const tests = (unit.tests ?? []).map(({ verifiedAgainst: _unused, ...test }) => test);
   const evidence = (await readEvidence(ctx.paths.root)).filter((run) => Object.hasOwn(run.units, unit.uid));
-  if (evidence.length === 0) return () => ({ state: "none" });
-  if (!ctx.code) return undefined;
-  const now = currentHashes(ctx.paths.root, await ctx.code());
-  return (asked) => verificationOf(asked, evidence, now);
+  if (evidence.length > 0 && !ctx.code) return { tests };
+  const now = evidence.length > 0 ? currentHashes(ctx.paths.root, await ctx.code!()) : undefined;
+  const verify = (asked: Unit): Verification => (now ? verificationOf(asked, evidence, now) : { state: "none" });
+  return { verification: verify(unit), tests: tests.map((test) => ({ ...test, verified: verify({ ...unit, tests: [test] }).state === "verified" })) };
 }
 
 async function requireCode(ctx: ReadContext, tool: string): Promise<CodeView> {
@@ -533,16 +546,10 @@ export async function callReadTool(ctx: ReadContext, name: string, args: Record<
     case "poetics_unit": {
       const unit = await resolveUnit(ctx, stringArg(args, "unit"));
       const history = optionalPositive(args, "history");
-      const verify = await verifier(ctx, unit);
       return {
         ...summarise(unit),
         lineage: unit.lineage ?? [],
-        ...(verify ? { verification: verify(unit) } : {}),
-        // verifiedAgainst is no longer used, so it is not passed on (ADR 0040).
-        tests: (unit.tests ?? []).map(({ verifiedAgainst: _unused, ...test }) => ({
-          ...test,
-          ...(verify ? { verified: verify({ ...unit, tests: [test] }).state === "verified" } : {}),
-        })),
+        ...(await testedState(ctx, unit)),
         dependencies: Object.keys(unit.versions.at(-1)!.deps ?? {}).map((uid) => brief(ctx.db, uid)),
         callers: dependentsOf(ctx.db, unit.uid).map((uid) => brief(ctx.db, uid)),
         ...(history === undefined ? {} : { history: unit.versions.map((version, seq) => ({ seq, ...version })).reverse().slice(0, history) }),

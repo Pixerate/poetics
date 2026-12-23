@@ -232,7 +232,7 @@ describe("poetics_status on reverted code", () => {
   });
 });
 
-describe("poetics_unit on recorded test runs (ADR 0040)", () => {
+describe("poetics_unit and context packs on recorded test runs (ADR 0040)", () => {
   const RUN = "01JB8K0000000000000000001A";
 
   /** Records a run of formatPrice's linked test against the code as it is. */
@@ -270,6 +270,28 @@ describe("poetics_unit on recorded test runs (ADR 0040)", () => {
     expect(await price(repo.ctx)).toMatchObject({ verification: { state: "failing", file: "src/price.test.ts", test: "works" }, tests: [{ verified: false }] });
   });
 
+  it("a pack says the same as poetics_unit when a run covers the unit, and counts it in its budget", async () => {
+    const repo = await project();
+    const before = await contextPack(repo.ctx, { unit: UID.price });
+    await record(repo, "passed");
+    const pack = await contextPack(repo.ctx, { unit: UID.price });
+    expect(pack).toMatchObject({ verification: { state: "verified", evidence: RUN }, tests: [{ file: "src/price.test.ts", via: "static", verified: true }] });
+    expect(pack.estimatedTokens).toBeGreaterThan(before.estimatedTokens);
+    await write(repo.root, "src/round.ts", FILES["src/round.ts"].replace("Math.round", "Math.floor"));
+    expect(await contextPack(repo.ctx, { unit: UID.price })).toMatchObject({ verification: { state: "stale" }, tests: [{ verified: false }] });
+  });
+
+  it("a pack says nothing of runs when none covers the unit, so it costs no tokens", async () => {
+    const repo = await project();
+    await record(repo, "passed");
+    const pack = await contextPack(repo.ctx, { unit: UID.round });
+    expect(pack).not.toHaveProperty("verification");
+    const unrun = await project();
+    const price = await contextPack(unrun.ctx, { unit: UID.price });
+    expect(price).not.toHaveProperty("verification");
+    expect(price.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
+  });
+
   it("leaves both out when there is a run but no code to compare it with", async () => {
     const repo = await project();
     await record(repo, "passed");
@@ -277,5 +299,8 @@ describe("poetics_unit on recorded test runs (ADR 0040)", () => {
     const unit = (await price(storeOnly)) as { tests: object[] };
     expect(unit).not.toHaveProperty("verification");
     expect(unit.tests).toEqual([{ file: "src/price.test.ts", via: "static" }]);
+    const pack = await contextPack(storeOnly, { unit: UID.price });
+    expect(pack).not.toHaveProperty("verification");
+    expect(pack.tests).toEqual(unit.tests);
   });
 });

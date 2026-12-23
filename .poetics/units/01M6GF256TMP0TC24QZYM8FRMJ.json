@@ -132,6 +132,33 @@
           "ref": "docs/decisions/0012-open-items-as-notes.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:21fa211d9a58a0160d8f285834cf60a0bada18067d094b6bccd5f936f0b13b2b",
+      "interfaceHash": "b3:03b103fd20bce8680a2351c0a366e154d61a547c49408955e0d0907115959faa",
+      "parent": "b3:bbb07e4b7b73b10210f3d53bc4edd0c3e001a7990e70e5eb04a00cdf817b2a4f",
+      "change": "interface",
+      "rationale": "An agent reads the pack before every change, so that is where it should see that a linked test already fails or that its last pass is out of date.",
+      "deps": {
+        "01MAJDN41YC32AS8308ARFWTJ9": "b3:da7980453b7cd6c6c6b95037984a50345de5a10be4e7e5c2fa631d6c078a82e9",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M73GMZSE6FXYRB3BEND7E9S9": "b3:aacad2e2dca5925286d5ead791c4117b266da80ebbc5f7c044f178becca42ea0",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5XDBC75MMR8696T4BHXT1FB": "b3:7d88d88c102f9f2563d74adff4670da467c8661e028d838eca4298e5d1387a6b",
+        "01M73GMZSFV71CJPJK2AKJ2W2R": "b3:61c406f8e970dde4af6cd70a2f49e0c6874faf6c267735f020a8f37279ebc66e",
+        "01M8J7M85K9BK2N3A0RHHF0725": "b3:23f5255124835fe7ec6cf00a802d931fdc4ecbb92a6a61a346c950dc8be3cf70"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "docs": "What an agent should read before changing a unit, trimmed to a token budget.",

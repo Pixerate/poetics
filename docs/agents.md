@@ -76,7 +76,9 @@ an ambiguous name is refused with its candidates.
   rationale, in that order, until the token budget (default 4000) is spent.
   It reports what it cut in `truncated`, keeping the first lines of code that
   does not fit, and lists under `missing` what it cannot show, such as code the
-  indexer cannot read yet.
+  indexer cannot read yet. When a recorded test run covers the unit, it adds the
+  `verification` and `verified` that `poetics_unit` gives; otherwise it leaves
+  both out, to save tokens.
 - `poetics_context_pack` with `issue` (`#12`, `owner/name#12` or an issue
   URL) picks the unit the issue most likely touches: one whose versions link
   it, then one a stack frame in the issue falls inside, one it names as code
