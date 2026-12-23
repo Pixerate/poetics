@@ -143,8 +143,8 @@ async function history(name: "log" | "why", args: readonly string[], io: Io, jso
   return 0;
 }
 
-// The day-one change check (ADR 0007): code against the store since a ref. The
-// indexer's unverified units, stale docs and unresolved edges join it later.
+// The change check (ADR 0007): code against the store since a ref, and changed units against the
+// recorded test runs (ADR 0040). Unresolved edges join it later.
 async function verify(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
   const [flag, since = "HEAD", ...extra] = args;
   if ((flag !== undefined && flag !== "--since") || (flag === "--since" && args[1] === undefined) || extra.length > 0) {

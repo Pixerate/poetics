@@ -1,0 +1,45 @@
+{
+  "uid": "01MAJDN41Y66TP25D4V89NFEMH",
+  "kind": "type",
+  "framework": "none",
+  "name": "CurrentHashes",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+      "interfaceHash": "b3:14f0fd22483f392b676e20751049ab3613cd5c852705881cbe3913d54d1b4fb0",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "What evidence is compared with, apart from the file system, so the verdict is tested without a repository.",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The hashes evidence is compared with: the code, test files and lockfile as they are now.",
+  "docsAgainst": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+  "tests": [
+    {
+      "file": "packages/cli/src/verification.test.ts",
+      "via": "static"
+    }
+  ]
+}

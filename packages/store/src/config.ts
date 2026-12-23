@@ -19,7 +19,8 @@ export interface PoeticsConfig extends Scope {
   store?: { layout?: "flat" | "sharded" };
   /** `backfill.draft.command`: what `poetics backfill --draft` runs to draft rationale; no model is named here (ADR 0017). */
   backfill?: { draft?: { command: readonly string[]; timeoutSeconds?: number } };
-  policy?: { coverage?: CoverageThresholds };
+  /** `requireEvidence`: `poetics verify` fails a changed unit with no fresh passing evidence (ADR 0040). */
+  policy?: { coverage?: CoverageThresholds; requireEvidence?: boolean };
 }
 
 export async function readConfig(root: string): Promise<PoeticsConfig> {

@@ -16,6 +16,8 @@ export type { AdaptedUnit, AdapterOptions, CodeAdapter, IndexReport, TextUnit } 
 export { adaptersFor, indexReport, indexWith, readTextsWith, readsAny } from "./adapters.ts";
 export type { CodeView } from "./code.ts";
 export { closureHashesOf, codeView, joinCode } from "./code.ts";
+export type { CurrentHashes, Verification } from "./verification.ts";
+export { currentHashes, isStale, linkCovers, readEvidence, verificationOf } from "./verification.ts";
 export { AdapterError } from "./command-adapter.ts";
 export type { Drift, DriftFinding, DriftKind } from "./drift.ts";
 export { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";

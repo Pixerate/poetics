@@ -148,6 +148,28 @@
         "model": "claude-opus-5-5",
         "reviewed": false
       }
+    },
+    {
+      "contentHash": "b3:150b3fe07eedb815e418e816d3b21788169284b3db911a43ae21dc726551e5d3",
+      "interfaceHash": "b3:c8636b7cdd31530fd3c2a25e29c9c5e2d8735805e5c338de6e0c9753a2d0e970",
+      "parent": "b3:62e4d9336babe7bb615c3bbd85b58eeac8b24aa78fcd50a1105e55453692edbe",
+      "change": "interface",
+      "rationale": "Adds stale-evidence: only the code can show that a dependency, test file or lockfile changed since a run, so the store check cannot report it.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
     }
   ],
   "tests": [

@@ -163,7 +163,13 @@ describe("note schema", () => {
   });
 });
 
-describe("config coverage policy", () => {
+describe("config policy", () => {
+  it("accepts requireEvidence as a boolean only", () => {
+    const withPolicy = (requireEvidence: unknown) => ({ ...defaultConfig(), policy: { requireEvidence } });
+    expect(validator.config(withPolicy(true)).valid).toBe(true);
+    expect(validator.config(withPolicy("yes")).valid).toBe(false);
+  });
+
   it("accepts ratios between 0 and 1 and rejects others", () => {
     const withCoverage = (coverage: object) => ({ ...defaultConfig(), policy: { coverage } });
     expect(validator.config(withCoverage({ tracked: 1, tested: 0.75 })).valid).toBe(true);

@@ -29,10 +29,38 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:fbd6511b0a4222e91e7b5c7cf54e0f51d3a16dff454718cb9a97b97ae79c4ca5",
+      "interfaceHash": "b3:c3d28a981d98d0c8ceb2783ad266187822d89def2c7ee445e08770b5b5ebb45c",
+      "parent": "b3:2bc4486a088071481214d2978ab4306eb2c741836a8390c39500c9a0d996badb",
+      "change": "behaviour",
+      "rationale": "Uses the same link rule as poetics verify, so the two cannot disagree. A file that did not load now counts against units linked to a test in it by name, whose failure was not recorded before.",
+      "deps": {
+        "01MAJDN41YTTPS037ZSX06GSHB": "b3:032fa28a941a9efd957fabb63887d00424b71a4a9cd98886cff328e03fdaea05",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01MAJBNT8STZA1XKPZMWRTEFFQ": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
     }
   ],
-  "docs": "The live units linked to a test that ran: one in a linked file, by name when the link names it.",
-  "docsAgainst": "b3:2bc4486a088071481214d2978ab4306eb2c741836a8390c39500c9a0d996badb",
+  "docs": "The live units linked to a test that ran, by the same rule poetics verify reads the results with.",
+  "docsAgainst": "b3:fbd6511b0a4222e91e7b5c7cf54e0f51d3a16dff454718cb9a97b97ae79c4ca5",
   "tests": [
     {
       "file": "packages/testlink/src/outcomes.test.ts",

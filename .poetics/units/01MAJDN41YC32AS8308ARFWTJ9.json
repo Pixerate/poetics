@@ -1,0 +1,38 @@
+{
+  "uid": "01MAJDN41YC32AS8308ARFWTJ9",
+  "kind": "type",
+  "framework": "none",
+  "name": "Verification",
+  "location": {
+    "file": "packages/cli/src/verification.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:da7980453b7cd6c6c6b95037984a50345de5a10be4e7e5c2fa631d6c078a82e9",
+      "interfaceHash": "b3:148f583603550b414cfe289fde2bf0673e06a73b3786ea16f31527c54e71bf97",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Says why a unit is not verified as well as whether, so verify's message can name the failing test or what changed.",
+      "deps": {
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        },
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What the recorded runs say about a unit. `changed` says what differs from the newest run that covered it.",
+  "docsAgainst": "b3:da7980453b7cd6c6c6b95037984a50345de5a10be4e7e5c2fa631d6c078a82e9"
+}

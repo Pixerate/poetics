@@ -56,7 +56,9 @@ POETICS_AGENT=claude-code pnpm test:evidence packages/store
   unit is linked to a test that ran. Watch mode is never recorded. The run's own
   exit code never changes.
 
-Evidence is not needed for a pull request yet, since nothing reads it.
+`poetics verify` accepts a fresh pass in place of a changed test, and reports a
+recorded failure ([Evidence](checks-and-coverage.md#evidence)). This repository
+does not require evidence, so a pull request does not need any.
 
 ## Type checks
 

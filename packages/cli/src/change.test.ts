@@ -1,10 +1,11 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { REMOVED_CONTENT_HASH, gitBlobHash } from "@poetics/core";
-import type { Unit } from "@poetics/core";
+import { REMOVED_CONTENT_HASH, fileHash, gitBlobHash } from "@poetics/core";
+import type { TestOutcome, Unit } from "@poetics/core";
 import { checkChange } from "./change.ts";
 import { declarationsIn } from "./declarations.ts";
+import { currentHashes } from "./verification.ts";
 import { FN_A, SCOPE, makeGitRepo, runGit, unitFor, write, writeUnitFile } from "./test-helpers.ts";
 
 const UID = "01JB8K0000000000000000000A";
@@ -68,6 +69,103 @@ describe("checkChange", () => {
     expect(report.findings[0]!.message).toBe(
       'a: behaviour change but the unit has no linked tests; write a test beside it that names it (src/a.test.ts) and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit\'s tests, "via": "explicit")',
     );
+  });
+
+  describe("with test evidence (ADR 0040)", () => {
+    const RUN = "01JB8K0000000000000000001A";
+    const EVIDENCE = `.poetics/evidence/${RUN}.json`;
+    const REQUIRED = { ...SCOPE, policy: { requireEvidence: true } };
+
+    /** `a` calls `b`; `a` has a recorded behaviour change, and its linked test did not change. */
+    async function changedRepo(): Promise<{ root: string; units: Unit[] }> {
+      const root = await makeGitRepo(UID);
+      const B = "export function b() {\n  return 2;\n}";
+      const A = "export function a() {\n  return b();\n}";
+      const b = unitFor(UID_B, "b", B, { location: { file: "src/b.ts" }, tests: [] });
+      await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], ...SCOPE }));
+      await write(root, "pnpm-lock.yaml", "lock\n");
+      await write(root, "src/b.ts", `${B}\n`);
+      await writeUnitFile(root, b);
+      runGit(root, "add", "-A");
+      runGit(root, "commit", "-q", "-m", "b");
+      await write(root, "src/a.ts", `import { b } from "./b.ts";\n${A}\n`);
+      const a = appendVersion(unitFor(UID, "a", FN_A), A);
+      await writeUnitFile(root, a);
+      return { root, units: [a, b] };
+    }
+
+    /** Records a run of the linked test against the code as it is. */
+    async function record({ root, units }: { root: string; units: Unit[] }, outcome: TestOutcome): Promise<void> {
+      const now = await currentHashes(root, units);
+      const evidence = {
+        id: RUN,
+        actor: { kind: "human" },
+        runner: { name: "vitest", version: "5.0.0" },
+        runtime: { name: "node", version: "24.15.0" },
+        lockfile: { file: "pnpm-lock.yaml", hash: now.fileHashOf("pnpm-lock.yaml") },
+        testFiles: [{ file: "src/a.test.ts", hash: now.fileHashOf("src/a.test.ts"), tests: [{ name: "works", outcome }] }],
+        units: { [UID]: { contentHash: units[0]!.versions.at(-1)!.contentHash.replace(/^git:.*/, fileHash("a")), closureHash: now.closures.get(UID) } },
+      };
+      await write(root, EVIDENCE, JSON.stringify(evidence));
+    }
+
+    it("accepts a fresh pass in place of a changed test, with and without requireEvidence", async () => {
+      const repo = await changedRepo();
+      expect(kinds(await checkChange(repo.root, "HEAD", SCOPE))).toEqual(["warning:unverified"]);
+      await record(repo, "passed");
+      expect((await checkChange(repo.root, "HEAD", SCOPE)).findings).toEqual([]);
+      expect((await checkChange(repo.root, "HEAD", REQUIRED)).findings).toEqual([]);
+    });
+
+    it("asks again once something the unit calls has changed", async () => {
+      const repo = await changedRepo();
+      await record(repo, "passed");
+      await write(repo.root, "src/b.ts", "export function b() {\n  return 3;\n}\n");
+      const report = await checkChange(repo.root, "HEAD", SCOPE);
+      const finding = report.findings.find((f) => f.kind === "unverified");
+      expect(finding).toMatchObject({ severity: "warning" });
+      expect(finding!.message).toContain("the last recorded run is out of date (its code or code it depends on changed since)");
+    });
+
+    it("warns of a recorded failure even when the linked test changed", async () => {
+      const repo = await changedRepo();
+      await write(repo.root, "src/a.test.ts", "// updated\n");
+      expect((await checkChange(repo.root, "HEAD", SCOPE)).findings).toEqual([]);
+      await record(repo, "failed");
+      const report = await checkChange(repo.root, "HEAD", SCOPE);
+      expect(kinds(report)).toEqual(["warning:unverified"]);
+      expect(report.findings[0]!.message).toContain(`"works" in src/a.test.ts failed against this code (${EVIDENCE})`);
+    });
+
+    it("is an error under requireEvidence, which a changed test does not clear", async () => {
+      const { root } = await changedRepo();
+      await write(root, "src/a.test.ts", "// updated\n");
+      const report = await checkChange(root, "HEAD", REQUIRED);
+      expect(kinds(report)).toEqual(["error:unverified"]);
+      expect(report.findings[0]!.message).toMatch(/no recorded run covers it, and policy\.requireEvidence is set; record a passing run/);
+    });
+
+    it("does not ask for evidence for a unit whose code was changed and then removed", async () => {
+      const root = await makeGitRepo(UID);
+      await rm(join(root, "src", "a.ts"));
+      const unit = appendVersion(unitFor(UID, "a", FN_A), FN_A2);
+      await writeUnitFile(root, appendVersion(unit, "", { contentHash: REMOVED_CONTENT_HASH, change: "removed", rationale: "Folded into b" }));
+      expect((await checkChange(root, "HEAD", REQUIRED)).findings).toEqual([]);
+    });
+
+    it("warns about evidence that only a changed test file or lockfile made stale", async () => {
+      const { root, units } = await changedRepo();
+      const { contentHash } = declarationsIn("src/a.ts", "export function a() {\n  return b();\n}")[0]!;
+      units[0]!.versions.at(-1)!.contentHash = contentHash;
+      delete units[0]!.versions.at(-1)!.provisional;
+      await writeUnitFile(root, units[0]!);
+      await record({ root, units }, "passed");
+      expect((await checkChange(root, "HEAD", SCOPE)).findings).toEqual([]);
+      await write(root, "pnpm-lock.yaml", "newer\n");
+      const report = await checkChange(root, "HEAD", SCOPE);
+      expect(kinds(report)).toEqual(["warning:unverified", "warning:stale-evidence"]);
+      expect(report.findings[1]!.file).toBe(EVIDENCE);
+    });
   });
 
   it("flags new exports without units, including in new files", async () => {

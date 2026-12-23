@@ -169,8 +169,8 @@ A recorded test run is **evidence**: one JSON file in `.poetics/evidence/`,
 saying which tests passed or failed against which code
 ([ADR 0040](decisions/0040-test-evidence.md)). The Vitest
 reporter in `@poetics/testlink` writes them (see
-[Recording evidence](testing.md#recording-evidence)); `poetics verify` does not
-ask for them yet.
+[Recording evidence](testing.md#recording-evidence)), and `poetics verify` reads
+them ([Change checks](checks-and-coverage.md#evidence)).
 
 | Field | Notes |
 | --- | --- |
@@ -194,8 +194,9 @@ more.
 `checkStore` validates each file's schema, that its id matches its filename and
 is used once, and that no test file is listed twice. It **warns** that evidence
 is stale when none of its units' latest versions has the `contentHash` it
-recorded, including units that were removed or are not in the store. Staleness
-through a dependency, the test file or the lockfile is not checked yet.
+recorded, including units that were removed or are not in the store. `poetics verify`
+also warns when a dependency, the test file or the lockfile changed, which only
+the code can show.
 
 ## The SQLite index
 
