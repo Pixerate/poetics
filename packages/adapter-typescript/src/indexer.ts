@@ -58,6 +58,8 @@ export interface IndexedUnit {
 /** Indexed units plus how many files came from the cache and how many the checker indexed. */
 export interface IndexResult {
   units: IndexedUnit[];
+  /** The project files each file imports, re-exports from or refers to, by path, for the files in scope and all they lead to. */
+  imports: ReadonlyMap<string, readonly string[]>;
   /** Files answered from the cache, and files the checker indexed. */
   stats: { cached: number; indexed: number };
 }
@@ -130,7 +132,7 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
   return {
     index(files = options.files) {
       const scope = [...new Set(files)];
-      const { keys, facts } = fileKeys(scope, root, (path) => sources.code(path), resolveImport, relativeTo, cache.facts);
+      const { keys, facts, imports } = fileKeys(scope, root, (path) => sources.code(path), resolveImport, relativeTo, cache.facts);
       const misses = scope.filter((file) => cache.files[file]?.key !== keys.get(file));
       const next: Record<string, CachedFile> = {};
 
@@ -171,6 +173,7 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
       if (options.cacheFile) writeCache(options.cacheFile, cache);
       return {
         units: scope.flatMap((file) => next[file]!.units),
+        imports,
         stats: { cached: scope.length - misses.length, indexed: misses.length },
       };
     },
@@ -324,11 +327,12 @@ function fileKeys(
   resolveImport: ImportResolver,
   relativeTo: (path: string) => string,
   known: Record<string, FileFacts> = {},
-): { keys: Map<string, Hash>; facts: Record<string, FileFacts> } {
+): { keys: Map<string, Hash>; facts: Record<string, FileFacts>; imports: Map<string, string[]> } {
   const inScope = new Set(scope);
   const own = new Map<string, Hash>();
   const facts: Record<string, FileFacts> = {};
   const edges: Edge[] = [];
+  const imports = new Map<string, string[]>();
   const queue = [...scope];
   for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
     if (own.has(file)) continue;
@@ -339,6 +343,7 @@ function fileKeys(
     const cached = known[file];
     const found: FileFacts = cached?.own === hash ? cached : { own: hash, imports: ts.preProcessFile(codeAt(path), true, true).importedFiles.map((imported) => imported.fileName) };
     facts[file] = found;
+    imports.set(file, []);
     for (const fileName of found.imports) {
       const resolved = resolveImport(fileName, path).resolvedModule;
       // Packages are covered by the lockfile in the cache's environment.
@@ -349,10 +354,11 @@ function fileKeys(
       const target = relativeTo(real);
       if (target.startsWith("../") || isAbsolute(target)) continue;
       edges.push({ from: file, to: target, kind: "references-type" });
+      imports.get(file)!.push(target);
       queue.push(target);
     }
   }
-  return { keys: computeClosureHashes(createGraph(edges), own), facts };
+  return { keys: computeClosureHashes(createGraph(edges), own), facts, imports };
 }
 
 /** Whether a file can change other files' types without being imported. Erring towards true only costs a file read. */

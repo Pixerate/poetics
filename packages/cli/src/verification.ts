@@ -71,7 +71,7 @@ export function verificationOf(unit: Unit, evidence: readonly Evidence[], now: C
 /** What a run rests on, for one unit, that differs now, in words for a message. The test files are the caller's to compare. */
 function changedSince(run: Evidence, uid: Uid, now: CurrentHashes): string[] {
   return [
-    ...(now.closures.get(uid) === run.units[uid]?.closureHash ? [] : ["its code or code it depends on"]),
+    ...(now.closures.get(uid) === run.units[uid]?.closureHash ? [] : ["its code or code it may depend on"]),
     ...(now.fileHashOf(run.lockfile.file) === run.lockfile.hash ? [] : [run.lockfile.file]),
   ];
 }
@@ -113,7 +113,7 @@ export async function readEvidenceRuns(root: string, dir?: string): Promise<{ ru
 }
 
 /** The working tree's hashes: closures from `view`, which must hold all the code in scope, and files read as asked for. */
-export function currentHashes(root: string, view: Pick<CodeView, "byUid" | "graph">): CurrentHashes {
+export function currentHashes(root: string, view: Pick<CodeView, "byUid" | "untracked" | "outside">): CurrentHashes {
   const closures = closureHashesOf(view);
   const files = new Map<string, Hash | undefined>();
   return {

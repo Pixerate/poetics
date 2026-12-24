@@ -1,0 +1,40 @@
+{
+  "uid": "01MAM6J1NW0NSX6B6V9DTZG8ZH",
+  "kind": "function",
+  "framework": "none",
+  "name": "restOf",
+  "location": {
+    "file": "packages/cli/src/rest.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d45d37193ca2fadd64630a8849f1129aa65c88f7b40b4beedf03f573ae5f8517",
+      "interfaceHash": "b3:a4c1db9a697c865b42063afa5db7ee894d25328d140504ab37f58da26ec00f63",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Moved out of testing.ts unchanged but for the imports and re-exports it now reports, so poetics test and evidence agree on what is outside a unit.",
+      "deps": {
+        "01MAM6J1NWZ4HC7V8SA2HMRMR3": "b3:6a06ffa0ab1967814dd908291261a6e89461aabcc16a97d4c1786fe1c81875f8"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A file's top-level code outside its units, without comments, its imports, and the names that code exports.",
+  "docsAgainst": "b3:d45d37193ca2fadd64630a8849f1129aa65c88f7b40b4beedf03f573ae5f8517",
+  "tests": [
+    {
+      "file": "packages/cli/src/rest.test.ts",
+      "via": "static"
+    }
+  ]
+}

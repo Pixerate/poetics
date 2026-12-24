@@ -259,7 +259,7 @@ describe("poetics_unit and context packs on recorded test runs (ADR 0040)", () =
     expect(await price(repo.ctx)).toMatchObject({ verification: { state: "verified", evidence: RUN }, tests: [{ file: "src/price.test.ts", verified: true }] });
     await write(repo.root, "src/round.ts", FILES["src/round.ts"].replace("Math.round", "Math.floor"));
     expect(await price(repo.ctx)).toMatchObject({
-      verification: { state: "stale", evidence: RUN, changed: ["its code or code it depends on"] },
+      verification: { state: "stale", evidence: RUN, changed: ["its code or code it may depend on"] },
       tests: [{ verified: false }],
     });
   });

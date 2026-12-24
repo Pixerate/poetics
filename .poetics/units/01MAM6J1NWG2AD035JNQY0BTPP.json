@@ -1,0 +1,37 @@
+{
+  "uid": "01MAM6J1NWG2AD035JNQY0BTPP",
+  "kind": "function",
+  "framework": "none",
+  "name": "hasModuleScript",
+  "location": {
+    "file": "packages/cli/src/rest.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:48e419301902ac9525b98fa9b5f78f75d3b38d53f89950d19443af88b2011485",
+      "interfaceHash": "b3:b9bc935ac2d1d4597c0f7ba6f41d4edf33491d22b85aa909e3662aa1cdc99bbf",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Named and shared, since both poetics test and evidence treat a module script's exports as code nothing tracks.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a Svelte component has a module script, whose exports are not all units.",
+  "docsAgainst": "b3:48e419301902ac9525b98fa9b5f78f75d3b38d53f89950d19443af88b2011485",
+  "tests": [
+    {
+      "file": "packages/cli/src/rest.test.ts",
+      "via": "static"
+    }
+  ]
+}

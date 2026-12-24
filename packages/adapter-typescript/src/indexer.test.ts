@@ -41,6 +41,15 @@ describe("createTypeScriptIndexer", () => {
     expect(second.units).toEqual(first.units);
   });
 
+  it("gives what each file imports, cached or not, out of scope included and packages left out", () => {
+    const { root, options } = setup();
+    writeFiles(root, { "src/index.ts": `import "node:fs";\nexport * from "./cart.ts";\nexport { x } from "../lib/x.ts";`, "lib/x.ts": "export const x = 1;" });
+    const scope = { ...options, files: [...options.files, "src/index.ts"] };
+    const imports = createTypeScriptIndexer(scope).index().imports;
+    expect(Object.fromEntries(imports)).toEqual({ "src/price.ts": [], "src/cart.ts": ["src/price.ts"], "src/other.ts": [], "src/index.ts": ["src/cart.ts", "lib/x.ts"], "lib/x.ts": [] });
+    expect(createTypeScriptIndexer(scope).index().imports).toEqual(imports);
+  });
+
   it("re-indexes a changed file and every file that imports it, and nothing else", () => {
     const { root, options } = setup();
     const indexer = createTypeScriptIndexer(options);

@@ -135,9 +135,41 @@
           "ref": "packages/mcp/src/code.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:cc9dbac9eee6aa3814e3cf5822e25b3531f1d45040223bb0b1cf02e4d0dd6443",
+      "interfaceHash": "b3:34626052a10f468720dd8992533a718e816f0ec049ee963785053b367ec6f5f6",
+      "parent": "b3:d8ad4299dfe79172830594283318d7204cbc389d4cfb9b1125dfbac8c4ccab46",
+      "change": "interface",
+      "rationale": "Takes the files and imports as optional arguments, so callers that do not ask about code outside units need not supply them.",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e",
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:de09e25b3548c22b1b7ec8225f41ca0b9f309cf152932657131dbb98c440c113",
+        "01MAM6J1NVNAQBM6DW97MYHJEM": "b3:002d8105c748d0f1607e6ea59ca7cc7db561386cf740119bb9c893a8d62fa75f",
+        "01MAM6J1NWG2AD035JNQY0BTPP": "b3:48e419301902ac9525b98fa9b5f78f75d3b38d53f89950d19443af88b2011485",
+        "01MAM6J1NW0NSX6B6V9DTZG8ZH": "b3:d45d37193ca2fadd64630a8849f1129aa65c88f7b40b4beedf03f573ae5f8517",
+        "01MAM6J1NWHK859KZVQ0PA6FVC": "b3:76b2b2b92e3aaf0e84d3d59ed5993d5464b23338e0c83f4e2fbc70659008ac23",
+        "01M5XDBC6KV4WZMBADBFYS66YD": "b3:85ec638d0ef9f019cb755dc43fc4ce408106c46ab8ada0021c35b95ecf188ae6",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC7D919DJAQFQC6GE30F": "b3:a0ff25e3efd4a20759df67077af40f211c5513827c9a229ebc565a9738344831",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397",
+        "01M5XDBC7EB3WHRXAKNND6J4TH": "b3:541e7993b529f5583246a5563d031462fdb3351f6e0871bcb0be8230076abfbb"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
-  "docs": "The join itself, apart from the file system, so it can be tested on its own.",
+  "docs": "The join itself, apart from the file system, so it can be tested on its own. `files` are those to look for code outside units in, and `imports` what each imports.",
   "tests": [
     {
       "file": "packages/mcp/src/code.test.ts",
@@ -149,5 +181,6 @@
       "kind": "move",
       "from": "packages/mcp/src/code.ts"
     }
-  ]
+  ],
+  "docsAgainst": "b3:cc9dbac9eee6aa3814e3cf5822e25b3531f1d45040223bb0b1cf02e4d0dd6443"
 }

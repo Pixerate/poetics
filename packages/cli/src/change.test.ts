@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REMOVED_CONTENT_HASH, fileHash, gitBlobHash } from "@poetics/core";
@@ -125,7 +125,15 @@ describe("checkChange", () => {
       const report = await checkChange(repo.root, "HEAD", SCOPE);
       const finding = report.findings.find((f) => f.kind === "unverified");
       expect(finding).toMatchObject({ severity: "warning" });
-      expect(finding!.message).toContain("the last recorded run is out of date (its code or code it depends on changed since)");
+      expect(finding!.message).toContain("the last recorded run is out of date (its code or code it may depend on changed since)");
+    });
+
+    it("asks again once private code beside the unit has changed", async () => {
+      const repo = await changedRepo();
+      await record(repo, "passed");
+      expect((await checkChange(repo.root, "HEAD", SCOPE)).findings).toEqual([]);
+      await write(repo.root, "src/a.ts", `const RATE = 2;\n${await readFile(join(repo.root, "src/a.ts"), "utf8")}`);
+      expect((await checkChange(repo.root, "HEAD", REQUIRED)).findings.map((f) => f.kind)).toContain("unverified");
     });
 
     it("warns of a recorded failure even when the linked test changed", async () => {

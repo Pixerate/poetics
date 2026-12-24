@@ -51,5 +51,6 @@ new record here.
 | [0042](0042-which-tests-a-change-needs.md) | `poetics test` runs the linked tests a change reaches, or everything when it cannot tell | Accepted |
 | [0043](0043-what-ci-re-checks.md) | CI trusts a recorded pass only on exactly the same files, and runs whatever is not recorded | Accepted |
 | [0044](0044-what-the-pre-push-hook-checks.md) | The pre-push hook checks the checked-out commit, and never installs itself over another | Accepted |
+| [0045](0045-evidence-covers-code-with-no-unit.md) | A recorded run goes stale when code with no unit that the unit may use changes | Accepted |
 
 New records copy [`template.md`](template.md).

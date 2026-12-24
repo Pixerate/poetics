@@ -3,7 +3,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import ts from "typescript";
 import { impactOf, isRemoved } from "@poetics/core";
 import type { Uid } from "@poetics/core";
 import { createMatcher, isParseable, parseUnit, readUnitFiles, storePaths, typescriptReads } from "@poetics/store";
@@ -11,6 +10,7 @@ import type { PoeticsConfig } from "@poetics/store";
 import { codeView } from "./code.ts";
 import { declarationsOf } from "./declarations.ts";
 import { changesSince, showAt } from "./git.ts";
+import { hasModuleScript, restOf } from "./rest.ts";
 import { affectsNoTest, isTestFile } from "./tree.ts";
 
 /** The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty. */
@@ -104,35 +104,12 @@ export async function planTests(root: string, since: string, config: PoeticsConf
  * using an import are in this file, and the indexer follows re-exports. `units` are the units' names in either text.
  */
 export function outsideUnits(file: string, before: string, after: string, units: ReadonlySet<string>): string | undefined {
-  if (file.endsWith(".svelte")) return /<script[^>]*\bmodule\b/.test(before + after) ? "a module script's exports are not all units" : undefined;
+  if (file.endsWith(".svelte")) return hasModuleScript(before) || hasModuleScript(after) ? "a module script's exports are not all units" : undefined;
   const [was, is] = [before, after].map((text) => restOf(file, text, units));
   if (was!.text === is!.text) return undefined;
   const exported = [...new Set([...was!.exported, ...is!.exported])];
   if (exported.length > 0) return `it exports ${nameList(exported)}, which ${exported.length === 1 ? "is not a unit" : "are not units"}, and code outside its units changed`;
   return units.size === 0 ? "it has no units" : undefined;
-}
-
-/** A file's top-level code outside its units, without comments, and the names that code exports. */
-function restOf(file: string, text: string, units: ReadonlySet<string>): { text: string; exported: string[] } {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-  const printer = ts.createPrinter({ removeComments: true });
-  const rest: string[] = [];
-  const exported: string[] = [];
-  for (const statement of source.statements) {
-    if (ts.isImportDeclaration(statement) || (ts.isExportDeclaration(statement) && statement.moduleSpecifier)) continue;
-    const names = ts.isVariableStatement(statement)
-      ? statement.declarationList.declarations.map((declaration) => declaration.name.getText(source))
-      : [ts.isExportAssignment(statement) ? "default" : ((statement as { name?: ts.Node }).name?.getText(source) ?? "default")];
-    const isExport = ts.isExportAssignment(statement) || (ts.canHaveModifiers(statement) && ts.getModifiers(statement)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) === true);
-    if (isExport && names.every((name) => units.has(name))) continue;
-    if (isExport) exported.push(...names.filter((name) => !units.has(name)));
-    // `export { a, b as c }` of this file's own declarations.
-    if (ts.isExportDeclaration(statement) && statement.exportClause && ts.isNamedExports(statement.exportClause)) {
-      exported.push(...statement.exportClause.elements.map((e) => (e.propertyName ?? e.name).getText(source)).filter((name) => !units.has(name)));
-    }
-    rest.push(printer.printNode(ts.EmitHint.Unspecified, statement, source));
-  }
-  return { text: rest.join("\n"), exported };
 }
 
 function nameList(names: readonly string[]): string {

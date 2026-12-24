@@ -91,6 +91,30 @@
           "ref": "packages/mcp/src/code.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:de09e25b3548c22b1b7ec8225f41ca0b9f309cf152932657131dbb98c440c113",
+      "interfaceHash": "b3:7ded8e3ab2ee0a21d235cb458fde1bbd7b74443c25ea2f682813957385505809",
+      "parent": "b3:e7fb52af7754f145e508a3d973695fb639db9df0a27e2175178fd4456e942cc3",
+      "change": "interface",
+      "rationale": "Offers the code in no unit, computed only when asked for: just evidence needs it, and it means parsing every file again.",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e",
+        "01MAM6J1NVNAQBM6DW97MYHJEM": "b3:002d8105c748d0f1607e6ea59ca7cc7db561386cf740119bb9c893a8d62fa75f",
+        "01M5XDBC6HVMJWYFKK186EKB7F": "b3:e4a9b9957f43a652cdbb457103579606bb032196fa54611cc28d5fbe91e9c1a5",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
   "docs": "Indexed code joined to the store: units by uid, the graph, untracked code and missing units.",

@@ -56,7 +56,7 @@ describe("verificationOf", () => {
 
   it("is stale when the closure, the test file or the lockfile has changed, and says which", () => {
     const state = (change: Parameters<typeof run>[2]) => verificationOf(unit(), [run(RUN_1, [["works", "passed"]], change)], NOW);
-    expect(state({ closure: "old" })).toEqual({ state: "stale", evidence: RUN_1, changed: ["its code or code it depends on"] });
+    expect(state({ closure: "old" })).toEqual({ state: "stale", evidence: RUN_1, changed: ["its code or code it may depend on"] });
     expect(state({ test: "old" })).toEqual({ state: "stale", evidence: RUN_1, changed: [TEST] });
     expect(state({ lockfile: "old" })).toEqual({ state: "stale", evidence: RUN_1, changed: ["pnpm-lock.yaml"] });
   });

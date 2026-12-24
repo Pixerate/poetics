@@ -1,0 +1,31 @@
+{
+  "uid": "01MAM6J1NVNAQBM6DW97MYHJEM",
+  "kind": "type",
+  "framework": "none",
+  "name": "Outside",
+  "location": {
+    "file": "packages/cli/src/code.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:002d8105c748d0f1607e6ea59ca7cc7db561386cf740119bb9c893a8d62fa75f",
+      "interfaceHash": "b3:d715ff71006909fc2d97d71b6170a2647d0bff17830fc90ee741ba8d7c59c7cb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keeps a file's own private code apart from what it can import. Counting every file's exports against every unit made all of them stale in 12 of 21 merges here.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The code in no unit that a file's units may use.",
+  "docsAgainst": "b3:002d8105c748d0f1607e6ea59ca7cc7db561386cf740119bb9c893a8d62fa75f"
+}
