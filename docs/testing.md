@@ -58,6 +58,37 @@ its last arguments:
 default. Add `"--reporter=default", "--reporter=@poetics/testlink"` to the command to
 record each run as evidence.
 
+## Checking a push
+
+A pre-push hook runs `poetics verify` and the affected tests before anything leaves
+your machine:
+
+```bash
+npx poetics hook install --write
+```
+
+It compares your commit with the remote's default branch, and stops the push when the
+change is not recorded or a test fails. Tests already known to pass on exactly these
+files are not run again. To skip it once, use `git push --no-verify`.
+
+- **If you have a pre-push hook already,** or a hook manager such as Husky, nothing is
+  written. Add the line it prints to your own hook. A manager must pass on standard
+  input (in Lefthook, `use_stdin: true`).
+- **Only the checked-out commit is checked,** using the files in your working tree. It
+  says so when you push another branch or have uncommitted files.
+- **It cannot add recorded runs to the push.** It says when some are not committed, and
+  stops the push if `policy.requireEvidence` is set.
+
+In this repository, where the CLI runs from source, write the hook yourself. Put this in
+`.git/hooks/pre-push` and make it executable:
+
+```sh
+#!/bin/sh
+exec pnpm --silent poetics hook pre-push "$@"
+```
+
+See [ADR 0044](decisions/0044-what-the-pre-push-hook-checks.md).
+
 ## Recording evidence
 
 `@poetics/testlink` is a Vitest reporter that records a run as

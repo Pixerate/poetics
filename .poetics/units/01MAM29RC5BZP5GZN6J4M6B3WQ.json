@@ -1,0 +1,45 @@
+{
+  "uid": "01MAM29RC5BZP5GZN6J4M6B3WQ",
+  "kind": "function",
+  "framework": "none",
+  "name": "testsForPush",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:5dc8d44768ce389be0a03c3b54db1ffd56e28c95093c4c6b1415b40a566c623b",
+      "interfaceHash": "b3:11643c8831f25371bf46558c0837f9058a820f2be8904e4e839bb27f956dddea",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A hook that repeats tests just run gets skipped, so it leaves out what passed on exactly these files.",
+      "deps": {
+        "01MAM29RC42QHW5586BSQFW2KB": "b3:9899102b466cba9bd03e1d64a464ca1b24a51c5fdc7e620dfbb424cf2bc46ea5",
+        "01MAKZS50RJ2Z34XTAKQXT0KHA": "b3:2c2283774dc8878d71e39b54dfd370e9bcdc6a4f6a33a88c4d66845609b9022c",
+        "01MAKZS50SR82PS821QT9V3M7K": "b3:80fcecc9b5e8fd99f2b70b21bfb4d521240d03e170a410af3910242cb93e7d7f",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Leaves out tests that a recorded run, or the last push from here, shows passing on exactly these files.",
+  "docsAgainst": "b3:5dc8d44768ce389be0a03c3b54db1ffd56e28c95093c4c6b1415b40a566c623b",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "uid": "01MAM29RC5783524XBSWXYT8BG",
+  "kind": "function",
+  "framework": "none",
+  "name": "leaveHookEnvironment",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:3d8aecf9647dde559b96ffe26d0a97e6b55874fdc5bc1a092ec08e7fb42327f2",
+      "interfaceHash": "b3:e8a11299de8c09666cff71f2805e6deddbcde9c586b42710ff8fba6c710bb9f2",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Git sets GIT_DIR for a push from a worktree, and tests that run git in throwaway repositories would then write to the real one.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Drops what git tells a hook about its repository. Left in place, a test that runs git in a repository of\nits own would write to this one instead: git sets GIT_DIR when pushing from a worktree.",
+  "docsAgainst": "b3:3d8aecf9647dde559b96ffe26d0a97e6b55874fdc5bc1a092ec08e7fb42327f2",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

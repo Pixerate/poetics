@@ -1,0 +1,41 @@
+{
+  "uid": "01MAM29RC5SPHDNN2HKNG0H55F",
+  "kind": "function",
+  "framework": "none",
+  "name": "rememberPass",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:08ad3bc3cfd864c6adaa3a837be7d245ba8f5f5ebda257dcdeed03563c987290",
+      "interfaceHash": "b3:06269a305029ac6639ec2a7403965acacb9d6c03a165be32399fa140329dbeb5",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Recorded evidence cannot show that a whole suite ran, and not every project records any. This stays on the machine, where nobody else relies on it.",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Remembers, on this machine only, that the tests a change since `base` needs passed on these files.",
+  "docsAgainst": "b3:08ad3bc3cfd864c6adaa3a837be7d245ba8f5f5ebda257dcdeed03563c987290",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

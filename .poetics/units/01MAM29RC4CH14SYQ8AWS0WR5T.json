@@ -1,0 +1,37 @@
+{
+  "uid": "01MAM29RC4CH14SYQ8AWS0WR5T",
+  "kind": "type",
+  "framework": "none",
+  "name": "HookPlan",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:bbc7ad390a4747d048437ee11c10fb0e7258dae0a39cb200d4250dd2baf174d2",
+      "interfaceHash": "b3:b8d915d8d86b8b52c674b3df2c5ddcaac812b33b0d9c673a971dc339e082d747",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Tells our own hook, which may be updated, from anyone else's, which must not be touched.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The hook file to install, or why it cannot be.",
+  "docsAgainst": "b3:bbc7ad390a4747d048437ee11c10fb0e7258dae0a39cb200d4250dd2baf174d2",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "uid": "01MAM29RC5BVKMRYYT2M8QC9Z9",
+  "kind": "function",
+  "framework": "none",
+  "name": "planPush",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:4b917e149c07acb9fe11bde2643ac4152c1beaeef956dc2923fecb797b0464b6",
+      "interfaceHash": "b3:1fba99b48d1b37c2b13f957e9fcc824d9aed5721f52c63683b94f9c90281ef40",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Compares with the remote's default branch, as CI does, and refuses to judge a commit that is not checked out, since the tests run on the files here.",
+      "deps": {
+        "01MAM29RC4XG8M2R3G7WHAM2WQ": "b3:ffd8bf935bef8675da09001abe80f181ee7d936615a69cf41387d0515d5be900"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Decides what to check from the lines git gives a pre-push hook, or for the current commit when there are\nnone to read (`undefined`). Only the checked-out commit can be checked, since the tests run on the files here.",
+  "docsAgainst": "b3:4b917e149c07acb9fe11bde2643ac4152c1beaeef956dc2923fecb797b0464b6",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

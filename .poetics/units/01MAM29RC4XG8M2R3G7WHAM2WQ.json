@@ -1,0 +1,31 @@
+{
+  "uid": "01MAM29RC4XG8M2R3G7WHAM2WQ",
+  "kind": "type",
+  "framework": "none",
+  "name": "PushPlan",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ffd8bf935bef8675da09001abe80f181ee7d936615a69cf41387d0515d5be900",
+      "interfaceHash": "b3:d1d4bfe118fbe53495b5bca28cdb696507ecf6bff6dfa50ccb2ddc0b9b68897f",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Carries what was not checked as notes, since a hook that skips something in silence looks like a pass.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What the pushed refs mean for the checks. With no `base`, there is nothing to check, and `notes` says why.",
+  "docsAgainst": "b3:ffd8bf935bef8675da09001abe80f181ee7d936615a69cf41387d0515d5be900"
+}
