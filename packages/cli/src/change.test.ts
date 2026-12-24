@@ -166,6 +166,7 @@ describe("checkChange", () => {
       const report = await checkChange(root, "HEAD", SCOPE);
       expect(kinds(report)).toEqual(["warning:unverified", "warning:stale-evidence"]);
       expect(report.findings[1]!.file).toBe(EVIDENCE);
+      expect(report.findings[1]!.message).toContain("delete it with poetics evidence prune --write, or run the tests again");
     });
   });
 

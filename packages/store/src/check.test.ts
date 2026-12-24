@@ -338,7 +338,7 @@ describe("checkStore evidence (ADR 0040)", () => {
   };
   const ran = (char: string) => ({ contentHash: hash(char, "b3"), closureHash: hash("c", "b3") });
   const file = `.poetics/evidence/${EVIDENCE_ID}.json`;
-  const stale = "stale: every unit it covers has changed since, or is not in the store; delete it, or run the tests again";
+  const stale = "stale: every unit it covers has changed since, or is not in the store; delete it with poetics evidence prune --write, or run the tests again";
 
   it("counts evidence that matches the code, failures included", async () => {
     const root = await makeRepo([at(UID_A, "1")]);

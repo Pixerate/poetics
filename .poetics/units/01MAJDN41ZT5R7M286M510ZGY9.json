@@ -36,6 +36,28 @@
           "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:89b4b34cab8ee2c2ac332d54b8a27a2641cd8e88ce29cc97ca52a96f6c3590bd",
+      "interfaceHash": "b3:520bb3912ded35a05bef4cee240c967f67fa61b2b9c28841f852c2cc033ac7eb",
+      "parent": "b3:ca541c42051323b510e8a3d81795c031d52407469d5658a215a12fb3e13f129a",
+      "change": "behaviour",
+      "rationale": "Now a view of readEvidenceRuns, so there is one rule for which evidence counts. What it returns is unchanged.",
+      "deps": {
+        "01MAKPDW3NVD0P6Y0SDGY63HT5": "b3:a733dd11e57a14f4a5655220c2e5558a8c0ebbe3f2f94b6cfffd87819f02bb36",
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
     }
   ],
   "docs": "The store's evidence, newest first. Invalid files are left out, since checkStore reports them and they must not verify anything.",

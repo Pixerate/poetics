@@ -87,19 +87,29 @@ export function isStale(run: Evidence, now: CurrentHashes): boolean {
 
 /** The store's evidence, newest first. Invalid files are left out, since checkStore reports them and they must not verify anything. */
 export async function readEvidence(root: string): Promise<Evidence[]> {
+  return (await readEvidenceRuns(root)).runs.map((run) => run.evidence);
+}
+
+/** The store's evidence with the file each run is in, newest first, and the files that are not valid evidence. */
+export async function readEvidenceRuns(root: string): Promise<{ runs: Array<{ file: string; evidence: Evidence }>; invalid: string[] }> {
   const files = await readEvidenceFiles(storePaths(root));
-  if (files.length === 0) return [];
+  if (files.length === 0) return { runs: [], invalid: [] };
   const validator = createValidator(await loadBundledSchemaSet());
-  const valid = files.flatMap((file) => {
+  const runs: Array<{ file: string; evidence: Evidence }> = [];
+  const invalid: string[] = [];
+  for (const file of files) {
+    let evidence: Evidence | undefined;
     try {
-      const evidence = parseEvidence(file);
-      return validator.evidence(evidence).valid ? [evidence] : [];
+      evidence = parseEvidence(file);
     } catch {
-      return [];
+      // Not JSON.
     }
-  });
+    if (evidence !== undefined && validator.evidence(evidence).valid) runs.push({ file: file.relativePath, evidence });
+    else invalid.push(file.relativePath);
+  }
   // Ids are ULIDs, so they sort by when the run was recorded.
-  return valid.sort((a, b) => (a.id < b.id ? 1 : -1));
+  runs.sort((a, b) => (a.evidence.id < b.evidence.id ? 1 : -1));
+  return { runs, invalid };
 }
 
 /** The working tree's hashes: closures from `view`, which must hold all the code in scope, and files read as asked for. */

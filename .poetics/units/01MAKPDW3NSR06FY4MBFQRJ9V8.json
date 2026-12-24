@@ -1,0 +1,47 @@
+{
+  "uid": "01MAKPDW3NSR06FY4MBFQRJ9V8",
+  "kind": "function",
+  "framework": "none",
+  "name": "planPrune",
+  "location": {
+    "file": "packages/cli/src/prune.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:75b9c48c4eb359abc3fb962008c7cf6526dc9042efb3f5e515952a034aca762b",
+      "interfaceHash": "b3:29ba0b1f4048a12a11256abc9539069ab82b2517855bb17d1169690674a8711b",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Uses isStale, the rule poetics verify warns with, so prune deletes exactly the files a warning names. Invalid files are listed, not deleted: nothing says what they were.",
+      "deps": {
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:f9c5f5ed2cbea450ff16ca32aa5533ce4448b09a8400a22326d3da80fff5e019",
+        "01MAKPDW3NW5DS8WNZTG97D9PT": "b3:e7b391e9aa0f1249c7aebc46c9235877e48776a305a844696d88f12584ebd295",
+        "01MAJDN41Z0A52GT3EG5TED595": "b3:46d038fe93049c3c058492e019f3ce2321f7bb4e1e719998a24ceb605af6fc8f",
+        "01MAJDN41ZN5J1FKP68J3RFEPG": "b3:dea3f5572262b39f424665e774c0b370ee1b47d08bb3f3b219918e33de28f0f9",
+        "01MAKPDW3NVD0P6Y0SDGY63HT5": "b3:a733dd11e57a14f4a5655220c2e5558a8c0ebbe3f2f94b6cfffd87819f02bb36",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Finds the stale evidence, by the rule poetics verify warns with.",
+  "docsAgainst": "b3:75b9c48c4eb359abc3fb962008c7cf6526dc9042efb3f5e515952a034aca762b",
+  "tests": [
+    {
+      "file": "packages/cli/src/prune.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "uid": "01MAKPDW3NW5DS8WNZTG97D9PT",
+  "kind": "type",
+  "framework": "none",
+  "name": "PrunePlan",
+  "location": {
+    "file": "packages/cli/src/prune.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e7b391e9aa0f1249c7aebc46c9235877e48776a305a844696d88f12584ebd295",
+      "interfaceHash": "b3:23d90a569b8d4b26ef11f41b43f268a4f4c2629f0e5fbd12b751c44701d2e6db",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Names what would go and what is left, so a dry run can be checked before anything is deleted.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Which evidence files are stale. Paths are relative to the root, sorted.",
+  "docsAgainst": "b3:e7b391e9aa0f1249c7aebc46c9235877e48776a305a844696d88f12584ebd295"
+}

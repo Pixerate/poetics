@@ -406,6 +406,26 @@ describe("poetics CLI", () => {
     });
   });
 
+  describe("evidence prune", () => {
+    it("lists by default, deletes with --write, and checks its arguments", async () => {
+      const root = await makeGitRepo("01JB8K0000000000000000000A");
+      await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] }));
+      const id = "01JB8K0000000000000000001A";
+      const hash = `b3:${"0".repeat(64)}`;
+      const tool = { name: "x", version: "1" };
+      const run = { id, actor: { kind: "human" }, runner: tool, runtime: tool, lockfile: { file: "gone.lock", hash }, testFiles: [{ file: "src/a.test.ts", hash, tests: [{ name: "t", outcome: "passed" }] }], units: { "01JB8K0000000000000000000A": { contentHash: hash, closureHash: hash } } };
+      await write(root, `.poetics/evidence/${id}.json`, JSON.stringify(run));
+      expect(await execIn(root, "evidence", "prune")).toMatchObject({ code: 0, out: `would delete: .poetics/evidence/${id}.json\nWould delete 1 stale evidence file(s); 0 still current.` });
+      expect(await readdir(join(root, ".poetics/evidence"))).toHaveLength(1);
+      await rm(join(root, "src/a.ts"));
+      expect(await execIn(root, "evidence", "prune", "--write")).toMatchObject({ code: 1, err: expect.stringContaining("Run poetics index --write first") });
+      await write(root, "src/a.ts", FN_A);
+      expect(JSON.parse((await execIn(root, "evidence", "prune", "--write", "--json")).out)).toMatchObject({ deleted: 1, kept: 0 });
+      expect(await readdir(join(root, ".poetics/evidence"))).toEqual([]);
+      for (const args of [["evidence"], ["evidence", "list"], ["evidence", "prune", "--force"]]) expect((await execIn(root, ...args)).code).toBe(2);
+    });
+  });
+
   describe("docs sync", () => {
     const UID = "01JB8K0000000000000000000A";
     const config = JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"], exclude: ["**/*.test.ts"] });

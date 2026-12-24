@@ -91,6 +91,20 @@ POETICS_AGENT=claude-code pnpm test:evidence packages/store
 recorded failure ([Evidence](checks-and-coverage.md#evidence)). This repository
 does not require evidence, so a pull request does not need any.
 
+### Clearing out old evidence
+
+A recorded run is out of date once every unit it covers, every test file in it or
+the lockfile has changed. `poetics verify` warns about each one. To delete them all:
+
+```bash
+pnpm poetics evidence prune --write
+```
+
+Without `--write` it only lists them. It keeps a run that still covers any current
+code, and leaves files that are not valid evidence for `poetics verify` to report.
+After you move or delete code, run `poetics index --write` first: until then a run of
+that code only looks out of date, so `prune` refuses to delete anything.
+
 ## Type checks
 
 ```bash
