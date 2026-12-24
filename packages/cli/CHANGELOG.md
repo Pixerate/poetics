@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.29.0
+
+### Minor Changes
+
+- [#185](https://github.com/Pixerate/poetics/pull/185) [`4bf7ac3`](https://github.com/Pixerate/poetics/commit/4bf7ac3b0bd1d37d95b5596b6811827d04fe30f9) Thanks [@surrealroad](https://github.com/surrealroad)! - Add `poetics hook pre-push`, a git hook that stops a push when the change is not recorded or a test it needs fails (ADR 0044), and `poetics hook install`, which writes it to `.git/hooks` without replacing another hook. Tests known to pass on exactly the same files are not run again.
+
 ## 0.28.0
 
 ### Minor Changes
