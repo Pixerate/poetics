@@ -1,6 +1,6 @@
 {
   "name": "@poetics/cli",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "The poetics command-line interface, with --json output for agents.",
   "license": "MIT",
   "type": "module",
