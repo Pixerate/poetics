@@ -1,5 +1,20 @@
 # @poetics/cli
 
+## 0.28.0
+
+### Minor Changes
+
+- [#184](https://github.com/Pixerate/poetics/pull/184) [`ad1c616`](https://github.com/Pixerate/poetics/commit/ad1c616749d108cbc034a04b53e25dbaec5bf945) Thanks [@surrealroad](https://github.com/surrealroad)! - Add `poetics evidence recheck` for CI (ADR 0043). It runs the tests a change needs that no recorded run shows passing on exactly the same files, runs a random sample of the others again, and fails if any result is not as recorded. `policy.recheck` sets the sample and the paths that always run. Evidence gains an optional `tree`, one hash of every file that may affect a test, and the Vitest reporter writes to `POETICS_EVIDENCE_DIR` when it is set.
+
+### Patch Changes
+
+- Updated dependencies [[`ad1c616`](https://github.com/Pixerate/poetics/commit/ad1c616749d108cbc034a04b53e25dbaec5bf945)]:
+  - @poetics/core@0.17.0
+  - @poetics/store@0.16.0
+  - @poetics/adapter-react@0.3.21
+  - @poetics/adapter-typescript@0.6.13
+  - @poetics/adapter-svelte@0.7.13
+
 ## 0.27.0
 
 ### Minor Changes
