@@ -12,7 +12,7 @@
   "fix": "Give the version step `env: GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`. Any step that runs `changeset version` with the GitHub changelog needs it.",
   "anchors": {
     "paths": [".github/workflows/release.yml", ".changeset/config.json"],
-    "dependencies": [{ "name": "@changesets/changelog-github", "range": "^1" }],
+    "dependencies": [{ "name": "@changesets/changelog-github", "range": "^1 || ^2" }],
     "commands": ["pnpm version-packages"]
   },
   "check": { "kind": "test", "ref": "scripts/workflows.test.ts", "name": "gives the version step a GitHub token when changelogs come from GitHub" },
