@@ -1,0 +1,46 @@
+{
+  "uid": "01MAKZS50RJ2Z34XTAKQXT0KHA",
+  "kind": "function",
+  "framework": "none",
+  "name": "planRecheck",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2c2283774dc8878d71e39b54dfd370e9bcdc6a4f6a33a88c4d66845609b9022c",
+      "interfaceHash": "b3:6f3a2b836784190ae06c16007b2bff2fac9a1402b2e3f9eed8f5cb6a579d33a6",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Trusts a recorded pass only on exactly the same files, and runs whatever has none, so that missing evidence costs time and never safety.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36",
+        "01MAJJAJ3E7DKN80H29DR4EFKX": "b3:08602b45fa1cdba92c92e51c046e046127623e80f9d0ec62c106bd888af16ac0",
+        "01MAKZS50SR82PS821QT9V3M7K": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+        "01MAKPDW3NVD0P6Y0SDGY63HT5": "b3:86c5bbd0f17173baa5ee4031949245e3c4d501f37e4314e2abd4280767cbf6ec",
+        "01MAJ8XZ84DK31ZGDE54CG396W": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NV9Q4BF2C1KBZD09MQ": "b3:73bb120c04ff81df07603ebd00c8a7b85a52b560589afe2ec8b7691c4be3c18a"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Sorts the tests a change since `since` needs by whether they must run.",
+  "docsAgainst": "b3:2c2283774dc8878d71e39b54dfd370e9bcdc6a4f6a33a88c4d66845609b9022c",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

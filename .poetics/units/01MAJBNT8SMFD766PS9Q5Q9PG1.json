@@ -27,6 +27,27 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:c82078f27b5f716be0f15b8fdb89d695fb517906990423f73577b8517190d5f5",
+      "interfaceHash": "b3:111acfefa192572158495d4861f9a2136dc03377e2b21d3003a2d4bd68bba894",
+      "parent": "b3:6fe7da443c9669a78e2aaf66cda5bc812631ef8a1a45404077fbfc04dc4171c3",
+      "change": "interface",
+      "rationale": "Holds the tree hash, so that a run can say exactly which files it ran on.",
+      "deps": {
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "The files a run's evidence rests on, hashed: the code in scope, the test files and the lockfile.",

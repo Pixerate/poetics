@@ -91,6 +91,40 @@ POETICS_AGENT=claude-code pnpm test:evidence packages/store
 recorded failure ([Evidence](checks-and-coverage.md#evidence)). This repository
 does not require evidence, so a pull request does not need any.
 
+### Re-checking evidence in CI
+
+A recorded run is a claim, so CI should not take it on trust. `poetics evidence
+recheck` works out which tests a change needs, as `poetics test` does, then:
+
+- runs every one that no recorded run shows passing on exactly these files;
+- runs a random quarter of the others again, and at least one;
+- fails if a test fails, or if any recorded pass does not hold.
+
+```bash
+npx poetics evidence recheck --since origin/main
+```
+
+In GitHub Actions, check out with `fetch-depth: 0`, so that the base branch is there
+to compare with. `--list` shows the plan without running or choosing anything.
+
+- **The test command must include the reporter,** so that results can be compared:
+  `"test": { "command": ["npx", "vitest", "run", "--reporter=default", "--reporter=@poetics/testlink"] }`.
+- **Record as the last step before you push.** Any later edit, to private code or a
+  fixture too, means the tests run again. So does a base branch that has moved, as
+  GitHub tests the merge.
+- **Choose how much to run again** in `.poetics/config.json`. `always` names code or
+  test files whose tests always run:
+
+  ```json
+  "policy": { "recheck": { "sample": 0.5, "always": ["src/auth/**"] } }
+  ```
+
+- **Keep a full run somewhere,** such as on the main branch. A false record can escape
+  the sample, and a test linked to no unit the change reaches is missed
+  ([ADR 0043](decisions/0043-what-ci-re-checks.md)).
+
+This repository runs its whole suite in CI instead.
+
 ### Clearing out old evidence
 
 A recorded run is out of date once every unit it covers, every test file in it or

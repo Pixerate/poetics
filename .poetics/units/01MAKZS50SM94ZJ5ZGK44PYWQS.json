@@ -1,0 +1,38 @@
+{
+  "uid": "01MAKZS50SM94ZJ5ZGK44PYWQS",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatRecheckPlan",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e038c8a048d07ba518a4cd813ea3ac8cc6877495ada0b0c961798731f8e78582",
+      "interfaceHash": "b3:f5af7d64bdb20533ef1b06644b3e29d76e3cb2d4384baf8701459754c47f325f",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Lists the files in each group, so that a reader sees what CI is about to take on trust.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

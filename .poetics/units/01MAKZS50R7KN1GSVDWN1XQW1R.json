@@ -1,0 +1,37 @@
+{
+  "uid": "01MAKZS50R7KN1GSVDWN1XQW1R",
+  "kind": "function",
+  "framework": "none",
+  "name": "pickRandom",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:489886684dfae18a780ce6da7b4616f89bbdf3687c91ed0714ba67159b414f4a",
+      "interfaceHash": "b3:17cefdb7caf2d071ea258ec5013d722559a6a2e32b65560fcfbe7a1c6a553063",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Whoever wrote the evidence must not be able to tell which files will be checked, so the choice comes from the system's randomness.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Picks `count` of `items` at random, from a source nobody could predict before the re-check ran.",
+  "docsAgainst": "b3:489886684dfae18a780ce6da7b4616f89bbdf3687c91ed0714ba67159b414f4a",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

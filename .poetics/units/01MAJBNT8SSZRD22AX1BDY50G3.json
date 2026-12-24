@@ -41,6 +41,41 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:0c450be678a7f7ca3a6de9e4d90b96cf03c7a4a50a5460a5cd1d6ca43b9c46b0",
+      "interfaceHash": "b3:ddcda5db83fd0e96529945e6c8ba50a74bd195c56304908e48145e47dfbd35a5",
+      "parent": "b3:fa6e31cefdcc76757c0ef984c9a45b2b1da0e11b04722b9a603140e055cdd3b9",
+      "change": "behaviour",
+      "rationale": "Records the tree hash when it was the same before and after. A test may write files of its own, so a difference leaves the hash out rather than refusing the run.",
+      "deps": {
+        "01MAJBNT8RTXV8Z11EQQDKKF50": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:f9c5f5ed2cbea450ff16ca32aa5533ce4448b09a8400a22326d3da80fff5e019",
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:6975d49c4f1e7275b49cc3970898303ab80c3d583e71fcbafdf3efaf345e53c8",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC7FTZ5GY3BX711BWGN6": "b3:3cf0225787144e59edd01ec041de70443d024e2b9e55b22dfceabec9025b44b7",
+        "01MAJBNT8SVWPFY2CWD92W28T6": "b3:9225be67c3e8f6c2343c02abe55c19cd20e1b0224c9606cc71972661d4c8492b",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M5XDBC8Q3CFWVE0X24JVG5V7": "b3:6395502eaaf4a0e204c86dd72da7dd99d3caf59b1de1570a38812a2e3e123670",
+        "01M8TV4ZEG7994JMQZ6BBJG2QV": "b3:b9da4e0b7d64573fa0cc72ea69166229c99f78d6d8d37e49561be513cf63ec47",
+        "01MAJBNT8SG4639JFDZ4SSJ321": "b3:fbd6511b0a4222e91e7b5c7cf54e0f51d3a16dff454718cb9a97b97ae79c4ca5",
+        "01MAJBNT8SN3NE411NJT4FYZAN": "b3:ae533d8ec418a938e813c82ed23fc6f6c0f7314c3208db5054167e5b62c54844",
+        "01MAJBNT8S2ZTV2HPAWHYA6G8P": "b3:d5d1b6450888ae1480c34ee0c3a33b7997a216c30538fd9c0065df3813d61fed",
+        "01MAJBNT8SRMCBS2P20RGARRKB": "b3:72c5d5d068669d689db787f2b88ef6deb77adb189416db74cfeb2bc9740da1bf"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "Writes the run's evidence file and returns it. Refuses with `NotRecorded` when no test ran, when\nno unit is linked to one, or when a file the run rests on changed while it ran: the tests may have\nloaded either version, so no hash would be true of the run.",

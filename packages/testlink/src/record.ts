@@ -1,7 +1,7 @@
 // Turns a finished run into an evidence file, or says why it did not (ADR 0040).
 import { access, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { closureHashesOf, codeView } from "@poetics/cli";
+import { closureHashesOf, codeView, treeHash } from "@poetics/cli";
 import { fileHash, mintUid } from "@poetics/core";
 import type { Actor, Evidence, EvidenceTool, Hash } from "@poetics/core";
 import { createEvidence, createValidator, filesInScope, loadBundledSchemaSet, parseUnit, readConfig, readUnitFiles, storePaths } from "@poetics/store";
@@ -15,6 +15,8 @@ export interface Snapshot {
   lockfile: string;
   testFiles: readonly string[];
   hashes: ReadonlyMap<string, Hash>;
+  /** Undefined when it cannot be known. */
+  tree: Hash | undefined;
 }
 
 /** Why a run was not recorded. Expected, unlike an error, and shown to the person as it is. */
@@ -36,7 +38,8 @@ export async function findLockfile(root: string): Promise<string | undefined> {
 
 /** Hashes everything a run's evidence rests on, as it is now. `testFiles` and `lockfile` are relative to `root`. */
 export async function takeSnapshot(root: string, testFiles: readonly string[], lockfile: string): Promise<Snapshot> {
-  const { parseable } = await filesInScope(root, await readConfig(root));
+  const config = await readConfig(root);
+  const { parseable } = await filesInScope(root, config);
   const files = [...new Set([...parseable, ...testFiles, lockfile])].sort();
   const hashes = await Promise.all(
     files.map(async (file): Promise<[string, Hash] | undefined> => {
@@ -44,7 +47,7 @@ export async function takeSnapshot(root: string, testFiles: readonly string[], l
       return text === undefined ? undefined : [file, fileHash(text)];
     }),
   );
-  return { lockfile, testFiles, hashes: new Map(hashes.filter((entry) => entry !== undefined)) };
+  return { lockfile, testFiles, hashes: new Map(hashes.filter((entry) => entry !== undefined)), tree: await treeHash(root, config) };
 }
 
 /** The files added, removed or edited between two snapshots, sorted. */
@@ -62,6 +65,8 @@ export interface FinishedRun {
   actor: Actor;
   runner: EvidenceTool;
   runtime: EvidenceTool;
+  /** Where to write, when not to the store: poetics evidence recheck reads the results of its own run there. */
+  evidenceDir?: string;
 }
 
 /**
@@ -73,7 +78,7 @@ export async function recordRun(run: FinishedRun): Promise<Evidence> {
   const { root, before, files, actor, runner, runtime } = run;
   if (!files.some((file) => file.tests.some((test) => test.outcome !== "skipped"))) throw new NotRecorded("no test ran");
 
-  const paths = storePaths(root);
+  const paths = { ...storePaths(root), ...(run.evidenceDir === undefined ? {} : { evidence: run.evidenceDir }) };
   const units = (await readUnitFiles(paths)).map(parseUnit);
   const covered = unitsCovered(units, files);
   if (covered.length === 0) throw new NotRecorded("no unit is linked to the tests that ran; poetics index links a test beside its unit");
@@ -81,7 +86,8 @@ export async function recordRun(run: FinishedRun): Promise<Evidence> {
   const view = await codeView(root, units);
   const closures = closureHashesOf(view);
   // After the code was indexed, so an edit made during either is caught.
-  const changed = changedFiles(before, await takeSnapshot(root, before.testFiles, before.lockfile));
+  const after = await takeSnapshot(root, before.testFiles, before.lockfile);
+  const changed = changedFiles(before, after);
   if (changed.length > 0) {
     const more = changed.length > 3 ? ` and ${changed.length - 3} more` : "";
     throw new NotRecorded(`${changed.slice(0, 3).join(", ")}${more} changed during the run; run the tests again`);
@@ -104,6 +110,8 @@ export async function recordRun(run: FinishedRun): Promise<Evidence> {
     runner,
     runtime,
     lockfile: { file: before.lockfile, hash: hashOf(before.lockfile) },
+    // A test may write files of its own. The run still counts, but not as one on known files.
+    ...(before.tree !== undefined && before.tree === after.tree ? { tree: before.tree } : {}),
     testFiles: files.map(({ file, tests }) => ({ file, hash: hashOf(file), tests })),
     units: Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1))),
   };

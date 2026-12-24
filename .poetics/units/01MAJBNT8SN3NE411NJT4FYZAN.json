@@ -30,6 +30,30 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:ae533d8ec418a938e813c82ed23fc6f6c0f7314c3208db5054167e5b62c54844",
+      "interfaceHash": "b3:802eb8a3b042136f56393b2f09f9b870c731418ff56457d08826b575fb1545e2",
+      "parent": "b3:f13b222ee61b626e3ce61e9ed1525519a35d03343f7f0ec950c437ac744af337",
+      "change": "interface",
+      "rationale": "evidenceDir lets the re-check read a run's results without adding them to the store.",
+      "deps": {
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01MAJ8XZ84VJEW39DC57K8YT7H": "b3:4311a48837792788f8e483007a6d81155eb12207301d6356033a9eeb8e97e3e4",
+        "01MAJBNT8STZA1XKPZMWRTEFFQ": "b3:bd0b76233733cb3730df079834182f47f3aae324c3225f43215879e0e7bb0d81",
+        "01MAJBNT8SMFD766PS9Q5Q9PG1": "b3:c82078f27b5f716be0f15b8fdb89d695fb517906990423f73577b8517190d5f5"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "A finished run: what its tests did, who ran it and with what.",

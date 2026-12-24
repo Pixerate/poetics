@@ -13,6 +13,7 @@
     "runner": { "$ref": "#/$defs/tool", "description": "The test runner, e.g. vitest." },
     "runtime": { "$ref": "#/$defs/tool", "description": "What the tests ran on, e.g. node." },
     "lockfile": { "$ref": "#/$defs/file", "description": "The dependency lockfile at the time of the run." },
+    "tree": { "$ref": "#/$defs/hash", "description": "One hash of every file in the repository that may affect a test, private code and fixtures included (ADR 0043). Left out when it could not be known." },
     "testFiles": {
       "type": "array",
       "minItems": 1,

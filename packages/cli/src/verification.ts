@@ -90,9 +90,9 @@ export async function readEvidence(root: string): Promise<Evidence[]> {
   return (await readEvidenceRuns(root)).runs.map((run) => run.evidence);
 }
 
-/** The store's evidence with the file each run is in, newest first, and the files that are not valid evidence. */
-export async function readEvidenceRuns(root: string): Promise<{ runs: Array<{ file: string; evidence: Evidence }>; invalid: string[] }> {
-  const files = await readEvidenceFiles(storePaths(root));
+/** The evidence in the store, or in `dir`, with the file each run is in, newest first, and the files that are not valid evidence. */
+export async function readEvidenceRuns(root: string, dir?: string): Promise<{ runs: Array<{ file: string; evidence: Evidence }>; invalid: string[] }> {
+  const files = await readEvidenceFiles({ ...storePaths(root), ...(dir === undefined ? {} : { evidence: dir }) });
   if (files.length === 0) return { runs: [], invalid: [] };
   const validator = createValidator(await loadBundledSchemaSet());
   const runs: Array<{ file: string; evidence: Evidence }> = [];

@@ -1,4 +1,6 @@
-import { rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fileHash } from "@poetics/core";
@@ -44,6 +46,25 @@ describe("takeSnapshot and changedFiles", () => {
 });
 
 describe("recordRun", { timeout: 30_000 }, () => {
+  it("says which files it ran on in a git repository, unless one no unit covers changed meanwhile", async () => {
+    const root = await makeProject();
+    expect(await recordRun(await finished(root))).not.toHaveProperty("tree");
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    const run = await finished(root);
+    expect((await recordRun(run)).tree).toBe(run.before.tree);
+    expect(run.before.tree).toMatch(/^b3:/);
+    await write(root, "fixtures/made-by-a-test.json", "{}\n");
+    expect(await recordRun(run)).not.toHaveProperty("tree");
+  });
+
+  it("writes to another folder when given one, and not to the store", async () => {
+    const root = await makeProject();
+    const evidenceDir = await mkdtemp(join(tmpdir(), "poetics-evidence-"));
+    const { id } = await recordRun(await finished(root, { evidenceDir }));
+    expect(await readdir(evidenceDir)).toEqual([`${id}.json`]);
+    expect(await listEvidenceFiles(storePaths(root))).toEqual([]);
+  });
+
   it("writes the run with the hashes of the files and linked units it ran on", async () => {
     const root = await makeProject();
     const evidence = await recordRun(await finished(root));

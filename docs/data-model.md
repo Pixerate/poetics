@@ -178,6 +178,7 @@ them ([Change checks](checks-and-coverage.md#evidence)).
 | `actor` | As on versions: who ran the tests |
 | `runner`, `runtime` | `name` and `version` of each, such as `vitest` and `node` |
 | `lockfile` | Its `file` and `hash` |
+| `tree` | One hash of every file that may affect a test, private code and fixtures included, when it could be known ([ADR 0043](decisions/0043-what-ci-re-checks.md)). Only `poetics evidence recheck` uses it |
 | `testFiles` | Each test file that ran, once: its `file`, its `hash`, and `tests`, each with a `name` and an `outcome` (`passed`, `failed` or `skipped`). A name may repeat: a test that passed on a retry has both outcomes. A file that failed without a failing test has a `failed` entry named after the file |
 | `units` | `uid → { contentHash, closureHash }` at the time of the run, for each unit linked to those tests. A closure covers what the graph knows: not a use the indexer could not resolve, nor code with no unit |
 

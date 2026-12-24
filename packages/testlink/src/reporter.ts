@@ -71,6 +71,7 @@ export class EvidenceReporter implements Reporter {
       if (reason === "interrupted") throw new NotRecorded("the run was interrupted");
       // Vitest fails such a run without saying which test is to blame, so no pass in it can be trusted.
       if (unhandledErrors.length > 0) throw new NotRecorded(`the run had ${unhandledErrors.length} unhandled error(s)`);
+      const evidenceDir = process.env["POETICS_EVIDENCE_DIR"];
       const evidence = await recordRun({
         root: this.#root!,
         before: this.#before,
@@ -78,8 +79,9 @@ export class EvidenceReporter implements Reporter {
         actor: actorFrom(this.#options, process.env),
         runner: { name: "vitest", version: vitest.version },
         runtime: { name: "node", version: process.versions.node },
+        ...(evidenceDir ? { evidenceDir } : {}),
       });
-      vitest.logger.log(`Poetics: recorded .poetics/evidence/${evidence.id}.json: ${evidence.testFiles.length} test file(s), ${Object.keys(evidence.units).length} unit(s)`);
+      vitest.logger.log(`Poetics: recorded ${evidenceDir || ".poetics/evidence"}/${evidence.id}.json: ${evidence.testFiles.length} test file(s), ${Object.keys(evidence.units).length} unit(s)`);
     } catch (error) {
       vitest.logger.log(`Poetics: evidence not recorded: ${messageOf(error)}`);
     }

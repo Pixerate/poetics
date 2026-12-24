@@ -1,0 +1,42 @@
+{
+  "uid": "01MAKZS50SYVV9F3293QD2Y92G",
+  "kind": "function",
+  "framework": "none",
+  "name": "affectsNoTest",
+  "location": {
+    "file": "packages/cli/src/tree.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+      "interfaceHash": "b3:663ba4493ca677d1841be2e7f7981b4796fa93541998e052ea221939e7c78b31",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One rule for what no test depends on, shared by poetics test and the tree hash.",
+      "deps": {
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:bbdf7e662c32a8d81918ab3efddad33da88ed3f8f62694ed1afc621403689461",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NV9Q4BF2C1KBZD09MQ": "b3:73bb120c04ff81df07603ebd00c8a7b85a52b560589afe2ec8b7691c4be3c18a"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a file affects no test: what `test.ignore` names, and the store's own records, but not its config.",
+  "docsAgainst": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+  "tests": [
+    {
+      "file": "packages/cli/src/tree.test.ts",
+      "via": "static"
+    }
+  ]
+}

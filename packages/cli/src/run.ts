@@ -20,6 +20,8 @@ import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
 import { applyPrune, formatPrune, planPrune } from "./prune.ts";
+import { formatRecheckPlan, formatRecheckResult, needsRun, planRecheck, recheck } from "./recheck.ts";
+import type { RecheckPlan, RecheckResult } from "./recheck.ts";
 import { formatTestPlan, hasTests, planTests, runTests } from "./testing.ts";
 import type { TestPlan } from "./testing.ts";
 import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
@@ -181,6 +183,9 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
   return errors > 0 ? 1 : 0;
 }
 
+const NO_TEST_COMMAND =
+  'Set the command that runs your tests in .poetics/config.json, e.g. "test": { "command": ["npx", "vitest", "run"] }; test files are added as its last arguments. Or use --list.';
+
 async function test(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
   const parsed = parseFlags(args, ["--list"], ["--since"]);
   if (!parsed) {
@@ -206,7 +211,7 @@ async function test(args: readonly string[], io: Io, json: boolean, root: string
     return 0;
   }
   if (!command?.length) {
-    report(io, json, { error: "no-test-command", command: "test", message: 'Set the command that runs your tests in .poetics/config.json, e.g. "test": { "command": ["npx", "vitest", "run"] }; test files are added as its last arguments. Or use --list.' });
+    report(io, json, { error: "no-test-command", command: "test", message: NO_TEST_COMMAND });
     return 2;
   }
   let exitCode: number;
@@ -266,9 +271,10 @@ async function docs(args: readonly string[], io: Io, json: boolean, root: string
 
 async function evidence(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
   const [sub, ...rest] = args;
+  if (sub === "recheck") return recheckEvidence(rest, io, json, root);
   const parsed = sub === "prune" ? parseFlags(rest, ["--write"], []) : undefined;
   if (!parsed) {
-    report(io, json, { error: "usage", command: "evidence", message: "Usage: poetics evidence prune [--write]" });
+    report(io, json, { error: "usage", command: "evidence", message: "Usage: poetics evidence prune [--write], or poetics evidence recheck [--since <ref>] [--list]" });
     return 2;
   }
   const plan = await planPrune(root);
@@ -283,6 +289,45 @@ async function evidence(args: readonly string[], io: Io, json: boolean, root: st
   }
   io.out(json ? JSON.stringify({ ...plan, deleted: deleted ?? 0 }) : formatPrune(plan, deleted));
   return 0;
+}
+
+async function recheckEvidence(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const parsed = parseFlags(args, ["--list"], ["--since"]);
+  const fail = (error: string, message: string): number => {
+    report(io, json, { error, command: "evidence", message });
+    return 2;
+  };
+  if (!parsed) return fail("usage", "Usage: poetics evidence recheck [--since <ref>] [--list]");
+  const since = parsed.values.get("--since") ?? "HEAD";
+  const config = await readConfig(root);
+  let plan: RecheckPlan;
+  try {
+    plan = await planRecheck(root, since, config);
+  } catch (error) {
+    if (error instanceof AdapterError) throw error;
+    return fail("invalid-argument", (error as Error).message);
+  }
+  if (!json) io.out(formatRecheckPlan(plan, since));
+  if (parsed.flags.has("--list") || !needsRun(plan)) {
+    if (json) io.out(JSON.stringify(plan));
+    return 0;
+  }
+  const command = config.test?.command;
+  if (!command?.length) return fail("no-test-command", NO_TEST_COMMAND);
+  let result: RecheckResult;
+  try {
+    const onSample = (files: string[]) => {
+      if (!json && files.length > 0) io.out(["Chosen to run again:", ...files.map((file) => `  ${file}`)].join("\n"));
+    };
+    result = await recheck(root, command, plan, config, { quiet: json, onSample });
+  } catch (error) {
+    return fail("test-command-failed", (error as Error).message);
+  }
+  if (result.exitCode === 0 && !result.reported) {
+    return fail("no-results", "The tests ran, but test.command did not report each result, so they cannot be compared with what was recorded. Add the @poetics/testlink reporter to it");
+  }
+  io.out(json ? JSON.stringify({ ...plan, ...result }) : formatRecheckResult(result));
+  return result.exitCode === 0 && result.differences.length === 0 ? 0 : 1;
 }
 
 async function coverage(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

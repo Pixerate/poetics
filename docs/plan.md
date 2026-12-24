@@ -237,6 +237,7 @@ Humans and agents share the same surfaces: the CLI, git hooks and CI below serve
 | `poetics test [--since ref] [--list]` | Runs the tests linked to the units a change reaches with the project's own command, or the whole suite, saying why, when it cannot tell ([ADR 0042](decisions/0042-which-tests-a-change-needs.md)) |
 | `poetics coverage` | How much of the codebase the store covers: tracked, fresh, linked rationale, reviewed, tested and documented ratios per package, with thresholds from `policy.coverage` ([ADR 0007](decisions/0007-change-check-and-coverage.md)) |
 | `poetics notes [query]` | Notes matching an error message, unit, path or command; `poetics notes render` writes `GOTCHAS.md` |
+| `poetics evidence recheck [--since <ref>] [--list]` | In CI, runs the tests a change needs that no recorded run covers, and a random sample of the rest ([ADR 0043](decisions/0043-what-ci-re-checks.md)) |
 | `poetics evidence prune [--write]` | Deletes recorded test runs that match no current code ([ADR 0040](decisions/0040-test-evidence.md)) |
 | `poetics docs sync [--write]` | Writes stored docs as TSDoc and `@component` comments where the code has none, and lists units whose comment differs ([ADR 0036](decisions/0036-docs-sync-fills-gaps.md)) |
 
@@ -259,7 +260,7 @@ A standalone language server runs beside the TypeScript and Svelte language serv
 
 A GitHub Action posts an impact report on each pull request, and fails it when changes were not recorded (`poetics verify --since <base>`): units changed with their change class, interface breaks and their direct callers, components whose closure changed, and units changed without passing linked tests.
 
-Where agents record test runs, CI can re-check that evidence instead of starting from nothing: it confirms that every changed unit has fresh evidence, then reruns a sample chosen from the CI run's own randomness, or all of it for paths a policy marks as sensitive, and fails if a result differs ([ADR 0040](decisions/0040-test-evidence.md)). Only a re-run the agent does not control catches a false record, so CI stays.
+Where agents record test runs, CI can re-check that evidence instead of starting from nothing: `poetics evidence recheck` runs every test the change needs that has no recorded pass on exactly the same files, reruns a random sample of the rest, or all of it for paths a policy marks as sensitive, and fails if a result differs ([ADR 0040](decisions/0040-test-evidence.md), [ADR 0043](decisions/0043-what-ci-re-checks.md)). Only a re-run the agent does not control catches a false record, so CI stays.
 
 ## Agent interface
 

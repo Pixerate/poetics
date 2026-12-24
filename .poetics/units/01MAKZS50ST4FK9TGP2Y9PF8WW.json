@@ -1,0 +1,42 @@
+{
+  "uid": "01MAKZS50ST4FK9TGP2Y9PF8WW",
+  "kind": "function",
+  "framework": "none",
+  "name": "differencesIn",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:df8999d3e2a5a422e2c0f2701d023654d233ea8c7019e04a86162200a451c924",
+      "interfaceHash": "b3:65e7e23fc5d3dbe071fb545a6078cab46b737a37cdf4820d5ec82f1a67b49427",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A test left out of the record matters only if it does not pass here: that is how a hidden failure would look.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:6975d49c4f1e7275b49cc3970898303ab80c3d583e71fcbafdf3efaf345e53c8",
+        "01MAJ8XZ84DK31ZGDE54CG396W": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758",
+        "01MAJ8XZ84734HS5AGHWN7HW3A": "b3:b3f4b737db6b030f75924554819bc9d96465daf7cef6d308c0ad0b058984e81f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Where a test file's results are not the pass that was recorded, one line each.",
+  "docsAgainst": "b3:df8999d3e2a5a422e2c0f2701d023654d233ea8c7019e04a86162200a451c924",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

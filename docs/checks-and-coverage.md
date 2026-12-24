@@ -83,7 +83,7 @@ in `.poetics/config.json`:
 `unverified` is then an error, and a changed test no longer clears it.
 
 - **Evidence is a claim, not a proof.** Anyone who can write the file can write a
-  pass that never happened, so keep running the tests in CI.
+  pass that never happened, so keep running the tests in CI, or at least [re-check them](testing.md#re-checking-evidence-in-ci).
 - **It covers what the graph knows.** A change to a test helper, a fixture, code
   with no unit, or a use the indexer could not resolve does not make a run stale.
 - With evidence in the store, `verify` indexes all the code in scope, not only

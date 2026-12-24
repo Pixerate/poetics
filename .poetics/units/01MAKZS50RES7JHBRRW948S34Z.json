@@ -1,0 +1,37 @@
+{
+  "uid": "01MAKZS50RES7JHBRRW948S34Z",
+  "kind": "type",
+  "framework": "none",
+  "name": "RecheckResult",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:3999e58efebf6f6d1dc3f5b267da5c2a42092ab6419b6202b3b6afa86c35f190",
+      "interfaceHash": "b3:2b29f12af57f35ff2b80bef486f4e7c9bb7b0f5b858bfd98bb421e7b9341ecf7",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Separates a failed run, a result that is not as recorded, and a runner that reported nothing: each needs a different fix.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What a re-check ran, and where the results were not as recorded.",
+  "docsAgainst": "b3:3999e58efebf6f6d1dc3f5b267da5c2a42092ab6419b6202b3b6afa86c35f190",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}
