@@ -6,7 +6,7 @@ import { fileHash } from "@poetics/core";
 import type { Evidence, TestLink, TestOutcome, Unit } from "@poetics/core";
 import { codeView } from "./code.ts";
 import { unitFor, write, writeUnitFile } from "./test-helpers.ts";
-import { currentHashes, isStale, linkCovers, readEvidence, verificationOf } from "./verification.ts";
+import { currentHashes, isStale, linkCovers, readEvidence, readEvidenceRuns, verificationOf } from "./verification.ts";
 import type { CurrentHashes } from "./verification.ts";
 
 const UID = "01JB8K0000000000000000000A";
@@ -124,6 +124,10 @@ describe("readEvidence", () => {
     await save(invalid.id, invalid);
     await write(root, ".poetics/evidence/01JB8K0000000000000000004A.json", "{");
     expect(await readEvidence(root)).toEqual([second, first]);
+    expect(await readEvidenceRuns(root)).toEqual({
+      runs: [{ file: `.poetics/evidence/${RUN_2}.json`, evidence: second }, { file: `.poetics/evidence/${RUN_1}.json`, evidence: first }],
+      invalid: [`.poetics/evidence/${invalid.id}.json`, ".poetics/evidence/01JB8K0000000000000000004A.json"],
+    });
   });
 });
 

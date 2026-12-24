@@ -231,7 +231,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
         severity: "warning",
         kind: "stale-evidence",
         file: `.poetics/evidence/${run.id}.json`,
-        message: "matches no current code: what its units depend on, its test files or the lockfile changed since; delete it, or run the tests again",
+        message: "matches no current code: what its units depend on, its test files or the lockfile changed since; delete it with poetics evidence prune --write, or run the tests again",
       });
     }
   }

@@ -17,7 +17,9 @@ export { adaptersFor, indexReport, indexWith, readTextsWith, readsAny } from "./
 export type { CodeView } from "./code.ts";
 export { closureHashesOf, codeView, joinCode } from "./code.ts";
 export type { CurrentHashes, Verification } from "./verification.ts";
-export { currentHashes, isStale, linkCovers, readEvidence, verificationOf } from "./verification.ts";
+export { currentHashes, isStale, linkCovers, readEvidence, readEvidenceRuns, verificationOf } from "./verification.ts";
+export type { PrunePlan } from "./prune.ts";
+export { applyPrune, formatPrune, planPrune } from "./prune.ts";
 export type { TestPlan } from "./testing.ts";
 export { formatTestPlan, hasTests, outsideUnits, planTests, runTests } from "./testing.ts";
 export { AdapterError } from "./command-adapter.ts";

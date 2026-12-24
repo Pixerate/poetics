@@ -1,0 +1,38 @@
+{
+  "uid": "01MAKPDW3N0ZZTJW64ZY9MVGMY",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatPrune",
+  "location": {
+    "file": "packages/cli/src/prune.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9d3cb2bcf6c5973ca3430ed441b62e89303005a77df036a4c105cfb11cf71577",
+      "interfaceHash": "b3:610fe78abcf3d1d1cee937e831e26a247d3e99889d3a07ce992dd45fff08071f",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Names every file, since deleting is the point, and says in the dry run when --write would refuse.",
+      "deps": {
+        "01MAKPDW3NW5DS8WNZTG97D9PT": "b3:e7b391e9aa0f1249c7aebc46c9235877e48776a305a844696d88f12584ebd295"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/cli/src/prune.test.ts",
+      "via": "static"
+    }
+  ]
+}

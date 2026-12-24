@@ -19,6 +19,7 @@ import { applyInit, formatInitPlan, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
+import { applyPrune, formatPrune, planPrune } from "./prune.ts";
 import { formatTestPlan, hasTests, planTests, runTests } from "./testing.ts";
 import type { TestPlan } from "./testing.ts";
 import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
@@ -79,6 +80,7 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
     if (command.name === "init") return await init(args.slice(1), io, json, root);
     if (command.name === "uid") return uid(args.slice(1), io, json);
     if (command.name === "gotchas") return await gotchas(args.slice(1), io, json, root);
+    if (command.name === "evidence") return await evidence(args.slice(1), io, json, root);
     if (command.name === "docs") return await docs(args.slice(1), io, json, root);
     throw new NotImplementedError(`poetics ${command.name}`);
   } catch (error) {
@@ -260,6 +262,27 @@ async function docs(args: readonly string[], io: Io, json: boolean, root: string
   const written = parsed.flags.has("--write") ? await applyDocsSync(root, config, plan) : undefined;
   io.out(json ? JSON.stringify({ ...plan, written: written ?? 0 }) : formatDocsSync(plan, written));
   return plan.differs.length + plan.skipped.length > 0 ? 1 : 0;
+}
+
+async function evidence(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const [sub, ...rest] = args;
+  const parsed = sub === "prune" ? parseFlags(rest, ["--write"], []) : undefined;
+  if (!parsed) {
+    report(io, json, { error: "usage", command: "evidence", message: "Usage: poetics evidence prune [--write]" });
+    return 2;
+  }
+  const plan = await planPrune(root);
+  let deleted: number | undefined;
+  if (parsed.flags.has("--write")) {
+    try {
+      deleted = await applyPrune(root, plan);
+    } catch (error) {
+      report(io, json, { error: "not-pruned", command: "evidence", message: (error as Error).message });
+      return 1;
+    }
+  }
+  io.out(json ? JSON.stringify({ ...plan, deleted: deleted ?? 0 }) : formatPrune(plan, deleted));
+  return 0;
 }
 
 async function coverage(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

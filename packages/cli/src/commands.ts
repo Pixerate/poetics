@@ -24,4 +24,5 @@ export const COMMANDS: readonly CommandSpec[] = [
   { name: "uid", usage: "poetics uid [count]", brief: "Print new uids for hand-written unit and note files", summary: "Print new uids (ULIDs) for hand-written unit and note files" },
   { name: "gotchas", usage: "poetics gotchas [--check]", brief: "Generate GOTCHAS.md from .poetics/notes/", summary: "Generate GOTCHAS.md from .poetics/notes/, or with --check exit 1 if it is out of date" },
   { name: "docs", usage: "poetics docs sync [--write]", brief: "Write stored docs into the code as doc comments", summary: "Write stored docs as TSDoc and @component comments where the code has none, and list units whose doc comment differs (ADR 0036); a dry run without --write" },
+  { name: "evidence", usage: "poetics evidence prune [--write]", brief: "Delete recorded test runs that are out of date", summary: "Delete the evidence files that match no current code: every unit they cover, every test file or the lockfile has changed since (ADR 0040); a dry run without --write" },
 ];

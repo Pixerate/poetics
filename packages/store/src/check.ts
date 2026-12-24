@@ -153,7 +153,7 @@ async function checkEvidence(
       error(file.relativePath, `lists test file ${repeated} more than once`);
     }
     const current = Object.entries(evidence.units).some(([uid, ran]) => units.get(uid)?.unit.versions.at(-1)?.contentHash === ran.contentHash);
-    if (!current) warning(file.relativePath, "stale: every unit it covers has changed since, or is not in the store; delete it, or run the tests again");
+    if (!current) warning(file.relativePath, "stale: every unit it covers has changed since, or is not in the store; delete it with poetics evidence prune --write, or run the tests again");
   }
   return seen.size;
 }

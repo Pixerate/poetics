@@ -1,0 +1,40 @@
+{
+  "uid": "01MAKPDW3NRPYAM4JZCQG4C2QP",
+  "kind": "function",
+  "framework": "none",
+  "name": "applyPrune",
+  "location": {
+    "file": "packages/cli/src/prune.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b9e8b295353c76fa455acd6e5ab1cda9e1e0ed26eb3f65322394d1077cf44821",
+      "interfaceHash": "b3:81da226959cf23984ad3aac1fb6e8f565988975ec803e3cf9b4371148a6875fd",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Refuses while a unit's code is not where the store has it: a run of code that only moved looks stale until it is indexed, and would be lost.",
+      "deps": {
+        "01MAKPDW3NW5DS8WNZTG97D9PT": "b3:e7b391e9aa0f1249c7aebc46c9235877e48776a305a844696d88f12584ebd295"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0040-test-evidence.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Deletes the plan's stale files, and returns how many. Refuses while any unit is unplaced.",
+  "docsAgainst": "b3:b9e8b295353c76fa455acd6e5ab1cda9e1e0ed26eb3f65322394d1077cf44821",
+  "tests": [
+    {
+      "file": "packages/cli/src/prune.test.ts",
+      "via": "static"
+    }
+  ]
+}
