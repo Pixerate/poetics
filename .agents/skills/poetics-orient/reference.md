@@ -11,7 +11,8 @@
 - `poetics_unit` says whether recorded test runs cover the code as it is now:
   `verification` for the unit (`verified`, `failing`, `stale` or `none`) and
   `verified` for each linked test. `none` means no run was recorded, not that
-  the tests fail. A recorded pass is a claim by whoever ran it.
+  the tests fail. A recorded pass is a claim by whoever ran it. A context pack
+  gives the same when a run covers the unit, and leaves both out when none does.
 - `poetics_changes` with `impact: true` adds the units each change reaches.
 
 ## Reading flags
