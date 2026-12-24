@@ -22,7 +22,7 @@
   </div>
   <div class="value">{value.total === 0 ? "—" : percent(value.ratio)}</div>
   <div class="bar" role="img" aria-label={`${label}: ${value.covered} of ${value.total}`}>
-    <div class="fill" class:below style:width={`${value.ratio * 100}%`}></div>
+    <div class={["fill", { below }]} style:width={`${value.ratio * 100}%`}></div>
     {#if threshold !== undefined}
       <div class="mark" style:left={`${threshold * 100}%`}></div>
     {/if}

@@ -65,6 +65,31 @@
           "ref": "docs/decisions/0023-agent-runtimes.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:389d50f2fc9ec5a51e69fd59cdfa7d2365bbc3234f960a344a7e49bc20634ae1",
+      "interfaceHash": "b3:bff803ca97b0fb91957b890ce05847232861e8be7bff42fe9f6c27bd7b6cd7d3",
+      "parent": "b3:bf4c502ddd6973f4aa8682513c1e1b9997cbba25e787c30a326f02d3d1b1142c",
+      "change": "behaviour",
+      "rationale": "Svelte 5.63 deprecates `class:` directives. The class attribute takes the same condition for low cells, and the table renders the same.",
+      "deps": {
+        "01M73SRDN5BC1CBG32JRJZN1BX": "b3:65db1ae065d2dfb7404e2ac8fe6d3848edc8105827ff2497cb9f152f8dfc84b0",
+        "01M73SRDN5ENQXJYKNCQH7KR7A": "b3:ce7b33a7982ba7e90a142458f2d600f028071380322cbadf1605c4224dc6b2ac",
+        "01M5Z1YW0948EDNF3R7WHWTTS3": "b3:6eb858dfabe2c5157a6be735dc5e5f59262898f5183342af987d4b1ebe363206",
+        "01M5Z1YW06R7K97JARHZWSYY40": "b3:cf11f4b331921fbca5bcdf3c24c0b30df5f976a03251999e258afddc2d0eb653",
+        "01M5Z1YW0DS75QQQ302MA2NAVG": "b3:b933ab758a720073ee7de7544b01b0939239a415853433d8dadd931b8a7ade84"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "github-pr",
+          "ref": "#189"
+        }
+      ]
     }
   ]
 }

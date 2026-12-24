@@ -61,7 +61,7 @@
     <ol class="timeline">
       {#each timeline as version, i (version.contentHash)}
         <li>
-          <div class="dot" class:first={i === 0}></div>
+          <div class={["dot", { first: i === 0 }]}></div>
           <div class="body">
             <div class="line">
               <span class={`chip ${version.change === "interface" ? "warn" : version.change === "created" ? "good" : "accent"}`}>{version.change}</span>
@@ -79,7 +79,7 @@
             {#if version.links?.length}
               <div class="links">
                 {#each version.links as link, j (j)}
-                  {@const href = linkHref(link, data.repo)}
+                  {const href = $derived(linkHref(link, data.repo))}
                   {#if href}<a {href}>{linkLabel(link)}</a>{:else}<span>{linkLabel(link)}</span>{/if}
                 {/each}
               </div>

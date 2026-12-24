@@ -56,6 +56,27 @@
         "model": "claude-opus-5-5",
         "reviewed": false
       }
+    },
+    {
+      "contentHash": "b3:65db1ae065d2dfb7404e2ac8fe6d3848edc8105827ff2497cb9f152f8dfc84b0",
+      "interfaceHash": "b3:104bc8be425dc25be5a22745f411d8db61107fea746c9b5f9c000fb46e6f63b0",
+      "parent": "b3:a910d0ef1fa4198022f978b30cf97913d48d5c73b26dc17bba5d2c175237002f",
+      "change": "behaviour",
+      "rationale": "Svelte 5.63 deprecates `class:` directives. The class attribute takes the same condition, and the bar renders the same.",
+      "deps": {
+        "01M5Z1YW0948EDNF3R7WHWTTS3": "b3:6eb858dfabe2c5157a6be735dc5e5f59262898f5183342af987d4b1ebe363206"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "github-pr",
+          "ref": "#189"
+        }
+      ]
     }
   ]
 }
