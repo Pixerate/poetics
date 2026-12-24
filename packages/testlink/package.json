@@ -1,6 +1,6 @@
 {
   "name": "@poetics/testlink",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Vitest reporter that records which tests passed against which code, as Poetics evidence.",
   "license": "MIT",

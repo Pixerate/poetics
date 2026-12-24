@@ -1,5 +1,11 @@
 # @poetics/store
 
+## 0.15.1
+
+### Patch Changes
+
+- [#183](https://github.com/Pixerate/poetics/pull/183) [`8214b96`](https://github.com/Pixerate/poetics/commit/8214b9605e82858d94aecd99a42d9b83b2e28eb1) Thanks [@surrealroad](https://github.com/surrealroad)! - Add `poetics evidence prune`, which deletes recorded test runs that match no current code (ADR 0040); a dry run without `--write`. `poetics verify` names it in its warnings about stale evidence.
+
 ## 0.15.0
 
 ### Minor Changes
