@@ -1,0 +1,40 @@
+{
+  "uid": "01MAKZS50S8VESY0HCQX0MYT84",
+  "kind": "function",
+  "framework": "none",
+  "name": "needsRun",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:4d86dc7605be0aeafeee10d3dfd51ea8fcc8c69cb0395b9a76f56d5230f4c417",
+      "interfaceHash": "b3:99b147fcd008dcdc9ac81d5de31f1da5aba444302982a9cd7c247e6b87ff9d1a",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The command and the plan must agree on when there is nothing to do.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether the plan leaves anything to run.",
+  "docsAgainst": "b3:4d86dc7605be0aeafeee10d3dfd51ea8fcc8c69cb0395b9a76f56d5230f4c417",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

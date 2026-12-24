@@ -27,10 +27,31 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:09142a631a2dec5de6d93ee01c7a73580dfd0e982ac0b67f58dbb910bf49cd99",
+      "interfaceHash": "b3:d2da186c908bdf742fec09beb2f210396531405c2a72ca3ee9d81d3b9f79194f",
+      "parent": "b3:4326b42b9971bee46009e1fef8f2d08ac6decc9a7f97b2ec8a394e9522ad5a1d",
+      "change": "interface",
+      "rationale": "The re-check tells the reporter where to write through the environment, and has only files to pass, not a whole plan.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:ec7fadfb6bd512762d31daa975ca36c0d17a7cb0437375aa022a596830e7ddd9"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
-  "docs": "Runs `command` from the repository root without a shell, with the plan's files as its last arguments,\nor none for the whole suite. Its output goes to this process's, or all to stderr with `quiet`.",
-  "docsAgainst": "b3:4326b42b9971bee46009e1fef8f2d08ac6decc9a7f97b2ec8a394e9522ad5a1d",
+  "docs": "Runs `command` from the repository root without a shell, with the plan's files as its last arguments,\nor none for the whole suite. Its output goes to this process's, or all to stderr with `quiet`. `env` is added to this process's environment.",
+  "docsAgainst": "b3:09142a631a2dec5de6d93ee01c7a73580dfd0e982ac0b67f58dbb910bf49cd99",
   "tests": [
     {
       "file": "packages/cli/src/testing.test.ts",

@@ -31,6 +31,32 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:72c5d5d068669d689db787f2b88ef6deb77adb189416db74cfeb2bc9740da1bf",
+      "interfaceHash": "b3:96fa76015e09efad5dde2956030e854f850ba653e90800db1b1f917b669ac7a8",
+      "parent": "b3:294a819080bfce45437141365a3893c24591b446682728bb6e8b8b7172ab33e9",
+      "change": "behaviour",
+      "rationale": "Takes the tree hash with the file hashes, before any test loads.",
+      "deps": {
+        "01MAKZS50SR82PS821QT9V3M7K": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5Z1F6N6QK49CWHHTZ40TRE6": "b3:26000976264007442ede0a6b852a726e2e1c22c84ca25359cc7f931c75cd8f5c",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113",
+        "01MAJBNT8SMFD766PS9Q5Q9PG1": "b3:c82078f27b5f716be0f15b8fdb89d695fb517906990423f73577b8517190d5f5"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "Hashes everything a run's evidence rests on, as it is now. `testFiles` and `lockfile` are relative to `root`.",

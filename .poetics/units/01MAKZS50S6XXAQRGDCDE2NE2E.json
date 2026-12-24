@@ -1,0 +1,38 @@
+{
+  "uid": "01MAKZS50S6XXAQRGDCDE2NE2E",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatRecheckResult",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:dc5a6d163c827e23ac91316821bef758a1fd3f5a8e47b92158b8a216c6c5bc42",
+      "interfaceHash": "b3:46a95a7c58a57e3f9ff84a3deb7abbb57c572724b55c1412352c9220b4ff69dc",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Puts results that are not as recorded first: they mean a false record or a machine that differs, not just a broken test.",
+      "deps": {
+        "01MAKZS50RES7JHBRRW948S34Z": "b3:3999e58efebf6f6d1dc3f5b267da5c2a42092ab6419b6202b3b6afa86c35f190"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

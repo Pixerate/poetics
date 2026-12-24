@@ -49,5 +49,6 @@ new record here.
 | [0040](0040-test-evidence.md) | Test results are recorded as evidence, against the code and closure they ran on | Accepted |
 | [0041](0041-a-failing-test-outweighs-a-pass.md) | A recorded failure outweighs another test's pass | Accepted |
 | [0042](0042-which-tests-a-change-needs.md) | `poetics test` runs the linked tests a change reaches, or everything when it cannot tell | Accepted |
+| [0043](0043-what-ci-re-checks.md) | CI trusts a recorded pass only on exactly the same files, and runs whatever is not recorded | Accepted |
 
 New records copy [`template.md`](template.md).

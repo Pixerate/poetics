@@ -21,8 +21,8 @@ export interface PoeticsConfig extends Scope {
   backfill?: { draft?: { command: readonly string[]; timeoutSeconds?: number } };
   /** `command` is what `poetics test` runs; a change to a file matching `ignore` needs no test (ADR 0042). */
   test?: { command?: readonly string[]; ignore?: readonly string[] };
-  /** `requireEvidence`: `poetics verify` fails a changed unit with no fresh passing evidence (ADR 0040). */
-  policy?: { coverage?: CoverageThresholds; requireEvidence?: boolean };
+  /** `requireEvidence`: `poetics verify` fails a changed unit with no fresh passing evidence (ADR 0040). `recheck`: how much of the recorded evidence CI runs again (ADR 0043). */
+  policy?: { coverage?: CoverageThresholds; requireEvidence?: boolean; recheck?: { sample?: number; always?: readonly string[] } };
 }
 
 export async function readConfig(root: string): Promise<PoeticsConfig> {

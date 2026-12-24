@@ -42,6 +42,44 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:08602b45fa1cdba92c92e51c046e046127623e80f9d0ec62c106bd888af16ac0",
+      "interfaceHash": "b3:5e41072de21ec124788f7709f150c3e343c4c13272cc0a57dc364dd781e1062a",
+      "parent": "b3:aae84557e365849d94b779ec4a3d0b172e98f554fcdccf62719f5c9d9c94b0a1",
+      "change": "behaviour",
+      "rationale": "Reports which changed files each test is there for. What affects no test is now decided in tree.ts, so the tree hash and the plan cannot disagree about it.",
+      "deps": {
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:f9c5f5ed2cbea450ff16ca32aa5533ce4448b09a8400a22326d3da80fff5e019",
+        "01M7MT8427DY0QEERXCQCV3YAM": "b3:40217d916d2a0d4b6e9d91823d17ffefecb3c0d9964acc63758aedec41e6d2e0",
+        "01M5Z1F6NSEZG78RH31S5GZANP": "b3:6f1bd4d062f93cf88e1b3e890edcadcbb79a8311e3f82efce3a6250f7308a575",
+        "01M5Z1F6NQR9T376HTSH2ZYP8C": "b3:85859a81a9f157d7de29c1cfe6fed88d978006bd3ed9ea8645bd87f785770203",
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:ec7fadfb6bd512762d31daa975ca36c0d17a7cb0437375aa022a596830e7ddd9",
+        "01MAJJAJ3E7A2RY7RGGVYWQZDW": "b3:25894a1ee6d23b9fdf6ba2064db2bdbdb0a17dadd316c2fc693f6752945f5f4b",
+        "01MAKZS50SYVV9F3293QD2Y92G": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:bbdf7e662c32a8d81918ab3efddad33da88ed3f8f62694ed1afc621403689461",
+        "01M5XDBC6PPE2GXKT3R7QTKP9X": "b3:56e92538088eafd46d4a5ef5af2844806adc80f8deb39622aa68d7c5fbea705a",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NV9Q4BF2C1KBZD09MQ": "b3:73bb120c04ff81df07603ebd00c8a7b85a52b560589afe2ec8b7691c4be3c18a",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M73SYHXD5TXVNXQN4ZXTNDGT": "b3:d4e7879f01ef61c2a8f11d61f12de418945e4f0168bdf6fd8ded0c74d0123c26",
+        "01M7MT84277KGDZ4M0N06WDX1N": "b3:14947ade3f0b379fcf3ee1c02705a400a36b00393ab02fd83b76752a74940189"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "The tests linked to every unit in a changed file and every unit that depends on one, plus the\ntest files that changed. A whole file counts, since an edit to its private code is in no unit's hash.",

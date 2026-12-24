@@ -230,6 +230,11 @@ export interface Evidence {
   runtime: EvidenceTool;
   lockfile: { file: string; hash: Hash };
   testFiles: EvidenceTestFile[];
+  /**
+   * One hash of every file that may affect a test, at the time of the run (ADR 0043). Absent from older
+   * files, and when the run was not in a git repository or something changed while it ran.
+   */
+  tree?: Hash;
   /** The hashes, at the time of the run, of each unit linked to these tests. */
   units: Record<Uid, { contentHash: Hash; closureHash: Hash }>;
 }

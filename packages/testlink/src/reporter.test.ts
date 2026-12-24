@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,15 @@ describe("actorFrom", () => {
 });
 
 describe("EvidenceReporter under Vitest", { timeout: 60_000 }, () => {
+  it("writes where POETICS_EVIDENCE_DIR says, for poetics evidence recheck", async () => {
+    const root = await makeProject();
+    const dir = join(root, "elsewhere");
+    const { out, evidence } = await vitestRun(root, { POETICS_EVIDENCE_DIR: dir });
+    expect(out).toContain(`Poetics: recorded ${dir}/`);
+    expect(evidence).toEqual([]);
+    expect(await readdir(dir)).toHaveLength(1);
+  });
+
   it("is the package's default export, which --reporter loads", () => {
     expect(reporter).toBe(EvidenceReporter);
   });

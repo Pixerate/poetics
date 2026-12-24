@@ -190,6 +190,27 @@
           "type": "boolean",
           "description": "Whether poetics verify fails a behaviour or interface change with no fresh passing test evidence (ADR 0040), instead of warning. Default false."
         },
+        "recheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How much recorded evidence poetics evidence recheck runs again (ADR 0043).",
+          "properties": {
+            "sample": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "The share of recorded test files to run again, chosen at random and rounded up, so never none. Default 0.25."
+            },
+            "always": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Globs for sensitive code or test files. Tests that such a file needs always run again. Default none."
+            }
+          }
+        },
         "coverage": {
           "type": "object",
           "additionalProperties": false,

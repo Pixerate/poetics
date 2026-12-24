@@ -1,0 +1,48 @@
+{
+  "uid": "01MAKZS50SMKRDGSJHZC6251K4",
+  "kind": "function",
+  "framework": "none",
+  "name": "recheck",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f884c92467459592973b700e6a1a548765d18ed6400a9661359435de8b8f3512",
+      "interfaceHash": "b3:617bd6748060df4ef1cf164e45f022b739123e8b5424626c2c71ddf5503efbd4",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Compares test by test, since an exit code of 0 does not show that a file ran at all. The recorded results are read before the tests run, so that they cannot change them.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36",
+        "01MAKZS50RES7JHBRRW948S34Z": "b3:3999e58efebf6f6d1dc3f5b267da5c2a42092ab6419b6202b3b6afa86c35f190",
+        "01MAKZS50ST4FK9TGP2Y9PF8WW": "b3:df8999d3e2a5a422e2c0f2701d023654d233ea8c7019e04a86162200a451c924",
+        "01MAKZS50R7KN1GSVDWN1XQW1R": "b3:489886684dfae18a780ce6da7b4616f89bbdf3687c91ed0714ba67159b414f4a",
+        "01MAJJAJ3EFVBXHPS2GX9T14Y0": "b3:09142a631a2dec5de6d93ee01c7a73580dfd0e982ac0b67f58dbb910bf49cd99",
+        "01MAKZS50SR82PS821QT9V3M7K": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+        "01MAKPDW3NVD0P6Y0SDGY63HT5": "b3:86c5bbd0f17173baa5ee4031949245e3c4d501f37e4314e2abd4280767cbf6ec",
+        "01MAJ8XZ84DK31ZGDE54CG396W": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Runs what the plan needs and a random sample of the rest, with `command`, and compares each test that\nhad a recorded pass. The run's own evidence goes to a temporary folder, not into the store.",
+  "docsAgainst": "b3:f884c92467459592973b700e6a1a548765d18ed6400a9661359435de8b8f3512",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

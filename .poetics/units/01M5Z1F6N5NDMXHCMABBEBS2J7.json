@@ -208,6 +208,29 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+      "interfaceHash": "b3:879d0b865f3d5c2cd1e58df8f4bd9b8d970d92a13b77496923dc58530f096e59",
+      "parent": "b3:6e98de6526e764d055379737eb911a83c7177854e2b4b04a43c48fce834638ca",
+      "change": "interface",
+      "rationale": "policy.recheck says how much recorded evidence CI runs again, and which paths always run.",
+      "deps": {
+        "01M5Z1F6N42D94MR75JZ15KF7K": "b3:d295d2a951e88c108030e57fbd4b7642daf0e7ec96d4604ea38b8d8bdc84366f",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24",
+        "01M5Z1F6NEEP85GB1637ED9BB3": "b3:03046b777ca23622988fda2a578ec3eb10efecb92933aab0ac053bb8513f916a"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "tests": [

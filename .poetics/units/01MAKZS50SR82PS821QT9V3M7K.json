@@ -1,0 +1,68 @@
+{
+  "uid": "01MAKZS50SR82PS821QT9V3M7K",
+  "kind": "function",
+  "framework": "none",
+  "name": "treeHash",
+  "location": {
+    "file": "packages/cli/src/tree.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+      "interfaceHash": "b3:470db5717a6b43ec511143f9889016e5c0d8de2bf2be5e05e49b1d744ff50c30",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One hash is exact and takes one line, where a hash for each file would add a hundred to every evidence file.",
+      "deps": {
+        "01M5Z1F6NP3C1KG9NNND31TPSJ": "b3:dd4eb578ac15dbcb0dcf9645b932f78a8a124faebe26255799f186266636ddbb",
+        "01MAKZS50SYVV9F3293QD2Y92G": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    },
+    {
+      "contentHash": "b3:80fcecc9b5e8fd99f2b70b21bfb4d521240d03e170a410af3910242cb93e7d7f",
+      "interfaceHash": "b3:470db5717a6b43ec511143f9889016e5c0d8de2bf2be5e05e49b1d744ff50c30",
+      "parent": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+      "change": "behaviour",
+      "rationale": "One hash is exact and takes one line, where a hash for each file would add a hundred to every evidence file.",
+      "deps": {
+        "01MAKZS50SYVV9F3293QD2Y92G": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Hashes the names and contents of every file git tracks or would add, except those that affect no test.\nUndefined when that cannot be known: outside a git repository, or with a submodule.",
+  "docsAgainst": "b3:9ffbef7b1f0d2cb6993707eda059c5d4e7a7e53aa6a6b7bbfa4c01ca78797aa0",
+  "tests": [
+    {
+      "file": "packages/cli/src/tree.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ describe("planTests", () => {
   it("takes the tests of the units in a changed file and of all that depend on them", async () => {
     const root = await repo();
     await write(root, "src/a.ts", FN_A.replace("1", "2"));
-    expect(await plan(root)).toMatchObject({ changedCode: ["src/a.ts"], reached: 2, files: ["src/a.test.ts", "src/b.test.ts"], whole: [] });
+    expect(await plan(root)).toMatchObject({ changedCode: ["src/a.ts"], reached: 2, files: ["src/a.test.ts", "src/b.test.ts"], via: { "src/b.test.ts": ["src/a.ts"] }, whole: [] });
     await write(root, "src/a.ts", `${FN_A}\n`);
     await write(root, "src/b.ts", 'import { a } from "./a.ts";\nexport function b() {\n  return a() + 1;\n}\n');
     expect((await plan(root)).files).toEqual(["src/b.test.ts"]);
@@ -159,7 +159,7 @@ describe("outsideUnits", () => {
 });
 
 describe("runTests", () => {
-  const base: TestPlan = { base: "abc", changedCode: [], reached: 0, files: ["src/a b.test.ts"], whole: [], unresolvedElsewhere: 0 };
+  const base: TestPlan = { base: "abc", changedCode: [], reached: 0, files: ["src/a b.test.ts"], whole: [], via: {}, unresolvedElsewhere: 0 };
   const node = (script: string) => [process.execPath, "-e", script, "--"];
 
   it("adds the files as arguments, without a shell, from the root, and gives the exit code", async () => {
@@ -167,7 +167,7 @@ describe("runTests", () => {
     const save = node('require("fs").writeFileSync("args.json", JSON.stringify(process.argv.slice(1))); process.exit(3)');
     expect(await runTests(root, save, base)).toBe(3);
     expect(JSON.parse(await readFile(join(root, "args.json"), "utf8"))).toEqual(["src/a b.test.ts"]);
-    expect(await runTests(root, save, { ...base, files: [], whole: ["x"] })).toBe(3);
+    expect(await runTests(root, save, { files: [] })).toBe(3);
     expect(JSON.parse(await readFile(join(root, "args.json"), "utf8"))).toEqual([]);
   });
 

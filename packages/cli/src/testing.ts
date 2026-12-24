@@ -11,6 +11,7 @@ import type { PoeticsConfig } from "@poetics/store";
 import { codeView } from "./code.ts";
 import { declarationsOf } from "./declarations.ts";
 import { changesSince, showAt } from "./git.ts";
+import { affectsNoTest, isTestFile } from "./tree.ts";
 
 /** The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty. */
 export interface TestPlan {
@@ -21,14 +22,13 @@ export interface TestPlan {
   reached: number;
   /** Test files to run, sorted. */
   files: string[];
+  /** For each of `files`, the changed files it is there for, sorted. */
+  via: Record<string, string[]>;
   /** Why the affected tests cannot be told apart from the rest. */
   whole: string[];
   /** Units not reached that have uses the indexer could not resolve, so may be callers it missed. */
   unresolvedElsewhere: number;
 }
-
-const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
-const DEFAULT_IGNORE = ["**/*.md"];
 
 /**
  * The tests linked to every unit in a changed file and every unit that depends on one, plus the
@@ -39,18 +39,19 @@ export async function planTests(root: string, since: string, config: PoeticsConf
   const units = (await readUnitFiles(storePaths(root))).map(parseUnit);
   const linked = new Set(units.flatMap((unit) => (unit.tests ?? []).map((test) => test.file)));
   const inScope = createMatcher(config.include, config.exclude ?? []);
-  const ignored = createMatcher(config.test?.ignore ?? DEFAULT_IGNORE);
+  const ignored = affectsNoTest(config);
   const isCode = (path: string) => inScope(path) && isParseable(path, config.adapters);
 
-  const files = new Set<string>();
+  const files = new Map<string, Set<string>>();
+  const add = (test: string, via: string) => files.set(test, (files.get(test) ?? new Set()).add(via));
   const whole: string[] = [];
   const code = new Set<string>();
   for (const { status, path, from } of changes) {
     for (const side of from === undefined ? [path] : [path, from]) {
       if (isCode(side)) code.add(side);
-      else if (linked.has(side) || TEST_FILE.test(side)) files.add(side);
+      else if (linked.has(side) || isTestFile(side)) add(side, side);
       // The store's own records change with every change; its config decides what is indexed.
-      else if (side.startsWith(".poetics/") ? side === ".poetics/config.json" : !ignored(side)) whole.push(`${side} changed, and nothing says which tests use it`);
+      else if (!ignored(side)) whole.push(`${side} changed, and nothing says which tests use it`);
     }
     // A new or deleted file can only matter through code that changed to use it, or to stop.
     if (status === "A" || status === "D" || !isCode(path) || !typescriptReads(path, config.adapters)) continue;
@@ -78,18 +79,20 @@ export async function planTests(root: string, since: string, config: PoeticsConf
       const tests = hit.flatMap(testsOf);
       if (own.some((unit) => !isRemoved(unit)) && tests.length === 0) whole.push(`${file}: no linked test reaches it`);
       for (const uid of hit) reached.add(uid);
-      for (const test of tests) files.add(test);
+      for (const test of tests) add(test, file);
     }
     const unresolved = new Set(view.graph.unresolved.map((use) => use.from));
     const reachedUnresolved = [...unresolved].filter((uid) => reached.has(uid));
     if (reachedUnresolved.length > 0) whole.push(`${nameList(reachedUnresolved.map((uid) => byUid.get(uid)!.name))} may depend on code the indexer could not resolve`);
     unresolvedElsewhere = unresolved.size - reachedUnresolved.length;
   }
+  const found = whole.length > 0 ? [] : [...files.keys()].filter((file) => existsSync(join(root, file))).sort();
   return {
     base,
     changedCode: [...code].sort(),
     reached: reached.size,
-    files: whole.length > 0 ? [] : [...files].filter((file) => existsSync(join(root, file))).sort(),
+    files: found,
+    via: Object.fromEntries(found.map((file) => [file, [...files.get(file)!].sort()])),
     whole: [...new Set(whole)].sort(),
     unresolvedElsewhere,
   };
@@ -155,12 +158,12 @@ export function formatTestPlan(plan: TestPlan, since: string): string {
 
 /**
  * Runs `command` from the repository root without a shell, with the plan's files as its last arguments,
- * or none for the whole suite. Its output goes to this process's, or all to stderr with `quiet`.
+ * or none for the whole suite. Its output goes to this process's, or all to stderr with `quiet`. `env` is added to this process's environment.
  */
-export function runTests(root: string, command: readonly string[], plan: TestPlan, options: { quiet?: boolean } = {}): Promise<number> {
+export function runTests(root: string, command: readonly string[], plan: Pick<TestPlan, "files">, options: { quiet?: boolean; env?: Record<string, string> } = {}): Promise<number> {
   const [program, ...args] = command;
   return new Promise((resolve, reject) => {
-    const child = spawn(program!, [...args, ...plan.files], { cwd: root, stdio: options.quiet ? ["ignore", 2, 2] : "inherit" });
+    const child = spawn(program!, [...args, ...plan.files], { cwd: root, env: { ...process.env, ...options.env }, stdio: options.quiet ? ["ignore", 2, 2] : "inherit" });
     child.on("error", (error) => reject(new Error(`could not run ${program}: ${error.message}`)));
     // Killed by a signal, it has no exit code, and did not pass.
     child.on("close", (code) => resolve(code ?? 1));

@@ -31,6 +31,31 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6975d49c4f1e7275b49cc3970898303ab80c3d583e71fcbafdf3efaf345e53c8",
+      "interfaceHash": "b3:e8754bf33b902028e6f811bddfa53b9726f954b5f96891906f21c85cf9142e57",
+      "parent": "b3:9cd6ee71d33a62ff84aa6242564d98c00f4056652cadfe95654cedf4671a866f",
+      "change": "interface",
+      "rationale": "Gains tree: a unit's hashes leave out private code and fixtures, so they cannot show that CI may skip a test. Optional, so older files stay valid.",
+      "deps": {
+        "01M5XDBC7242S6J91S3VHFFY98": "b3:6132ad1bb03eda44a4092b8d11be5fe787dd79eca9d7ecba4b13f7c15a0ac702",
+        "01MAJ8XZ84DK31ZGDE54CG396W": "b3:c42dd072856920aa29e5faa699cb27cf4dfe7ab1b93660133126e75d3ed70758",
+        "01MAJ8XZ84VJEW39DC57K8YT7H": "b3:4311a48837792788f8e483007a6d81155eb12207301d6356033a9eeb8e97e3e4",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "One recorded test run: the shape of one `.poetics/evidence/<id>.json` file (ADR 0040).\nA claim by its actor, not a proof, and not history: the file may be deleted.",

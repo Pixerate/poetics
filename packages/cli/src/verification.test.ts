@@ -128,6 +128,8 @@ describe("readEvidence", () => {
       runs: [{ file: `.poetics/evidence/${RUN_2}.json`, evidence: second }, { file: `.poetics/evidence/${RUN_1}.json`, evidence: first }],
       invalid: [`.poetics/evidence/${invalid.id}.json`, ".poetics/evidence/01JB8K0000000000000000004A.json"],
     });
+    await write(root, `elsewhere/${RUN_1}.json`, JSON.stringify(first));
+    expect(await readEvidenceRuns(root, join(root, "elsewhere"))).toEqual({ runs: [{ file: `elsewhere/${RUN_1}.json`, evidence: first }], invalid: [] });
   });
 });
 

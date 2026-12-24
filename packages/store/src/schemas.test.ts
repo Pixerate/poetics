@@ -174,6 +174,12 @@ describe("config test settings", () => {
 });
 
 describe("config policy", () => {
+  it("accepts a recheck that always runs something, and paths to run in full (ADR 0043)", () => {
+    const withRecheck = (recheck: object) => validator.config({ ...defaultConfig(), policy: { recheck } }).valid;
+    expect([{}, { sample: 0.1 }, { sample: 1, always: ["src/auth/**"] }].map(withRecheck)).toEqual([true, true, true]);
+    expect([{ sample: 0 }, { sample: 1.5 }, { always: "src" }, { never: [] }].map(withRecheck)).toEqual([false, false, false, false]);
+  });
+
   it("accepts requireEvidence as a boolean only", () => {
     const withPolicy = (requireEvidence: unknown) => ({ ...defaultConfig(), policy: { requireEvidence } });
     expect(validator.config(withPolicy(true)).valid).toBe(true);
@@ -342,6 +348,7 @@ describe("bundled schemas", () => {
 describe("evidence schema (ADR 0040)", () => {
   it("accepts a run by an agent or a person, whatever its tests did", () => {
     expect(validator.evidence(makeEvidence()).errors).toEqual([]);
+    expect(validator.evidence(makeEvidence({ tree: hash("d", "b3") })).errors).toEqual([]);
     const tests = (["passed", "failed", "skipped"] as const).map((outcome) => ({ name: `is ${outcome}`, outcome }));
     expect(validator.evidence(makeEvidence({ actor: { kind: "human" }, testFiles: [{ file: "a.test.ts", hash: hash("b", "b3"), tests }] })).errors).toEqual([]);
   });
@@ -357,6 +364,7 @@ describe("evidence schema (ADR 0040)", () => {
       { testFiles: [{ ...testFile, tests: [] }] },
       { testFiles: [{ ...testFile, tests: [{ name: "x", outcome: "flaky" }] }] },
       { verified: true },
+      { tree: hash("1") },
     ];
     for (const extra of bad) expect(validator.evidence({ ...makeEvidence(), ...extra }).valid, JSON.stringify(extra)).toBe(false);
   });

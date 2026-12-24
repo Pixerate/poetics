@@ -24,6 +24,24 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:ec7fadfb6bd512762d31daa975ca36c0d17a7cb0437375aa022a596830e7ddd9",
+      "interfaceHash": "b3:c42d686fc2fa80e13161c86904d190bb1e8cc577160a414d4a49f60ea3efcf0a",
+      "parent": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20",
+      "change": "interface",
+      "rationale": "A policy names sensitive code, so the re-check must know which changed files each test is there for.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
   "docs": "The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty.",

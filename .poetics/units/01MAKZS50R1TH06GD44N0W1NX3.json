@@ -1,0 +1,40 @@
+{
+  "uid": "01MAKZS50R1TH06GD44N0W1NX3",
+  "kind": "type",
+  "framework": "none",
+  "name": "RecheckPlan",
+  "location": {
+    "file": "packages/cli/src/recheck.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36",
+      "interfaceHash": "b3:cf295bbf1a3300362e3aaf906d0cc04a4af65dc4bc79d84dfe815e2e9b1d2cfa",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keeps apart why each test runs, so that the output can say what was trusted and why.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:ec7fadfb6bd512762d31daa975ca36c0d17a7cb0437375aa022a596830e7ddd9"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The tests a change needs, by whether a recorded run already shows that they pass.",
+  "docsAgainst": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36",
+  "tests": [
+    {
+      "file": "packages/cli/src/recheck.test.ts",
+      "via": "static"
+    }
+  ]
+}

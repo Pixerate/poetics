@@ -32,10 +32,36 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:86c5bbd0f17173baa5ee4031949245e3c4d501f37e4314e2abd4280767cbf6ec",
+      "interfaceHash": "b3:675085e092af6a9292f429ef738949ee3cb0295435cf18612d131100c6efcda3",
+      "parent": "b3:a733dd11e57a14f4a5655220c2e5558a8c0ebbe3f2f94b6cfffd87819f02bb36",
+      "change": "interface",
+      "rationale": "The re-check reads its own run's results from a temporary folder, by the same rules as the store's.",
+      "deps": {
+        "01MAJ8XZ84935A243YWHHTKQE9": "b3:6975d49c4f1e7275b49cc3970898303ab80c3d583e71fcbafdf3efaf345e53c8",
+        "01MAJ8XZ85D3YWHXG4QS77QZGN": "b3:97f26d77f8c5b3dd49381acedc565a17ddb2ab994bff682af88b99fda117b26d",
+        "01MAJ8XZ85Y9SHKCW3RXJ62NAC": "b3:05cd690ecc4e4e819ad754be7a77f0fe7b37333211d2c9a4a4a8ccaca45aefd4",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M5XDBC8Q3CFWVE0X24JVG5V7": "b3:6395502eaaf4a0e204c86dd72da7dd99d3caf59b1de1570a38812a2e3e123670",
+        "01M8TV4ZEG7994JMQZ6BBJG2QV": "b3:b9da4e0b7d64573fa0cc72ea69166229c99f78d6d8d37e49561be513cf63ec47"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0043-what-ci-re-checks.md"
+        }
+      ]
     }
   ],
-  "docs": "The store's evidence with the file each run is in, newest first, and the files that are not valid evidence.",
-  "docsAgainst": "b3:a733dd11e57a14f4a5655220c2e5558a8c0ebbe3f2f94b6cfffd87819f02bb36",
+  "docs": "The evidence in the store, or in `dir`, with the file each run is in, newest first, and the files that are not valid evidence.",
+  "docsAgainst": "b3:86c5bbd0f17173baa5ee4031949245e3c4d501f37e4314e2abd4280767cbf6ec",
   "tests": [
     {
       "file": "packages/cli/src/verification.test.ts",
