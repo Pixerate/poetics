@@ -1,5 +1,11 @@
 # @poetics/core
 
+## 0.17.1
+
+### Patch Changes
+
+- [#188](https://github.com/Pixerate/poetics/pull/188) [`018d7e0`](https://github.com/Pixerate/poetics/commit/018d7e02bee21b73eb09b900094916a6ecbb4b44) Thanks [@surrealroad](https://github.com/surrealroad)! - Update `@noble/hashes` to 2.5.1, whose authors report much faster hashing, and `svelte2tsx` to 0.7.67. Recorded hashes do not change.
+
 ## 0.17.0
 
 ### Minor Changes

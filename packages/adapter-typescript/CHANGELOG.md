@@ -1,5 +1,12 @@
 # @poetics/adapter-typescript
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`018d7e0`](https://github.com/Pixerate/poetics/commit/018d7e02bee21b73eb09b900094916a6ecbb4b44)]:
+  - @poetics/core@0.17.1
+
 ## 0.7.0
 
 ### Minor Changes

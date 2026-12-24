@@ -1,5 +1,12 @@
 # @poetics/store
 
+## 0.16.1
+
+### Patch Changes
+
+- Updated dependencies [[`018d7e0`](https://github.com/Pixerate/poetics/commit/018d7e02bee21b73eb09b900094916a6ecbb4b44)]:
+  - @poetics/core@0.17.1
+
 ## 0.16.0
 
 ### Minor Changes
