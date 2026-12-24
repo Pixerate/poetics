@@ -1,5 +1,11 @@
 # @poetics/mcp
 
+## 0.12.0
+
+### Minor Changes
+
+- [#182](https://github.com/Pixerate/poetics/pull/182) [`e388823`](https://github.com/Pixerate/poetics/commit/e3888231c49f4fba425fb59127f92c3f108e86d1) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics_context_pack` says what recorded test runs show for its unit: `verification` for the unit and `verified` for each linked test, as `poetics_unit` does (ADR 0040). Both are left out when no run covers the unit.
+
 ## 0.11.1
 
 ### Patch Changes
