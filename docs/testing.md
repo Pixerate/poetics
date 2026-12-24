@@ -93,7 +93,13 @@ See [ADR 0044](decisions/0044-what-the-pre-push-hook-checks.md).
 
 `@poetics/testlink` is a Vitest reporter that records a run as
 [evidence](data-model.md#evidence): which tests passed or failed, against which
-code. Add it to the run you want recorded:
+code. Install it beside the CLI:
+
+```bash
+npm install --save-dev @poetics/cli @poetics/testlink
+```
+
+Then add it to the run you want recorded:
 
 ```bash
 vitest run --reporter=default --reporter=@poetics/testlink
