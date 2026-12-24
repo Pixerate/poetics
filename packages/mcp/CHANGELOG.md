@@ -1,5 +1,14 @@
 # @poetics/mcp
 
+## 0.12.4
+
+### Patch Changes
+
+- [#187](https://github.com/Pixerate/poetics/pull/187) [`7b3f113`](https://github.com/Pixerate/poetics/commit/7b3f1135416c8992d1bfc45b0dde3ee7f55bb4eb) Thanks [@surrealroad](https://github.com/surrealroad)! - A recorded test run no longer verifies a unit after an edit to private code in its file, or to an exported constant or class it can import (ADR 0045). Runs recorded by an earlier version look stale: record them again, or delete them with `poetics evidence prune --write`. The TypeScript indexer's result now includes what each file imports.
+- Updated dependencies [[`7b3f113`](https://github.com/Pixerate/poetics/commit/7b3f1135416c8992d1bfc45b0dde3ee7f55bb4eb)]:
+  - @poetics/adapter-typescript@0.7.0
+  - @poetics/cli@0.30.0
+
 ## 0.12.3
 
 ### Patch Changes
