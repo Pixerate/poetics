@@ -117,7 +117,7 @@
               <span class="chip">no automated check yet</span>
             {/if}
             {#each note.links ?? [] as link, i (i)}
-              {@const href = linkHref(link, data.repo)}
+              {const href = $derived(linkHref(link, data.repo))}
               {#if href}<a {href}>{linkLabel(link)}</a>{/if}
             {/each}
           </div>

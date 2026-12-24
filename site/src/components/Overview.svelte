@@ -79,7 +79,7 @@
           <tr>
             <th scope="row"><a href={`#/units?area=${encodeURIComponent(area)}`}>{area}</a></th>
             {#each metrics as metric (metric.name)}
-              <td class:low={values[metric.name].total > 0 && values[metric.name].ratio < 0.5}>
+              <td class={{ low: values[metric.name].total > 0 && values[metric.name].ratio < 0.5 }}>
                 {values[metric.name].total === 0 ? "—" : percent(values[metric.name].ratio)}
               </td>
             {/each}
