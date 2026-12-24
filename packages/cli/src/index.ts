@@ -18,6 +18,8 @@ export type { CodeView } from "./code.ts";
 export { closureHashesOf, codeView, joinCode } from "./code.ts";
 export type { CurrentHashes, Verification } from "./verification.ts";
 export { currentHashes, isStale, linkCovers, readEvidence, readEvidenceRuns, verificationOf } from "./verification.ts";
+export type { HookPlan, PushPlan, PushTests } from "./prepush.ts";
+export { applyHook, planHook, planPush, testsForPush } from "./prepush.ts";
 export type { RecheckPlan, RecheckResult } from "./recheck.ts";
 export { planRecheck, recheck } from "./recheck.ts";
 export { treeHash } from "./tree.ts";

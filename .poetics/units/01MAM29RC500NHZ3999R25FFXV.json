@@ -1,0 +1,37 @@
+{
+  "uid": "01MAM29RC500NHZ3999R25FFXV",
+  "kind": "function",
+  "framework": "none",
+  "name": "uncommittedEvidence",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:07f29d23d953fdf1f608c1962f81f289badf8a37d23c3af138b42610a3821e10",
+      "interfaceHash": "b3:1d4349adb3ba873d09c80aebb36ee2aab27cc86fc806ee8bef84c7c0acb9cb51",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A hook cannot add to the push it checks, so runs recorded during it must be pointed out.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Recorded runs that are not committed, so not in the push.",
+  "docsAgainst": "b3:07f29d23d953fdf1f608c1962f81f289badf8a37d23c3af138b42610a3821e10",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}

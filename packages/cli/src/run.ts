@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { NotImplementedError, mintUid } from "@poetics/core";
 import type { Actor, Unit } from "@poetics/core";
 import { buildGotchas, changesBetween, checkStore, createValidator, loadBundledSchemaSet, openIndex, readConfig, rebuildIndex, resolveUnit, storePaths } from "@poetics/store";
-import type { ChangeSet } from "@poetics/store";
+import type { ChangeSet, PoeticsConfig } from "@poetics/store";
 import { checkChange } from "./change.ts";
 import type { ChangeReport } from "./change.ts";
 import { formatChanges } from "./changes.ts";
@@ -20,6 +20,9 @@ import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
 import { applyPrune, formatPrune, planPrune } from "./prune.ts";
+import { applyHook, formatHookPlan, leaveHookEnvironment, planHook, planPush, rememberPass, testsForPush, uncommittedEvidence } from "./prepush.ts";
+import type { PushTests } from "./prepush.ts";
+import { treeHash } from "./tree.ts";
 import { formatRecheckPlan, formatRecheckResult, needsRun, planRecheck, recheck } from "./recheck.ts";
 import type { RecheckPlan, RecheckResult } from "./recheck.ts";
 import { formatTestPlan, hasTests, planTests, runTests } from "./testing.ts";
@@ -29,6 +32,8 @@ import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
 export interface Io {
   out(text: string): void;
   err(text: string): void;
+  /** Everything on standard input, or undefined when it is a terminal. */
+  in?(): Promise<string | undefined>;
 }
 
 // src/ and dist/ both sit one level below package.json.
@@ -82,6 +87,7 @@ export async function run(argv: readonly string[], io: Io, root: string = proces
     if (command.name === "init") return await init(args.slice(1), io, json, root);
     if (command.name === "uid") return uid(args.slice(1), io, json);
     if (command.name === "gotchas") return await gotchas(args.slice(1), io, json, root);
+    if (command.name === "hook") return await hook(args.slice(1), io, json, root);
     if (command.name === "evidence") return await evidence(args.slice(1), io, json, root);
     if (command.name === "docs") return await docs(args.slice(1), io, json, root);
     throw new NotImplementedError(`poetics ${command.name}`);
@@ -160,15 +166,12 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
   }
   let result: ChangeReport;
   try {
-    result = await checkChange(root, since, await readConfig(root));
+    result = await changeReport(root, since, await readConfig(root));
   } catch (error) {
     if (error instanceof AdapterError) throw error;
     report(io, json, { error: "invalid-argument", command: "verify", message: (error as Error).message });
     return 2;
   }
-  // The store itself is checked first: a change can be recorded and still leave an invalid file (ADR 0033).
-  const store = await checkStore(storePaths(root), createValidator(await loadBundledSchemaSet()));
-  result.findings.unshift(...store.problems.map((problem) => ({ ...problem, kind: "store" as const })));
   const errors = result.findings.filter((finding) => finding.severity === "error").length;
   if (json) {
     io.out(JSON.stringify(result));
@@ -181,6 +184,14 @@ async function verify(args: readonly string[], io: Io, json: boolean, root: stri
     );
   }
   return errors > 0 ? 1 : 0;
+}
+
+/** What poetics verify reports: the change since a ref, and first the store itself, which a recorded change can still leave invalid (ADR 0033). */
+async function changeReport(root: string, since: string, config: PoeticsConfig): Promise<ChangeReport> {
+  const result = await checkChange(root, since, config);
+  const store = await checkStore(storePaths(root), createValidator(await loadBundledSchemaSet()));
+  result.findings.unshift(...store.problems.map((problem) => ({ ...problem, kind: "store" as const })));
+  return result;
 }
 
 const NO_TEST_COMMAND =
@@ -328,6 +339,91 @@ async function recheckEvidence(args: readonly string[], io: Io, json: boolean, r
   }
   io.out(json ? JSON.stringify({ ...plan, ...result }) : formatRecheckResult(result));
   return result.exitCode === 0 && result.differences.length === 0 ? 0 : 1;
+}
+
+async function hook(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
+  const [sub, ...rest] = args;
+  const usage = (): number => {
+    report(io, json, { error: "usage", command: "hook", message: "Usage: poetics hook pre-push [--since <ref>] [<remote> <url>], or poetics hook install [--write]" });
+    return 2;
+  };
+  if (sub === "install") {
+    const parsed = parseFlags(rest, ["--write"], []);
+    if (!parsed) return usage();
+    const plan = planHook(root);
+    const write = parsed.flags.has("--write") && (plan.state === "new" || plan.state === "outdated");
+    if (write) await applyHook(plan);
+    io.out(json ? JSON.stringify({ ...plan, written: write }) : formatHookPlan(plan, write));
+    return plan.state === "blocked" ? 1 : 0;
+  }
+  if (sub !== "pre-push") return usage();
+  // Our own option comes first; git adds the remote's name and URL.
+  const own = rest[0] === "--since" ? rest.slice(0, 2) : [];
+  const parsed = parseFlags(own, [], ["--since"]);
+  const [remote = "origin", , ...extra] = rest.slice(own.length);
+  if (!parsed || extra.length > 0 || remote.startsWith("--")) return usage();
+  return prePush(remote, parsed.values.get("--since"), io, json, root);
+}
+
+/** Stops the push (1) when the change is not recorded or a test it needs fails, or (2) when that cannot be checked. */
+async function prePush(remote: string, since: string | undefined, io: Io, json: boolean, root: string): Promise<number> {
+  const pushed = await io.in?.();
+  leaveHookEnvironment(process.env);
+  const { base, notes } = planPush(root, remote, pushed, since);
+  const say = (text: string) => (json ? undefined : io.out(`Poetics: ${text}`));
+  notes.forEach(say);
+  if (base === undefined) {
+    if (json) io.out(JSON.stringify({ checked: false, notes }));
+    return 0;
+  }
+
+  const config = await readConfig(root);
+  const problems: string[] = [];
+  let ranTests: "passed" | "failed" | "not-needed" | "no-command" = "not-needed";
+  const checkRecorded = async () => {
+    const { findings } = await changeReport(root, base, config);
+    const errors = findings.filter((finding) => finding.severity === "error");
+    problems.push(...errors.map((finding) => `${finding.kind}: ${finding.file}: ${finding.message}`));
+    if (errors.length === 0) say(`the change since ${base} is recorded${findings.length > 0 ? `, with ${findings.length} warning(s); poetics verify --since ${base} lists them` : ""}.`);
+  };
+  const checkTests = async () => {
+    const needed = await testsForPush(root, base, config);
+    if (needed.passed) say(hasTests(needed.plan) ? "every test the change needs has passed on exactly these files." : "the change needs no tests.");
+    else await runNeeded(needed);
+    // The run may just have recorded evidence, which a hook cannot add to the push it is checking.
+    const runs = needed.plan.changedCode.length > 0 && problems.length === 0 ? uncommittedEvidence(root) : [];
+    if (runs.length === 0) return;
+    const message = `${runs.length} recorded run(s) in .poetics/evidence/ are not committed, so not in the push`;
+    if (config.policy?.requireEvidence) problems.push(`${message}, and policy.requireEvidence needs them; commit them and push again`);
+    else say(`${message}.`);
+  };
+  const runNeeded = async (needed: PushTests) => {
+    const command = config.test?.command;
+    if (!command?.length) {
+      ranTests = "no-command";
+      say(`tests not run. ${NO_TEST_COMMAND.replace(/ Or use --list\.$/, "")}`);
+      return;
+    }
+    say(needed.plan.whole.length > 0 ? `running the whole suite: ${needed.plan.whole[0]}${needed.plan.whole.length > 1 ? `, and ${needed.plan.whole.length - 1} more reason(s)` : ""}.` : `running ${needed.files.length} test file(s).`);
+    const before = await treeHash(root, config);
+    const exitCode = await runTests(root, command, needed, { quiet: json });
+    ranTests = exitCode === 0 ? "passed" : "failed";
+    if (exitCode !== 0) problems.push(`the tests failed (exit code ${exitCode})`);
+    else if (before !== undefined && before === (await treeHash(root, config))) await rememberPass(root, needed.plan.base, before);
+  };
+  try {
+    // The quick check first, unless it needs the evidence that the tests are about to record.
+    for (const check of config.policy?.requireEvidence ? [checkTests, checkRecorded] : [checkRecorded, checkTests]) {
+      if (problems.length === 0) await check();
+    }
+  } catch (error) {
+    if (error instanceof AdapterError) throw error;
+    report(io, json, { error: "not-checked", command: "hook", message: `Poetics could not check this push: ${(error as Error).message}. To push anyway: git push --no-verify` });
+    return 2;
+  }
+  if (json) io.out(JSON.stringify({ checked: true, base, notes, tests: ranTests, problems }));
+  else if (problems.length > 0) io.err(["Poetics stopped this push:", ...problems.map((problem) => `  ${problem}`), "To push anyway: git push --no-verify"].join("\n"));
+  return problems.length > 0 ? 1 : 0;
 }
 
 async function coverage(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

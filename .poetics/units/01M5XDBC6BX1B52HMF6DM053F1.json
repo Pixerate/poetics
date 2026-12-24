@@ -45,6 +45,24 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:2ae2ba366ca1b58702535434d82bfda24b31d7d1ccfb38c93e76f95b2f0ef4da",
+      "interfaceHash": "b3:4185b95f22f4cf919ee5ed1b4fb9f5042894d12816825c3382ca60ef25077646",
+      "parent": "b3:fd7995b89805f459c0a4b4dbe445e5b548d35808e5648b8b4b2782b4ee8edfe4",
+      "change": "interface",
+      "rationale": "Git tells a pre-push hook what is being pushed on standard input. Optional, since no other command reads it.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
     }
   ],
   "tests": [

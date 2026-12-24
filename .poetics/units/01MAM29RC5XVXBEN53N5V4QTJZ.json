@@ -1,0 +1,41 @@
+{
+  "uid": "01MAM29RC5XVXBEN53N5V4QTJZ",
+  "kind": "function",
+  "framework": "none",
+  "name": "applyHook",
+  "location": {
+    "file": "packages/cli/src/prepush.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:09e997c77c9325656f328d4e2ee781724b5c967c3a860f6c82dc5ae0d1d6e695",
+      "interfaceHash": "b3:54be744c87fda5f9d88110c8884fe0301b2fb96260fb2ce45f0d5f5e72f844e8",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Checks again that the plan is not blocked, since it replaces a file.",
+      "deps": {
+        "01MAM29RC4CH14SYQ8AWS0WR5T": "b3:bbc7ad390a4747d048437ee11c10fb0e7258dae0a39cb200d4250dd2baf174d2",
+        "01MAM29RC5KZBYXEA9MMWT5GG3": "b3:028609903fec34123923baf485547975c99cb60d500801decf325ca041501378"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0044-what-the-pre-push-hook-checks.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Writes the hook. Refuses a blocked plan.",
+  "docsAgainst": "b3:09e997c77c9325656f328d4e2ee781724b5c967c3a860f6c82dc5ae0d1d6e695",
+  "tests": [
+    {
+      "file": "packages/cli/src/prepush.test.ts",
+      "via": "static"
+    }
+  ]
+}
