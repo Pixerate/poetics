@@ -36,6 +36,33 @@
           "ref": "packages/cli/src/command-adapter.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6a26f2b8fd9cc491da0e12540bf47a3bf3a5a56e2b31c6b1e983f6ecec46432d",
+      "interfaceHash": "b3:0a2dd834a67eafadc1222ae4bf7247f1fd8d9f565331ea4b6f45ae7e92357cca",
+      "parent": "b3:a75c1dce58ca82518b9c8aa76b9b03b1b48fc71e2495eb0806d141d81554a9d6",
+      "change": "interface",
+      "rationale": "Carries what each file imports from the adapter to the code view. Optional, because a command adapter has no way to tell.",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/cli/src/adapters.test.ts",
+      "via": "static"
     }
   ]
 }

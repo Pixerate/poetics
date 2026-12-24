@@ -52,7 +52,7 @@
         "required": ["contentHash", "closureHash"],
         "properties": {
           "contentHash": { "$ref": "#/$defs/hash" },
-          "closureHash": { "$ref": "#/$defs/hash", "description": "Also covers everything the unit depends on, so a change to a dependency makes the evidence stale." }
+          "closureHash": { "$ref": "#/$defs/hash", "description": "Also covers everything the unit depends on, and code with no unit it may use, so a change to either makes the evidence stale." }
         }
       }
     }

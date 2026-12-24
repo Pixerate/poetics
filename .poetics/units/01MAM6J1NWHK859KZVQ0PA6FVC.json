@@ -1,0 +1,37 @@
+{
+  "uid": "01MAM6J1NWHK859KZVQ0PA6FVC",
+  "kind": "function",
+  "framework": "none",
+  "name": "scriptsOf",
+  "location": {
+    "file": "packages/cli/src/rest.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:76b2b2b92e3aaf0e84d3d59ed5993d5464b23338e0c83f4e2fbc70659008ac23",
+      "interfaceHash": "b3:ac632d9854d0fd1d8da530063d63accf0751c4e359be73138226174fbf278eeb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A function in a component's script has a hash of its own, which leaves out the state declared beside it. Reading only the scripts keeps markup edits from making its runs stale.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The code in a Svelte component's script blocks.",
+  "docsAgainst": "b3:76b2b2b92e3aaf0e84d3d59ed5993d5464b23338e0c83f4e2fbc70659008ac23",
+  "tests": [
+    {
+      "file": "packages/cli/src/rest.test.ts",
+      "via": "static"
+    }
+  ]
+}

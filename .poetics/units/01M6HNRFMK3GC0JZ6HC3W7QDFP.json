@@ -45,6 +45,27 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:1f51177c4ae0053011431e0f1a5d09c20a405c58fb96a3a5e1d8f2b4cb6105d9",
+      "interfaceHash": "b3:fc186b7172ee9b56a06003e50a350e8a8effc72bfaa04312dbd1a5211ae545b3",
+      "parent": "b3:5df959823164cbfd1ce5ae30bd4c97193c75ca3ec15b98881224a4f763782ee6",
+      "change": "interface",
+      "rationale": "Gives the import graph the indexer already works out for its cache keys, so that finding which files' constants a unit can reach needs no second module resolver that could disagree.",
+      "deps": {
+        "01M6HNRFMKK4404JSPA7R8XBGE": "b3:9d50a5bc83981531e65f1542461ae5c20d8d8b79151d4abce76d76ea9672a184"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
   "docs": "Indexed units plus how many files came from the cache and how many the checker indexed.",

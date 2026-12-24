@@ -1,4 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -56,6 +56,72 @@ describe("codeView and closureHashesOf", TIMEOUT, () => {
   });
 });
 
+describe("closureHashesOf on code in no unit (ADR 0045)", TIMEOUT, () => {
+  const PRICE = "01JB8K0000000000000000000A";
+  const TOTAL = "01JB8K0000000000000000000B";
+  const OTHER = "01JB8K0000000000000000000C";
+  const units = [unitAt(PRICE, "price", "src/price.ts"), unitAt(TOTAL, "total", "src/total.ts"), unitAt(OTHER, "other", "src/other.ts")];
+  const PRIVATE = "const SCALE = 100;\nfunction cents(n: number): number {\n  return n * SCALE;\n}\n";
+  const FILES: Record<string, string> = {
+    "src/price.ts": `import { EU } from "./eu.ts";\n${PRIVATE}export function price(n: number): number {\n  return cents(n) * EU;\n}\n`,
+    "src/total.ts": 'import { price } from "./price.ts";\nexport function total(n: number): number {\n  return price(n);\n}\n',
+    "src/other.ts": "export function other(): number {\n  return 1;\n}\n",
+    "src/eu.ts": "export const EU = 2;\n",
+    "src/us.ts": "export const EU = 3;\n",
+    "src/index.ts": 'export { price } from "./price.ts";\n',
+  };
+  /** The names of the units whose closure hash changes when `edits` are made. */
+  const stale = async (edits: Record<string, string>, recorded: Unit[] = units, after: Unit[] = recorded) => {
+    const root = await mkdtemp(join(tmpdir(), "poetics-outside-"));
+    await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"] }));
+    for (const [file, text] of Object.entries(FILES)) await write(root, file, text);
+    const before = closureHashesOf(await codeView(root, recorded));
+    for (const [file, text] of Object.entries(edits)) await write(root, file, text);
+    const now = closureHashesOf(await codeView(root, after));
+    return recorded.filter((unit) => before.get(unit.uid) !== now.get(unit.uid)).map((unit) => unit.name);
+  };
+  const edit = (file: string, from: string, to: string) => ({ [file]: FILES[file]!.replace(from, to) });
+
+  it("changes for the units of a file whose private code changed, and what depends on them", async () => {
+    expect(await stale(edit("src/price.ts", "SCALE = 100", "SCALE = 10"))).toEqual(["price", "total"]);
+    expect(await stale(edit("src/price.ts", "n * SCALE", "n / SCALE"))).toEqual(["price", "total"]);
+  });
+
+  it("changes for them when an import points at another file", async () => {
+    expect(await stale(edit("src/price.ts", "./eu.ts", "./us.ts"))).toEqual(["price", "total"]);
+  });
+
+  it("changes for the units that can import an exported constant, and no others", async () => {
+    expect(await stale(edit("src/eu.ts", "2", "4"))).toEqual(["price", "total"]);
+    expect(await stale(edit("src/us.ts", "3", "4"))).toEqual([]);
+  });
+
+  it("follows a constant through a barrel, and through another file's constant", async () => {
+    const through = { "src/rates.ts": 'import { BASE } from "./base.ts";\nexport const EU = BASE * 2;\n', "src/barrel.ts": 'export * from "./rates.ts";\n', "src/base.ts": "export const BASE = 1;\n" };
+    const files = { ...through, ...edit("src/price.ts", "./eu.ts", "./barrel.ts") };
+    const root = await mkdtemp(join(tmpdir(), "poetics-barrel-"));
+    await write(root, ".poetics/config.json", JSON.stringify({ version: 1, adapters: ["typescript"], include: ["src/**/*.ts"] }));
+    for (const [file, text] of Object.entries({ ...FILES, ...files })) await write(root, file, text);
+    const before = closureHashesOf(await codeView(root, units));
+    await write(root, "src/base.ts", "export const BASE = 5;\n");
+    const after = closureHashesOf(await codeView(root, units));
+    expect(units.filter((unit) => before.get(unit.uid) !== after.get(unit.uid)).map((unit) => unit.name)).toEqual(["price", "total"]);
+  });
+
+  it("does not change for comments, formatting, a re-export or a new function in a file of its own", async () => {
+    expect(await stale(edit("src/price.ts", "const SCALE = 100;", "// In cents.\nconst SCALE   = 100;"))).toEqual([]);
+    expect(await stale({ "src/new.ts": "export function added(): void {}\n", "src/index.ts": `${FILES["src/index.ts"]}export { added } from "./new.ts";\n` })).toEqual([]);
+  });
+
+  it("does not change when code that was there is recorded as a unit", async () => {
+    expect(await stale({}, [units[1]!, units[2]!], units)).toEqual([]);
+  });
+
+  it("follows a dependency with no unit recorded", async () => {
+    expect(await stale(edit("src/price.ts", "cents(n) * EU", "cents(n) + EU"), [units[1]!, units[2]!])).toEqual(["total"]);
+  });
+});
+
 describe("codeView with React", () => {
   it("sees components and renders edges when the config lists react", async () => {
     const root = await mkdtemp(join(tmpdir(), "poetics-code-react-"));
@@ -95,5 +161,10 @@ describe("codeView with Svelte", () => {
     expect(view.missing).toEqual([]);
     expect(view.linesOf(view.byUid.get(bump.uid)!)).toEqual({ startLine: 3, endLine: 5 });
     expect(view.graph.edges).toEqual([{ from: component.uid, to: bump.uid, kind: "calls" }]);
+    // What the script declares beside the function is in the component's hash, not the function's.
+    const before = closureHashesOf(view).get(bump.uid);
+    const file = join(root, "src/Counter.svelte");
+    await write(root, "src/Counter.svelte", (await readFile(file, "utf8")).replace("$state(0)", "$state(1)"));
+    expect(closureHashesOf(await codeView(root, [component, bump])).get(bump.uid)).not.toBe(before);
   });
 });

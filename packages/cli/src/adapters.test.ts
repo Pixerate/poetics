@@ -2,8 +2,8 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { adaptersFor, indexWith, readTextsWith, readsAny } from "./adapters.ts";
-import type { AdaptedUnit, CodeAdapter, TextUnit } from "./adapters.ts";
+import { adaptersFor, indexReport, indexWith, readTextsWith, readsAny } from "./adapters.ts";
+import type { AdaptedUnit, CodeAdapter, IndexReport, TextUnit } from "./adapters.ts";
 import { write } from "./test-helpers.ts";
 
 const PRICE = "/** Formats a price. */\nexport function formatPrice(n: number): string {\n  return n.toFixed(2);\n}\n\nexport interface Price {\n  amount: number;\n}\n";
@@ -98,5 +98,16 @@ describe("indexWith and readTextsWith", () => {
     expect(read.map(shape)).toEqual(indexed.map(shape));
     expect(read[0]!.docs).toBe("Formats a price.");
     expect(read.every((unit) => !("edges" in unit) && !("interfaceHash" in unit))).toBe(true);
+  });
+});
+
+describe("indexReport", () => {
+  const adapter = (ext: string, report: Partial<IndexReport>): CodeAdapter => ({ name: ext, reads: (file) => file.endsWith(ext), index: () => ({ units: [], notRead: [], ...report }), readTexts: () => new Map() });
+
+  it("joins what the adapters say each file imports, and leaves it out when none can tell", () => {
+    const ts = adapter(".ts", { imports: new Map([["a.ts", ["b.ts"]]]) });
+    const py = adapter(".py", { notRead: ["c.py"] });
+    expect(indexReport([ts, py], ["a.ts", "c.py"])).toEqual({ units: [], notRead: ["c.py"], imports: new Map([["a.ts", ["b.ts"]]]) });
+    expect(indexReport([py], ["c.py"])).toEqual({ units: [], notRead: ["c.py"] });
   });
 });

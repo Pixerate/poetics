@@ -1,0 +1,31 @@
+{
+  "uid": "01MAM6J1NWZ4HC7V8SA2HMRMR3",
+  "kind": "type",
+  "framework": "none",
+  "name": "Rest",
+  "location": {
+    "file": "packages/cli/src/rest.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:6a06ffa0ab1967814dd908291261a6e89461aabcc16a97d4c1786fe1c81875f8",
+      "interfaceHash": "b3:5a0bbece7a843cdda1e451180b6aed733dbf40f8818dcab3b9a20b8055066fb7",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Imports are apart because poetics test ignores them while evidence must not: pointing one at another file changes what a unit uses.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A file's code outside its units.",
+  "docsAgainst": "b3:6a06ffa0ab1967814dd908291261a6e89461aabcc16a97d4c1786fe1c81875f8"
+}

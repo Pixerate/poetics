@@ -84,8 +84,11 @@ in `.poetics/config.json`:
 
 - **Evidence is a claim, not a proof.** Anyone who can write the file can write a
   pass that never happened, so keep running the tests in CI, or at least [re-check them](testing.md#re-checking-evidence-in-ci).
-- **It covers what the graph knows.** A change to a test helper, a fixture, code
-  with no unit, or a use the indexer could not resolve does not make a run stale.
+- **It covers the code a unit may use, not every file.** That includes private code
+  in its file and exported constants it can import
+  ([ADR 0045](decisions/0045-evidence-covers-code-with-no-unit.md)). A change to a
+  test helper, a fixture, a file out of scope, or a use the indexer could not
+  resolve does not make a run stale.
 - With evidence in the store, `verify` indexes all the code in scope, not only
   what changed. Without any, it costs nothing.
 

@@ -30,10 +30,37 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:a1d4fe4d2a83b747e256a66dc7e93e9e90fec669be4066c7a44b5891550c73ad",
+      "interfaceHash": "b3:eee2465f612c31ccfeebed1a1d96349160595778784611a109138e9c2f2ec9bf",
+      "parent": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+      "change": "interface",
+      "rationale": "A run still verified a unit after an edit to a private constant beside it, or an exported one it imports. The hash now covers both. It is computed over the code's keys, untracked code included, so that recording a unit does not make a run of the same code look stale.",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e",
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:de09e25b3548c22b1b7ec8225f41ca0b9f309cf152932657131dbb98c440c113",
+        "01M5XDBC6N4YPDVMQM3397PTQ1": "b3:326b61818da569802f71a34ba91ea4bd3c87e3b7220b684323d4d14030c95a1a",
+        "01M5XDBC6KV4WZMBADBFYS66YD": "b3:85ec638d0ef9f019cb755dc43fc4ce408106c46ab8ada0021c35b95ecf188ae6",
+        "01M5XDBC6TWJ0A59K9ER71Q88Y": "b3:19dd1d269306d1c7edc17d860a6674f7831d3d232ba7b067020f558ad0488a11",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
-  "docs": "The closure hash of every unit in the view, from the code as it is now. It covers what the graph\nknows: a use the indexer could not resolve, or of code with no unit yet, is not in it.",
-  "docsAgainst": "b3:774040606fc6bcd5c04cf4b44ac875a07e9544d75e8d1a3231fdbc24e08c17f7",
+  "docs": "The closure hash of every unit in the view, from the code as it is now: the unit, all it depends on,\nand the code in no unit that they may use, which the graph does not know of (ADR 0045). It leaves out\na use the indexer could not resolve, files out of scope, and units that only code in no unit uses.",
+  "docsAgainst": "b3:a1d4fe4d2a83b747e256a66dc7e93e9e90fec669be4066c7a44b5891550c73ad",
   "tests": [
     {
       "file": "packages/cli/src/code.test.ts",

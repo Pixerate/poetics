@@ -61,6 +61,31 @@
           "ref": "docs/decisions/0040-test-evidence.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:740e288e7b351d896db3bc38204ea1ab2b7eb1ee26396d7652a559348fb12583",
+      "interfaceHash": "b3:9657764585f8d87517e5d6e29a99ea5bd410ba0de5da851aa149205d62a3992c",
+      "parent": "b3:46d038fe93049c3c058492e019f3ce2321f7bb4e1e719998a24ceb605af6fc8f",
+      "change": "interface",
+      "rationale": "Needs the code outside units as well as the units, since the closure hashes it compares evidence with now cover it.",
+      "deps": {
+        "01M6HYTZKT55NHNSV9KRKKHEDT": "b3:de09e25b3548c22b1b7ec8225f41ca0b9f309cf152932657131dbb98c440c113",
+        "01MAJBNT8RTXV8Z11EQQDKKF50": "b3:a1d4fe4d2a83b747e256a66dc7e93e9e90fec669be4066c7a44b5891550c73ad",
+        "01MAJDN41Y66TP25D4V89NFEMH": "b3:8fa45591f1c79d78a64a622d0a9c679f9dd72ae36518fa9380d2617875be3f0d",
+        "01MAJ8XZ84B5BS3MHM0YZDKSBY": "b3:81ff35451d2b13d1cabb0fcd768994065a92e56f5d616a9608b2f5399e74242d",
+        "01M5XDBC6YYK0M5RPS3YMPYSPM": "b3:a9d8f9922d57a2b242a17ff15b364a707eb1b721d5ced5d96e4ec2f62342087d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
   "docs": "The working tree's hashes: closures from `view`, which must hold all the code in scope, and files read as asked for.",

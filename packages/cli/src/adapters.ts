@@ -40,6 +40,8 @@ export interface IndexReport {
   units: AdaptedUnit[];
   /** Files the adapter could not read: their units keep their last version and are never removed for it (ADR 0025). */
   notRead: string[];
+  /** The project files each file imports, for an adapter that can tell. */
+  imports?: ReadonlyMap<string, readonly string[]>;
 }
 
 export interface AdapterOptions {
@@ -55,14 +57,16 @@ export function adaptersFor(root: string, config: Pick<PoeticsConfig, "adapters"
 /** Indexes `files` with the adapters that read them, and lists the files an adapter could not read. Files no adapter reads are left out. */
 export function indexReport(adapters: readonly CodeAdapter[], files: readonly string[]): IndexReport {
   const report: IndexReport = { units: [], notRead: [] };
+  const all = new Map<string, readonly string[]>();
   for (const adapter of adapters) {
     const mine = files.filter((file) => adapter.reads(file));
     if (mine.length === 0) continue;
-    const { units, notRead } = adapter.index(mine);
+    const { units, notRead, imports } = adapter.index(mine);
     report.units.push(...units);
     report.notRead.push(...notRead);
+    for (const [file, targets] of imports ?? []) all.set(file, targets);
   }
-  return report;
+  return all.size > 0 ? { ...report, imports: all } : report;
 }
 
 /** The units of `files`, indexed with the adapters that read them. */
@@ -94,14 +98,14 @@ function typescriptAdapter(root: string, config: Pick<PoeticsConfig, "adapters" 
     name: "typescript",
     reads: (file) => typescriptReads(file, config.adapters),
     index(files) {
-      const { units } = createTypeScriptIndexer({
+      const { units, imports } = createTypeScriptIndexer({
         root,
         files,
         plugins,
         ...(options.cache ? { cacheFile: join(storePaths(root).cache, CACHE) } : {}),
         ...(tsconfig ? { tsconfig } : {}),
       }).index();
-      return { units, notRead: [] };
+      return { units, notRead: [], imports };
     },
     readTexts(files) {
       const out = new Map<string, TextUnit[]>();

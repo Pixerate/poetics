@@ -24,6 +24,28 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:e105013815f8d9659c912985f923db3adec4d6e35fa33aa8847f4edcbd55e68b",
+      "interfaceHash": "b3:8a8e5b80a19c8037337b105f37236f2b83d3c8e301f4ede1663a563b36c26b38",
+      "parent": "b3:25894a1ee6d23b9fdf6ba2064db2bdbdb0a17dadd316c2fc693f6752945f5f4b",
+      "change": "behaviour",
+      "rationale": "Its reader of code outside units moved to rest.ts, so that evidence judges the same code by the same rule. What it returns is unchanged.",
+      "deps": {
+        "01MAM6J1NWG2AD035JNQY0BTPP": "b3:48e419301902ac9525b98fa9b5f78f75d3b38d53f89950d19443af88b2011485",
+        "01MAM6J1NW0NSX6B6V9DTZG8ZH": "b3:d45d37193ca2fadd64630a8849f1129aa65c88f7b40b4beedf03f573ae5f8517"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
+        }
+      ]
     }
   ],
   "docs": "Why a change to a file may affect code the graph does not know of, if it may. An exported constant\nor class is no unit, so nothing records who uses it. Imports and re-exports are left out: the units\nusing an import are in this file, and the indexer follows re-exports. `units` are the units' names in either text.",
