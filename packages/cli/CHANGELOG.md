@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.34.1
+
+### Patch Changes
+
+- [#196](https://github.com/Pixerate/poetics/pull/196) [`ef7e4dd`](https://github.com/Pixerate/poetics/commit/ef7e4dd9746cd69f357e6f1f256b6345c2ddb11c) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics verify` no longer gives `no-links` and `repeated-rationale` warnings for versions that `poetics init` or `poetics backfill` inferred, so adopting Poetics does not end in a warning for nearly every unit.
+
 ## 0.34.0
 
 ### Minor Changes
