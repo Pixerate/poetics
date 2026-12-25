@@ -1,5 +1,14 @@
 # @poetics/mcp
 
+## 0.13.1
+
+### Patch Changes
+
+- [#194](https://github.com/Pixerate/poetics/pull/194) [`bae1d8a`](https://github.com/Pixerate/poetics/commit/bae1d8a0b6dc0da209eac29732d8513270e4f02c) Thanks [@surrealroad](https://github.com/surrealroad)! - Link tests that are not beside the code. `poetics index` now links a unit with no test beside it to every test file in its package that uses it, such as those in a `test/` folder. To link the tests of an existing store, run `poetics index --write --since <ref>` with a ref from before they were written. Relative imports with no file extension now resolve in ES modules too, so uses through them are no longer missed.
+- Updated dependencies [[`bae1d8a`](https://github.com/Pixerate/poetics/commit/bae1d8a0b6dc0da209eac29732d8513270e4f02c)]:
+  - @poetics/adapter-typescript@0.9.0
+  - @poetics/cli@0.33.0
+
 ## 0.13.0
 
 ### Minor Changes
