@@ -19,6 +19,7 @@ import type { Verification } from "./verification.ts";
 
 export type ChangeFindingKind =
   | "store"
+  | "outdated-skills"
   | "untracked"
   | "stale"
   | "orphaned"

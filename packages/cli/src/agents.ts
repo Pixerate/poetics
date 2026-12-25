@@ -1,24 +1,33 @@
 // poetics init --agents: give a repository's coding agents the skills, a
-// pointer to them in AGENTS.md, and the MCP server (ADR 0046). It only adds:
-// a file or entry that is already there is reported and left as it is.
-import { existsSync, readFileSync } from "node:fs";
+// pointer to them in AGENTS.md, and the MCP server (ADR 0046). It adds what is
+// missing and updates skills nobody edited (ADR 0049); anything else already
+// there is reported and left as it is.
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, normalize, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gitBlobHash } from "@poetics/core";
 import type { AdapterEntry } from "@poetics/store";
 
 /** Where every runtime that reads the Agent Skills format looks (ADR 0023). */
 export const AGENT_SKILLS_DIR = ".agents/skills";
 
-/** One skill file: `create` is missing, `same` is already this version's, `kept` differs and is left alone. */
+/** Runtimes' own directories where an installed copy is kept up to date without being asked for. */
+const KNOWN_MIRRORS = [".claude/skills"];
+
+/**
+ * One skill file: `create` is missing, `same` is already this version's,
+ * `update` is an earlier version's as it was shipped, and `kept` differs from
+ * every version, so someone edited it, and is left alone.
+ */
 export interface SkillFile {
   path: string;
   /** The file it comes from, relative to the bundled skills. */
   source: string;
-  action: "create" | "same" | "kept";
+  action: "create" | "same" | "update" | "kept";
 }
 
-/** What `poetics init --agents` would add. */
+/** What `poetics init --agents` would add or update. */
 export interface AgentsPlan {
   skills: SkillFile[];
   /** The AGENTS.md section: a new file, a section appended, or already there. */
@@ -61,31 +70,76 @@ export function mirrorDir(dir: string): string | undefined {
   return isAbsolute(dir) || path === "." || path === "" || path === ".." || path.startsWith("../") ? undefined : path;
 }
 
-/** What `poetics init --agents` would add. `mirror` also copies the skills to a runtime's own directory. Nothing is written until `applyAgents`. */
+/** What `poetics init --agents` would add or update. `mirror` also copies the skills to a runtime's own directory. Nothing is written until `applyAgents`. */
 export async function planAgents(root: string, options: { adapters?: readonly AdapterEntry[]; mirror?: string } = {}): Promise<AgentsPlan> {
-  const source = bundledSkillsDir();
   const skills: SkillFile[] = [];
-  for (const dir of new Set([AGENT_SKILLS_DIR, ...(options.mirror ? [options.mirror] : [])])) {
-    for (const file of await skillFiles(source, options.adapters ?? [])) {
-      const path = `${dir}/${file}`;
-      const have = await readFile(join(root, path), "utf8").catch(() => undefined);
-      const want = await readFile(join(source, file), "utf8");
-      skills.push({ path, source: file, action: have === undefined ? "create" : sameText(have, want) ? "same" : "kept" });
-    }
-  }
+  for (const dir of new Set([AGENT_SKILLS_DIR, ...(options.mirror ? [options.mirror] : [])])) skills.push(...(await compareSkills(root, dir, options.adapters ?? [])));
+  skills.push(...(await outdatedMirrors(root)).filter(({ path }) => !skills.some((file) => file.path === path)));
   const agents = join(root, "AGENTS.md");
   // Any mention of the first skill counts, so a section someone reworded is not added twice.
   const pointer = !existsSync(agents) ? "create" : readFileSync(agents, "utf8").includes("poetics-orient") ? "present" : "append";
   return { skills, pointer, mcp: mcpAction(root), notInstalled: notInstalled(root) };
 }
 
-/** Writes what the plan adds. Returns how many files it created or added to. */
+/** Installed skills that are an earlier version's, unedited: what `poetics init --agents --write` would update. */
+export async function outdatedSkills(root: string): Promise<string[]> {
+  // Every framework's, since one that is installed is read whatever the config says now.
+  const installed = await compareSkills(root, AGENT_SKILLS_DIR, Object.values(FRAMEWORK_SKILLS) as AdapterEntry[]);
+  return [...installed.filter(({ action }) => action === "update"), ...(await outdatedMirrors(root))].map(({ path }) => path);
+}
+
+/** Every bundled skill file that applies, against the one in `dir`. */
+async function compareSkills(root: string, dir: string, adapters: readonly AdapterEntry[]): Promise<SkillFile[]> {
+  const source = bundledSkillsDir();
+  const released = shippedVersions();
+  const skills: SkillFile[] = [];
+  for (const file of await skillFiles(source, adapters)) {
+    const path = `${dir}/${file}`;
+    const have = await readFile(join(root, path), "utf8").catch(() => undefined);
+    const want = await readFile(join(source, file), "utf8");
+    skills.push({ path, source: file, action: have === undefined ? "create" : sameText(have, want) ? "same" : released(file, have) ? "update" : "kept" });
+  }
+  return skills;
+}
+
+/** Outdated copies in runtimes' own directories, unless one is a link to the skills themselves. */
+async function outdatedMirrors(root: string): Promise<SkillFile[]> {
+  const real = (dir: string) => (existsSync(join(root, dir)) ? realpathSync(join(root, dir)) : undefined);
+  const out: SkillFile[] = [];
+  for (const dir of KNOWN_MIRRORS) {
+    if (real(dir) === undefined || real(dir) === real(AGENT_SKILLS_DIR)) continue;
+    out.push(...(await compareSkills(root, dir, Object.values(FRAMEWORK_SKILLS) as AdapterEntry[])).filter(({ action }) => action === "update"));
+  }
+  return out;
+}
+
+/** Whether a text is a skill file as some version of this package shipped it, by the list `pnpm skills` keeps. */
+function shippedVersions(): (file: string, text: string) => boolean {
+  const versions = JSON.parse(readFileSync(new URL("../skill-versions.json", import.meta.url), "utf8")) as Record<string, string[]>;
+  return (file, text) => versions[file]?.includes(skillHash(text)) ?? false;
+}
+
+/** The hash a skill file is known by, line endings aside: that of its git blob, so git can find the version it names. */
+export function skillHash(text: string): string {
+  return gitBlobHash(text.replaceAll("\r\n", "\n"));
+}
+
+/** Writes what the plan adds and updates. Returns how many files it wrote. */
 export async function applyAgents(root: string, plan: AgentsPlan): Promise<number> {
   const source = bundledSkillsDir();
+  const released = shippedVersions();
   let written = 0;
   for (const { path, source: file, action } of plan.skills) {
-    if (action !== "create") continue;
     const target = join(root, path);
+    if (action === "update") {
+      const have = await readFile(target, "utf8");
+      const want = await readFile(join(source, file), "utf8");
+      // Read again, since it may have been edited since the plan, or updated through a link to it.
+      if (sameText(have, want) || !released(file, have)) continue;
+      await writeFile(target, want);
+      written++;
+    }
+    if (action !== "create") continue;
     // The mirror can be a symlink to the skills just written.
     if (existsSync(target)) continue;
     await mkdir(dirname(target), { recursive: true });
@@ -113,13 +167,14 @@ export async function applyAgents(root: string, plan: AgentsPlan): Promise<numbe
 export function formatAgentsPlan(plan: AgentsPlan, written?: number): string {
   const of = (action: SkillFile["action"]) => plan.skills.filter((file) => file.action === action);
   const folders = (files: readonly SkillFile[]) => [...new Set(files.map(({ path }) => dirname(path)))];
-  const [create, same, kept] = [of("create"), of("same"), of("kept")];
+  const [create, same, update, kept] = [of("create"), of("same"), of("update"), of("kept")];
   const did = written === undefined ? "Would add" : "Added";
   const lines: string[] = [];
   const parents = [...new Set(folders(create).map((folder) => dirname(folder)))];
   for (const parent of parents) lines.push(`${did} to ${parent}/: ${folders(create).filter((folder) => dirname(folder) === parent).map((folder) => folder.slice(parent.length + 1)).join(", ")}`);
-  if (create.length === 0 && kept.length === 0) lines.push(`Skills are up to date (${same.length} files)`);
-  if (kept.length > 0) lines.push(`Kept, as they differ from this version's: ${kept.map(({ path }) => path).join(", ")}. To take this version's, delete them and run this again`);
+  if (update.length > 0) lines.push(`${written === undefined ? "Would update" : "Updated"} to this version's: ${update.map(({ path }) => path).join(", ")}`);
+  if (create.length === 0 && update.length === 0 && kept.length === 0) lines.push(`Skills are up to date (${same.length} files)`);
+  if (kept.length > 0) lines.push(`Kept, as they were edited here: ${kept.map(({ path }) => path).join(", ")}. To take this version's, delete them and run this again`);
   lines.push(
     plan.pointer === "present" ? "AGENTS.md already points to the skills" : `${did} ${plan.pointer === "create" ? "AGENTS.md, pointing to the skills" : "a Poetics section to the end of AGENTS.md"}`,
     plan.mcp === "present"
@@ -129,7 +184,7 @@ export function formatAgentsPlan(plan: AgentsPlan, written?: number): string {
         : `${did} the poetics MCP server to .mcp.json`,
   );
   if (plan.notInstalled.length > 0) lines.push(`Install ${plan.notInstalled.join(" and ")} as ${plan.notInstalled.length > 1 ? "development dependencies" : "a development dependency"}: the skills and .mcp.json run them`);
-  const pending = create.length > 0 || plan.pointer !== "present" || plan.mcp === "create" || plan.mcp === "add";
+  const pending = create.length > 0 || update.length > 0 || plan.pointer !== "present" || plan.mcp === "create" || plan.mcp === "add";
   if (written === undefined && pending) lines.push("Run with --write to write them.");
   return lines.join("\n");
 }

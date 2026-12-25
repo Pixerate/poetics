@@ -304,7 +304,7 @@ Write rules: every write is append-only, attributed to the calling agent session
 | `poetics-debug` | Tracking down a regression | Walk a component's closure versions to find which unit version changed behaviour |
 | `poetics-gotcha` | Something cost real time and will recur | Search notes, prefer a check over a note, record an anchored note with verbatim symptoms, regenerate `GOTCHAS.md` |
 
-`poetics init --agents` installs the skills into the repo in the Agent Skills format, at `.agents/skills/` (mirrored to a runtime's own directory, such as `.claude/skills/`, when asked; [ADR 0023](decisions/0023-agent-runtimes.md)), adds a short `AGENTS.md` pointer for agents that read that convention, and adds the MCP server to `.mcp.json`. The CLI ships the skills, and the command never changes a file or entry that is already there ([ADR 0046](decisions/0046-the-cli-ships-the-skills.md)). An example skill:
+`poetics init --agents` installs the skills into the repo in the Agent Skills format, at `.agents/skills/` (mirrored to a runtime's own directory, such as `.claude/skills/`, when asked; [ADR 0023](decisions/0023-agent-runtimes.md)), adds a short `AGENTS.md` pointer for agents that read that convention, and adds the MCP server to `.mcp.json`. The CLI ships the skills, and the command never changes an entry that is already there or a skill someone edited ([ADR 0046](decisions/0046-the-cli-ships-the-skills.md)); after an upgrade it updates the other skills ([ADR 0049](decisions/0049-unedited-skills-are-updated.md)). An example skill:
 
 ```markdown
 ---

@@ -1,0 +1,41 @@
+{
+  "poetics-backfill/SKILL.md": [
+    "git:c6f87dd263e7812aa44a471199cec74d621059f6"
+  ],
+  "poetics-change/SKILL.md": [
+    "git:f63aa8d3f327b218ed32ea1b82091f257450a250",
+    "git:56a1822b637355a862104e94a3446938cf79df1f"
+  ],
+  "poetics-change/reference.md": [
+    "git:9d8038b735e2e74c50f0efdecb77ae59375339e8",
+    "git:94222d015aab58f8c530bb70be0bfb7d74802d28"
+  ],
+  "poetics-debug/SKILL.md": [
+    "git:26f8b9fa354d2188ae997fad5cec358f2325c808"
+  ],
+  "poetics-gotcha/SKILL.md": [
+    "git:70840b904efcae0dcc4f1d8a85d79b87df150916",
+    "git:fe8fdba3686b1712b53fa84f8bf5c7e51fc87d91"
+  ],
+  "poetics-orient/SKILL.md": [
+    "git:98c8b1483fba7a63a15b592dc868a69e5529677f"
+  ],
+  "poetics-orient/reference.md": [
+    "git:866407b8cdeb5b716b1b334ad2d216c6a8f0f896"
+  ],
+  "poetics-react-component/SKILL.md": [
+    "git:1343c0c19368fbc3eff6adf1db746be95feffc12"
+  ],
+  "poetics-refactor/SKILL.md": [
+    "git:9ee13e1d978b64877b2c3f68d0f1d3a7119c06f0"
+  ],
+  "poetics-refactor/reference.md": [
+    "git:57d3765e24da7ea2a271c86609f5984d516c85e8"
+  ],
+  "poetics-review/SKILL.md": [
+    "git:6ac3a5c2a8ecb86166efae58a638da87d8a79eb3"
+  ],
+  "poetics-svelte-component/SKILL.md": [
+    "git:0b9a27723d545a50289df7221af951d1e88040a9"
+  ]
+}

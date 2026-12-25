@@ -1,6 +1,6 @@
 # 0046. The CLI ships the skills, and `poetics init --agents` only adds files
 
-- Status: Accepted
+- Status: Accepted; amended by [0049](0049-unedited-skills-are-updated.md): skills nobody edited are updated
 - Date: 2026-12-25
 
 ## Context

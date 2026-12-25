@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyAgents, bundledSkillsDir, formatAgentsPlan, mirrorDir, planAgents } from "./agents.ts";
+import { applyAgents, bundledSkillsDir, formatAgentsPlan, mirrorDir, outdatedSkills, planAgents, skillHash } from "./agents.ts";
 import { write } from "./test-helpers.ts";
 
 const SERVER = { command: "npx", args: ["--no-install", "poetics-mcp"] };
@@ -53,7 +53,63 @@ describe("planAgents and applyAgents", () => {
     await applyAgents(root, plan);
     expect(await read(root, ".agents/skills/poetics-debug/SKILL.md")).toBe("ours\n");
     expect(await read(root, ".agents/skills/house-style/SKILL.md")).toBe("theirs\n");
-    expect(formatAgentsPlan(plan)).toContain("Kept, as they differ from this version's: .agents/skills/poetics-debug/SKILL.md. To take this version's, delete them");
+    expect(formatAgentsPlan(plan)).toContain("Kept, as they were edited here: .agents/skills/poetics-debug/SKILL.md. To take this version's, delete them");
+  });
+
+  describe("with skills from an earlier version (ADR 0049)", () => {
+    // As CLI 0.31.0 shipped it: its hash is in skill-versions.json.
+    const OLD = async () => (await read(import.meta.dirname, "../test-data/poetics-change-reference-0.31.0.md")).replaceAll("\r\n", "\n");
+    const FILE = "poetics-change/reference.md";
+    const current = () => readFile(join(bundledSkillsDir(), FILE), "utf8");
+
+    it("updates one nobody edited, whatever its line endings, and keeps one with any edit", async () => {
+      for (const text of [await OLD(), (await OLD()).replaceAll("\n", "\r\n")]) {
+        const root = await repo({ [`.agents/skills/${FILE}`]: text });
+        const plan = await planAgents(root);
+        expect(plan.skills.find(({ source }) => source === FILE)?.action).toBe("update");
+        expect(formatAgentsPlan(plan)).toContain(`Would update to this version's: .agents/skills/${FILE}`);
+        expect(await outdatedSkills(root)).toEqual([`.agents/skills/${FILE}`]);
+        expect(await applyAgents(root, plan)).toBe(plan.skills.length + 2);
+        expect(await read(root, `.agents/skills/${FILE}`)).toBe(await current());
+        expect(await outdatedSkills(root)).toEqual([]);
+      }
+      const edited = await repo({ [`.agents/skills/${FILE}`]: `${await OLD()}Ours.\n` });
+      const plan = await planAgents(edited);
+      expect(plan.skills.find(({ source }) => source === FILE)?.action).toBe("kept");
+      expect(await outdatedSkills(edited)).toEqual([]);
+      await applyAgents(edited, plan);
+      expect(await read(edited, `.agents/skills/${FILE}`)).toBe(`${await OLD()}Ours.\n`);
+    });
+
+    it("leaves one edited after the plan was made", async () => {
+      const root = await repo({ [`.agents/skills/${FILE}`]: await OLD() });
+      const plan = await planAgents(root);
+      await write(root, `.agents/skills/${FILE}`, "ours\n");
+      await applyAgents(root, plan);
+      expect(await read(root, `.agents/skills/${FILE}`)).toBe("ours\n");
+    });
+
+    it("updates a copy in .claude/skills without being asked, but adds nothing there", async () => {
+      const root = await repo({ [`.claude/skills/${FILE}`]: await OLD() });
+      expect(await outdatedSkills(root)).toEqual([`.claude/skills/${FILE}`]);
+      await applyAgents(root, await planAgents(root));
+      expect(await read(root, `.claude/skills/${FILE}`)).toBe(await current());
+      expect(await readdir(join(root, ".claude/skills"))).toEqual(["poetics-change"]);
+    });
+
+    it("counts a file once when .claude/skills links to the skills", async () => {
+      const root = await repo({ [`.agents/skills/${FILE}`]: await OLD() });
+      await mkdir(join(root, ".claude"));
+      await symlink("../.agents/skills", join(root, ".claude/skills"));
+      expect(await outdatedSkills(root)).toEqual([`.agents/skills/${FILE}`]);
+    });
+
+    it("knows every skill it ships as a version of its own", async () => {
+      const versions = JSON.parse(await read(import.meta.dirname, "../skill-versions.json")) as Record<string, string[]>;
+      for (const { source } of (await planAgents(await repo(), { adapters: ["react", "svelte"] })).skills) {
+        expect(versions[source], source).toContain(skillHash(await readFile(join(bundledSkillsDir(), source), "utf8")));
+      }
+    });
   });
 
   it("appends to AGENTS.md without changing what it says, and not when it already names the skills", async () => {

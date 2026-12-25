@@ -235,6 +235,17 @@ describe("poetics CLI", () => {
       expect(result.out).toMatch(/0 error\(s\), 1 warning\(s\)\. Warnings do not fail verify; each says what would clear it, and some may be left as they are\.$/);
     });
 
+    it("warns once about skills left from an earlier version, until init --agents updates them (ADR 0049)", async () => {
+      const root = await repo();
+      const old = await readFile(join(import.meta.dirname, "../test-data/poetics-change-reference-0.31.0.md"), "utf8");
+      await write(root, ".agents/skills/poetics-change/reference.md", old);
+      const result = await execIn(root, "verify");
+      expect(result.code).toBe(0);
+      expect(result.err).toBe("warning: outdated-skills: .agents/skills: 1 skill file(s) are from an earlier version of Poetics and unedited; run poetics init --agents --write to update them");
+      expect((await execIn(root, "init", "--agents", "--write")).out).toContain("Updated to this version's: .agents/skills/poetics-change/reference.md");
+      expect((await execIn(root, "verify")).err).not.toContain("outdated-skills");
+    });
+
     it("emits the report as JSON and compares with --since", async () => {
       const root = await repo();
       expect(JSON.parse((await execIn(root, "verify", "--json", "--since", "HEAD")).out)).toMatchObject({ findings: [] });

@@ -1,0 +1,40 @@
+{
+  "uid": "01MAPR4GY848KQF7EDCBV50AKJ",
+  "kind": "function",
+  "framework": "none",
+  "name": "recordSkillVersions",
+  "location": {
+    "file": "scripts/skills.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:fee8f97990f482acba06e90007ad37795e110b1fb4560106839c677d19e3b961",
+      "interfaceHash": "b3:ae4aff68976f1dc6c97f877f0afb7e45d28753d825b6f73c4aa6fd6a8e7d03ea",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A skill changed without its hash being listed would later be taken for an edited one, so pnpm skills adds it and the check in CI fails without it.",
+      "deps": {
+        "01MAPR4GY8K3XYA564PBAG3QB9": "b3:868148bceb5e2f40ecff489a9c57c98d395303980267c2eb08340c5f118e4971"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Returns the skill files whose text is not in the list of versions. Without `check`, adds them first.",
+  "docsAgainst": "b3:fee8f97990f482acba06e90007ad37795e110b1fb4560106839c677d19e3b961",
+  "tests": [
+    {
+      "file": "scripts/skills.test.ts",
+      "via": "static"
+    }
+  ]
+}

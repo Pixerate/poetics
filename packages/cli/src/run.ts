@@ -15,7 +15,7 @@ import { connectGitHub } from "./github.ts";
 import { commandDrafter } from "./draft.ts";
 import { applyBackfill, applyPrehistory, formatBackfillPlan, formatPrehistoryPlan, planBackfill, planPrehistory } from "./backfill.ts";
 import { applyIndex, formatIndexPlan, needsRationale, planIndex } from "./indexing.ts";
-import { applyAgents, formatAgentsPlan, mirrorDir, planAgents } from "./agents.ts";
+import { AGENT_SKILLS_DIR, applyAgents, formatAgentsPlan, mirrorDir, outdatedSkills, planAgents } from "./agents.ts";
 import { applyInit, formatInitPlan, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
@@ -192,6 +192,15 @@ async function changeReport(root: string, since: string, config: PoeticsConfig):
   const result = await checkChange(root, since, config);
   const store = await checkStore(storePaths(root), createValidator(await loadBundledSchemaSet()));
   result.findings.unshift(...store.problems.map((problem) => ({ ...problem, kind: "store" as const })));
+  const outdated = await outdatedSkills(root);
+  if (outdated.length > 0) {
+    result.findings.push({
+      severity: "warning",
+      kind: "outdated-skills",
+      file: outdated[0]!.startsWith(`${AGENT_SKILLS_DIR}/`) ? AGENT_SKILLS_DIR : outdated[0]!,
+      message: `${outdated.length} skill file(s) are from an earlier version of Poetics and unedited; run poetics init --agents --write to update them`,
+    });
+  }
   return result;
 }
 
