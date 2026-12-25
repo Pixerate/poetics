@@ -336,13 +336,16 @@ export function signatureText(unit: DetectedUnit, source: ts.SourceFile, plugins
 /**
  * The units `unit` uses, found by resolving every identifier in it through the
  * checker, aliases followed. `unitAt` maps a declaration to the unit it belongs
- * to, or `undefined` for declarations Poetics does not track.
+ * to, or `undefined` for declarations Poetics does not track. A use of a package
+ * `sourceless` names is listed as unresolved.
  */
 export function edgesOf(
   unit: DetectedUnit,
   checker: ts.TypeChecker,
   unitAt: (declaration: ts.Declaration) => DetectedUnit | undefined,
   plugins: readonly FrameworkPlugin[] = [],
+  /** The package of the repository a declaration comes from, when only its built types were found. */
+  sourceless: (declaration: ts.Declaration) => string | undefined = () => undefined,
 ): { edges: IndexedEdge[]; unresolved: UnresolvedUse[] } {
   const edges = new Map<string, IndexedEdge>();
   const unresolved: UnresolvedUse[] = [];
@@ -350,6 +353,7 @@ export function edgesOf(
 
   const source = unit.declarations[0]!.getSourceFile();
   const helpers = new Set<ts.Node>();
+  const reported = new Set<ts.Symbol>();
   const visit = (node: ts.Node, root: ts.Node) => {
     // Another unit declared inside this one, such as a function in a component's script, uses things through its own edges.
     if (node !== root && (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node))) {
@@ -376,6 +380,15 @@ export function edgesOf(
             visit(helper, helper);
           }
         }
+      }
+      const built = targets.size === 0 && symbol && !reported.has(symbol) ? symbol.declarations?.map(sourceless).find((name) => name !== undefined) : undefined;
+      if (built !== undefined) {
+        reported.add(symbol!);
+        unresolved.push({
+          kind: inTypePosition(node, root) ? "references-type" : "calls",
+          span: { file: unit.span.file, start: node.getStart(source), end: node.end },
+          reason: `${node.text} comes from the built files of ${built}, whose source was not found`,
+        });
       }
       const call = node.parent;
       if (!symbol && ts.isCallExpression(call) && call.expression === node) {

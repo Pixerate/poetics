@@ -122,9 +122,34 @@
           "ref": "#72"
         }
       ]
+    },
+    {
+      "contentHash": "b3:44e1de70b499aacb7570868db583455229e4cb63ebdd736a2222d4704d209226",
+      "interfaceHash": "b3:7bc7052f39cd68f693fa5a73e0f84616120f8945b3433f5cd5cb0fd7c48e85e2",
+      "parent": "b3:7ba9085635997c1511808fbd86bfb51b180628b7e207e6bb642c1536c34bee3c",
+      "change": "interface",
+      "rationale": "A use of a package whose source was not found is listed as unresolved, once per symbol, so a missing edge between packages is shown rather than silent.",
+      "deps": {
+        "01M6HNRFMK6YQDCYX32NMQVWQ6": "b3:dd7f34dffbb027cb9dfdaf869d5d1d72b78e27c06d79d7e52e94bf331d7a5412",
+        "01M6ME83DBH0ZQESVNXD8R53EW": "b3:edb73add1559c280c4dcdceb5f3f6bf3dbf06d95ad7a8ce70316aef31405ac59",
+        "01M6HNRFMKVCXNZ72C4W9CNVSF": "b3:7ea74bf87301cf8b6beea360d678c2572220bea3320659f0c09dc5db4e4cbada",
+        "01M6HNRFMKT75K3RW0G73KKAHD": "b3:ecfdb21c6438819b275c9c34a1cff5a8c048c53dff15559755da0b7dcda96933",
+        "01M5XDBC7C6GPPYBAPA9EC570N": "b3:1d3c63b245b475d4df0d0965c5b2729194bf103e451be8561a067e0a9bde49b1"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0047-package-imports-lead-to-source.md"
+        }
+      ]
     }
   ],
-  "docs": "The units `unit` uses, found by resolving every identifier in it through the\nchecker, aliases followed. `unitAt` maps a declaration to the unit it belongs\nto, or `undefined` for declarations Poetics does not track.",
+  "docs": "The units `unit` uses, found by resolving every identifier in it through the\nchecker, aliases followed. `unitAt` maps a declaration to the unit it belongs\nto, or `undefined` for declarations Poetics does not track. A use of a package\n`sourceless` names is listed as unresolved.",
   "tests": [
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
@@ -137,7 +162,12 @@
     {
       "file": "packages/adapter-react/src/index.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/adapter-typescript/src/workspace.test.ts",
+      "name": "say which use has no edge when only the built types are found",
+      "via": "explicit"
     }
   ],
-  "docsAgainst": "b3:7ba9085635997c1511808fbd86bfb51b180628b7e207e6bb642c1536c34bee3c"
+  "docsAgainst": "b3:44e1de70b499aacb7570868db583455229e4cb63ebdd736a2222d4704d209226"
 }
