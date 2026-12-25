@@ -1,0 +1,31 @@
+{
+  "uid": "01MAN8BS0SBEXQPV0WNZ7FEWKB",
+  "kind": "function",
+  "framework": "none",
+  "name": "bundleSkills",
+  "location": {
+    "file": "scripts/bundle-skills.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d001483034b291acc6ba2dbb7815fe23b4a92625e8404d9ed81962e24023f45e",
+      "interfaceHash": "b3:1cb3f80139a961ba8cef30ea45058f4c54fec52f3dd093aac358bef3e1091d31",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Copies the skills at build time, as the store does its schemas, so .agents/skills stays the only copy edited by hand.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Replaces `target` with a copy of the skills in `source`.",
+  "docsAgainst": "b3:d001483034b291acc6ba2dbb7815fe23b4a92625e8404d9ed81962e24023f45e"
+}

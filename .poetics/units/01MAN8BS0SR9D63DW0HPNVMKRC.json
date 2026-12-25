@@ -1,0 +1,40 @@
+{
+  "uid": "01MAN8BS0SR9D63DW0HPNVMKRC",
+  "kind": "type",
+  "framework": "none",
+  "name": "AgentsPlan",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+      "interfaceHash": "b3:e3f18ff4c5852717132b753f92d6cfe41730a957a9d4c46495b66b5859e6214e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The dry run and the write share one plan, so what init --agents shows is what it does. It lists packages that are not installed because the skills and the server entry cannot run without them.",
+      "deps": {
+        "01MAN8BS0RG07Y7M1W91RARG42": "b3:0cdb4971ef8a3f17bb7787af2ca57968022d01adde56ec4c000f8de026d36e0f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What `poetics init --agents` would add.",
+  "docsAgainst": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

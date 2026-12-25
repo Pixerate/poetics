@@ -2,6 +2,8 @@ node_modules/
 dist/
 # Copied from schemas/ by the store's build (ADR 0033)
 packages/store/schemas/
+# Copied from .agents/skills/ by the CLI's build (ADR 0046)
+packages/cli/skills/
 coverage/
 *.tsbuildinfo
 .svelte-kit/

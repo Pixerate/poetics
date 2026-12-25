@@ -6,15 +6,15 @@ description: Use when adopting Poetics in a repository that has code but an empt
 # Backfill a repository and review what was inferred
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository).
 
 Backfill gives every export with no unit file a unit, with a rationale
-inferred from evidence the repository already keeps ([ADR 0011](../../../docs/decisions/0011-backfill.md)).
+inferred from evidence the repository already keeps.
 It never writes to a unit that has a file.
 
 1. **Dry run:** `poetics backfill --snapshot`. Each `+` line is a new
    unit with its confidence and inferred rationale: the commit's changeset or
-   message, led by the unit's TSDoc when it has one (ADR 0019, ADR 0022).
+   message, led by the unit's TSDoc when it has one.
    The rest lists what to add
    by hand: `docs?` (TSDoc the unit file lacks), `tests?` (a sibling test that
    names the unit), `note?` (a comment that reads like a workaround or an
@@ -23,7 +23,7 @@ It never writes to a unit that has a file.
    carries `inferred` with a computed `confidence`:
    - `high`: a changeset or commit with evidence about this unit alone: the
      commit introduced it alone, a review comment is on its lines, or the unit
-     has its own TSDoc (ADR 0018);
+     has its own TSDoc;
    - `medium`: text shared by the whole change, even when it names the unit;
    - `low`: only the code, its TSDoc or nothing at all.
 3. **Review the `low` and `medium` units first.** The inferred version is
@@ -46,7 +46,7 @@ It never writes to a unit that has a file.
    anyone recorded them: each becomes a unit file with its prehistory, a
    `created` version for the code as it last was, and a `removed` version
    from the commit that deleted it. Check the "deleted in" lines: a unit
-   replaced rather than dropped should link to its successor (ADR 0010).
+   replaced rather than dropped should link to its successor.
    With a GitHub token (`GITHUB_TOKEN` or `gh auth token`), both modes also
    link the pull requests behind each commit and the issues they close, and
    raise confidence when a review comment is on its lines (a pull request
@@ -54,7 +54,7 @@ It never writes to a unit that has a file.
    to read why. The report's `GitHub:` line says whether it ran; `--offline`
    skips it.
    `--draft` drafts each version's rationale through the command in
-   `backfill.draft.command` (ADR 0017); without one configured, it stops
+   `backfill.draft.command`; without one configured, it stops
    and says so. Drafts are marked `inferred.drafted` and are still
    unreviewed: read them against the linked evidence like any other
    inferred rationale. Lines starting `draft rejected:` or `draft failed:`

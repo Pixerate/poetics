@@ -130,6 +130,7 @@ is about. [`GOTCHAS.md`](GOTCHAS.md) is generated from the notes by
 | A unit file field | `schemas/unit.schema.json`, `packages/core/src/types.ts`, `docs/data-model.md` |
 | The SQLite index | `INDEX_SCHEMA_VERSION`, `TABLES` in `index-db.ts`, `docs/data-model.md` |
 | An MCP tool | `packages/mcp/src/tools.ts`, the skills that mention it, `docs/agents.md` |
+| A skill | `.agents/skills/` only, then `pnpm skills`; a changeset for `@poetics/cli`, which ships them; `docs/agents.md` |
 | A CLI command | `packages/cli/src/commands.ts`, `docs/getting-started.md` |
 | A design decision | A new record in `docs/decisions/`, and `docs/plan.md` |
 | The adapter protocol | `schemas/adapter-*.schema.json`, `packages/core/src/adapter-protocol.ts`, `schemas/fixtures/adapter/`, `docs/data-model.md` |

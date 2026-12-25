@@ -1,6 +1,8 @@
 export type { ChangeFinding, ChangeFindingKind, ChangeReport } from "./change.ts";
 export { checkChange } from "./change.ts";
 export { formatChanges } from "./changes.ts";
+export type { AgentsPlan, SkillFile } from "./agents.ts";
+export { AGENT_SKILLS_DIR, applyAgents, bundledSkillsDir, formatAgentsPlan, mirrorDir, planAgents } from "./agents.ts";
 export type { CommandSpec } from "./commands.ts";
 export { COMMANDS } from "./commands.ts";
 // Config and scope live in the store; re-exported so existing imports keep working.

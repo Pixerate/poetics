@@ -23,8 +23,8 @@ change, or when you record an assumption, consideration or planned work.
 1. **Hashes:** `poetics hash <file>#<name>` prints the `b3:` `contentHash`
    (the normalised syntax tree, so formatting and comments never change it)
    and the `interfaceHash`. `poetics verify` prints the same `contentHash` for
-   any unit that is behind. Provisional `git:` hashes are history only
-   (ADR 0014). Formatting and comment-only edits are not a new version.
+   any unit that is behind. Provisional `git:` hashes are history only.
+   Formatting and comment-only edits are not a new version.
 2. **Append a version** to `.poetics/units/<uid>.json`. Never edit or remove
    earlier entries.
 
@@ -49,7 +49,7 @@ change, or when you record an assumption, consideration or planned work.
 
 ## Open items
 
-Open items are notes (ADR 0012), anchored to the narrowest unit, path,
+Open items are notes, anchored to the narrowest unit, path,
 dependency or command; one about nothing in the code belongs in an issue.
 Record one with `poetics_record_note` and a `statement` when:
 

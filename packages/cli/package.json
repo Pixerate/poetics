@@ -21,11 +21,12 @@
   },
   "files": [
     "dist",
+    "skills",
     "!dist/**/*.test.*",
     "!dist/.tsbuildinfo"
   ],
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b && node --conditions=poetics-source ../../scripts/bundle-skills.ts"
   },
   "publishConfig": {
     "access": "public",

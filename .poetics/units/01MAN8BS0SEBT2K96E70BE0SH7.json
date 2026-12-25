@@ -1,0 +1,43 @@
+{
+  "uid": "01MAN8BS0SEBT2K96E70BE0SH7",
+  "kind": "function",
+  "framework": "none",
+  "name": "planAgents",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8be76092bd5cb3463f7a98e1e1f7ecdb52523982c329cf5346c414539eddfa16",
+      "interfaceHash": "b3:1d3417be2067970bc186f4c1c82ec3eb25289e7a9594784876070b7517d4d72c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Reads the configured adapters to leave out React or Svelte skills nobody there needs, as an agent reads every installed skill's description. Any mention of poetics-orient counts as a pointer, so a reworded section is not added twice.",
+      "deps": {
+        "01MAN8BS0SR9D63DW0HPNVMKRC": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+        "01MAN8BS0RG07Y7M1W91RARG42": "b3:0cdb4971ef8a3f17bb7787af2ca57968022d01adde56ec4c000f8de026d36e0f",
+        "01MAN8BS0SGS051KQYZGVFV5GV": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What `poetics init --agents` would add. `mirror` also copies the skills to a runtime's own directory. Nothing is written until `applyAgents`.",
+  "docsAgainst": "b3:8be76092bd5cb3463f7a98e1e1f7ecdb52523982c329cf5346c414539eddfa16",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

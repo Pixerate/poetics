@@ -1,0 +1,37 @@
+{
+  "uid": "01MAN8BS0SGS051KQYZGVFV5GV",
+  "kind": "function",
+  "framework": "none",
+  "name": "bundledSkillsDir",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810",
+      "interfaceHash": "b3:083f28b8ec53e1b281a946815ee457247c3b3d20cc16f98e90ca50113491a438",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The CLI ships its own skills so they always match its commands. It chooses by where this file runs from, so a stale build copy cannot hide a skill edited in this repository.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The skills this package ships. The build copies them beside `dist/`; run from source, they are the repository's own.",
+  "docsAgainst": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

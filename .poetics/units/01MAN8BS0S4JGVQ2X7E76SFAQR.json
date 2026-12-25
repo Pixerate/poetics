@@ -1,0 +1,41 @@
+{
+  "uid": "01MAN8BS0S4JGVQ2X7E76SFAQR",
+  "kind": "function",
+  "framework": "none",
+  "name": "applyAgents",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d0f48083ca325e55dac7572fdde3494e73ca3578e0b4f261aae93432ea91c42b",
+      "interfaceHash": "b3:988fa73b3cd28373a03f32217dd82ff77e22230156d320d0c0fdc3326df8a461",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Only creates files, or adds to AGENTS.md and .mcp.json, because those belong to the adopting repository. It re-checks each target since a mirror may be a symlink to the skills it has just written.",
+      "deps": {
+        "01MAN8BS0SR9D63DW0HPNVMKRC": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+        "01MAN8BS0SGS051KQYZGVFV5GV": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Writes what the plan adds. Returns how many files it created or added to.",
+  "docsAgainst": "b3:d0f48083ca325e55dac7572fdde3494e73ca3578e0b4f261aae93432ea91c42b",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

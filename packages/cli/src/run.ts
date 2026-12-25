@@ -15,6 +15,7 @@ import { connectGitHub } from "./github.ts";
 import { commandDrafter } from "./draft.ts";
 import { applyBackfill, applyPrehistory, formatBackfillPlan, formatPrehistoryPlan, planBackfill, planPrehistory } from "./backfill.ts";
 import { applyIndex, formatIndexPlan, needsRationale, planIndex } from "./indexing.ts";
+import { applyAgents, formatAgentsPlan, mirrorDir, planAgents } from "./agents.ts";
 import { applyInit, formatInitPlan, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
@@ -505,17 +506,25 @@ async function index(args: readonly string[], io: Io, json: boolean, root: strin
 }
 
 async function init(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
-  // Installing skills, an AGENTS.md pointer and the MCP server needs the skills published as a package.
-  if (args.includes("--agents")) throw new NotImplementedError("poetics init --agents");
-  const parsed = parseFlags(args, ["--write"], []);
-  if (!parsed) {
-    report(io, json, { error: "usage", command: "init", message: "Usage: poetics init [--write]" });
+  const parsed = parseFlags(args, ["--write", "--agents"], ["--mirror"]);
+  const wantsAgents = parsed?.flags.has("--agents") === true;
+  const asked = parsed?.values.get("--mirror");
+  const mirror = asked === undefined ? undefined : mirrorDir(asked);
+  if (!parsed || (asked !== undefined && (!wantsAgents || !mirror))) {
+    report(io, json, { error: "usage", command: "init", message: "Usage: poetics init [--agents [--mirror <directory in the repository>]] [--write]" });
     return 2;
   }
+  const write = parsed.flags.has("--write");
   const plan = await planInit(root);
-  const written = parsed.flags.has("--write") && !plan.existing ? await applyInit(root, plan) : undefined;
-  io.out(json ? JSON.stringify({ ...plan, written: written ?? 0 }) : formatInitPlan(plan, written));
-  return plan.existing ? 1 : 0;
+  // Planned before anything is written, so a problem reading the repository leaves it untouched.
+  const adapters = plan.existing ? (await readConfig(root)).adapters : plan.config.adapters;
+  const agents = wantsAgents ? await planAgents(root, { ...(adapters ? { adapters } : {}), ...(mirror ? { mirror } : {}) }) : undefined;
+  const written = write && !plan.existing ? await applyInit(root, plan) : undefined;
+  const agentsWritten = write && agents ? await applyAgents(root, agents) : undefined;
+  if (json) io.out(JSON.stringify({ ...plan, written: written ?? 0, ...(agents ? { agents: { ...agents, written: agentsWritten ?? 0 } } : {}) }));
+  // A repository that already uses Poetics can still ask for the agent files alone.
+  else io.out([...(agents && plan.existing ? [] : [formatInitPlan(plan, written)]), ...(agents ? [formatAgentsPlan(agents, agentsWritten)] : [])].join("\n"));
+  return plan.existing && !agents ? 1 : 0;
 }
 
 async function backfill(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

@@ -6,7 +6,7 @@ description: Use when something in a Poetics repo cost you real time and is like
 # Record a gotcha as a note
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository).
 
 This skill is for problems met: gotchas, workarounds and invariants. For
 assumptions, considerations and planned work, see "Open items" in
@@ -35,7 +35,6 @@ by hand as below.
 
    ```json
    {
-     "$schema": "../../schemas/note.schema.json",
      "id": "<uid>",
      "kind": "gotcha",
      "area": "tooling",

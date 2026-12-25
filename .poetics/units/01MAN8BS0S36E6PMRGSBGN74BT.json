@@ -1,0 +1,37 @@
+{
+  "uid": "01MAN8BS0S36E6PMRGSBGN74BT",
+  "kind": "function",
+  "framework": "none",
+  "name": "mirrorDir",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:a2ba814e2f52e61a33f2552bce1c325068e77129d22ce25217f0f14d3d71016e",
+      "interfaceHash": "b3:1c2d75980556ce440db86336a5a9ca914869e3cd67f01f2704e50bcec5deaa90",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The mirror path comes from the command line and files are written under it, so paths outside the repository are refused.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "`dir` as a clean path inside the repository, or undefined when it is the repository itself or outside it.",
+  "docsAgainst": "b3:a2ba814e2f52e61a33f2552bce1c325068e77129d22ce25217f0f14d3d71016e",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

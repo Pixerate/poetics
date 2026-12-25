@@ -1,0 +1,41 @@
+{
+  "uid": "01MAN8BS0S3X650NMNWQ4MRE8K",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatAgentsPlan",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b1dd3e13fa12bf843ff3796c678c84da4f88ab6252ddd2247e124168c14b0b34",
+      "interfaceHash": "b3:28c060c70e9b2c985ae0b66dee0137137e95f4e83df2c43859cd935ff0759ce2",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Says what was left alone and how to take the CLI's version, and prints the server entry when .mcp.json cannot be edited safely, so nothing is skipped without a next step.",
+      "deps": {
+        "01MAN8BS0SR9D63DW0HPNVMKRC": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+        "01MAN8BS0RG07Y7M1W91RARG42": "b3:0cdb4971ef8a3f17bb7787af2ca57968022d01adde56ec4c000f8de026d36e0f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The plan for people: what is added, what was left alone and why, and what is still to do by hand.",
+  "docsAgainst": "b3:b1dd3e13fa12bf843ff3796c678c84da4f88ab6252ddd2247e124168c14b0b34",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}
