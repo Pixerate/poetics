@@ -1,0 +1,43 @@
+{
+  "uid": "01MAPR4GY8SM320W5T8TJ45YKX",
+  "kind": "function",
+  "framework": "none",
+  "name": "outdatedSkills",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:a85252dcd6836f64b5046cd756f9494cadd7091d85c91cc0894994980a236671",
+      "interfaceHash": "b3:cd84edb31a6ceb660b89bebc94502f5a1472ff460c7d2b8f08d6a04b6db33c52",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Lets poetics verify say that skills are behind, since nobody runs init again after an upgrade without being told.",
+      "deps": {
+        "01MAN8BS0RG07Y7M1W91RARG42": "b3:3486493689ddbbfc566d70d8ca3348220aa8a5d0079d99277acb623a683db6cc",
+        "01MAN8BS0SGS051KQYZGVFV5GV": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810",
+        "01MAPR4GY8K3XYA564PBAG3QB9": "b3:868148bceb5e2f40ecff489a9c57c98d395303980267c2eb08340c5f118e4971",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Installed skills that are an earlier version's, unedited: what `poetics init --agents --write` would update.",
+  "docsAgainst": "b3:a85252dcd6836f64b5046cd756f9494cadd7091d85c91cc0894994980a236671",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

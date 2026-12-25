@@ -29,7 +29,7 @@
       ]
     }
   ],
-  "docs": "What `poetics init --agents` would add.",
+  "docs": "What `poetics init --agents` would add or update.",
   "docsAgainst": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
   "tests": [
     {

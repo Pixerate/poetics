@@ -22,6 +22,7 @@
   "files": [
     "dist",
     "skills",
+    "skill-versions.json",
     "!dist/**/*.test.*",
     "!dist/.tsbuildinfo"
   ],

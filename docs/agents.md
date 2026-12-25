@@ -44,10 +44,13 @@ It works with or without a Poetics config (without one, it also does what
 - a `poetics` server in `.mcp.json`. A runtime that keeps its servers elsewhere
   needs the same entry there.
 
-It never changes a skill, section or server that is already there
+It never changes a section or server that is already there
 ([ADR 0046](decisions/0046-the-cli-ships-the-skills.md)). Run it again after
-upgrading the CLI: it adds new skills and lists the ones that differ from that
-version's. To take the new text of one, delete it and run the command again.
+upgrading the CLI, which `poetics verify` reminds you to do: it adds new skills
+and updates the ones nobody edited, in `.claude/skills/` too
+([ADR 0049](decisions/0049-unedited-skills-are-updated.md)). A skill you edited
+is kept and listed. To take the new text of one, delete it and run the command
+again.
 
 ### How the skills are laid out
 

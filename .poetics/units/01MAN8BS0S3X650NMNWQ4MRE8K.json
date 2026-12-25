@@ -28,6 +28,28 @@
           "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:6ec4b52657fbeb4d20ab613ebacfe33888eefb16488e938bd4fba544e52b2f19",
+      "interfaceHash": "b3:28c060c70e9b2c985ae0b66dee0137137e95f4e83df2c43859cd935ff0759ce2",
+      "parent": "b3:b1dd3e13fa12bf843ff3796c678c84da4f88ab6252ddd2247e124168c14b0b34",
+      "change": "behaviour",
+      "rationale": "Updates get a line of their own, and what is kept is said to be edited, which is now known rather than guessed.",
+      "deps": {
+        "01MAN8BS0SR9D63DW0HPNVMKRC": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+        "01MAN8BS0RG07Y7M1W91RARG42": "b3:3486493689ddbbfc566d70d8ca3348220aa8a5d0079d99277acb623a683db6cc"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
     }
   ],
   "docs": "The plan for people: what is added, what was left alone and why, and what is still to do by hand.",

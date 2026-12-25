@@ -1,0 +1,40 @@
+{
+  "uid": "01MAPR4GY8K3XYA564PBAG3QB9",
+  "kind": "function",
+  "framework": "none",
+  "name": "skillHash",
+  "location": {
+    "file": "packages/cli/src/agents.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:868148bceb5e2f40ecff489a9c57c98d395303980267c2eb08340c5f118e4971",
+      "interfaceHash": "b3:ac632d9854d0fd1d8da530063d63accf0751c4e359be73138226174fbf278eeb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One definition of a skill's hash for the script that lists versions and the command that looks them up. It is git's blob hash, so git can find the text a hash stands for.",
+      "deps": {
+        "01M5XDBC6ST4ATSSPWGG8KZ6B5": "b3:a48813ec198e0ea8ddd7b390ce748d6b531cee916cfc3b1ecacca3a3d95feea4"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The hash a skill file is known by, line endings aside: that of its git blob, so git can find the version it names.",
+  "docsAgainst": "b3:868148bceb5e2f40ecff489a9c57c98d395303980267c2eb08340c5f118e4971",
+  "tests": [
+    {
+      "file": "packages/cli/src/agents.test.ts",
+      "via": "static"
+    }
+  ]
+}

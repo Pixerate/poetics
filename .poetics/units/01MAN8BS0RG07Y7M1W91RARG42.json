@@ -24,8 +24,26 @@
           "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:3486493689ddbbfc566d70d8ca3348220aa8a5d0079d99277acb623a683db6cc",
+      "interfaceHash": "b3:21f3d75ffc28a51515e8d6779fa49a1700316c449cec2a9b2ed76eceaa74a87d",
+      "parent": "b3:0cdb4971ef8a3f17bb7787af2ca57968022d01adde56ec4c000f8de026d36e0f",
+      "change": "interface",
+      "rationale": "An old skill and an edited one both differ from this version's, but only the edited one holds work to keep, so they need actions of their own.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
     }
   ],
-  "docs": "One skill file: `create` is missing, `same` is already this version's, `kept` differs and is left alone.",
-  "docsAgainst": "b3:0cdb4971ef8a3f17bb7787af2ca57968022d01adde56ec4c000f8de026d36e0f"
+  "docs": "One skill file: `create` is missing, `same` is already this version's,\n`update` is an earlier version's as it was shipped, and `kept` differs from\nevery version, so someone edited it, and is left alone.",
+  "docsAgainst": "b3:3486493689ddbbfc566d70d8ca3348220aa8a5d0079d99277acb623a683db6cc"
 }

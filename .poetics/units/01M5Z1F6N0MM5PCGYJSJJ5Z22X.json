@@ -170,6 +170,24 @@
           "ref": "docs/decisions/0041-a-failing-test-outweighs-a-pass.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:f62e7e10a1cee6f2ef0197bbbb45bd819abba7b1e2b09541b1c9cb5724c81c00",
+      "interfaceHash": "b3:2578501fb48e9e2301c681fa75c82f836d3a8006d01f781ba855c8b155a6cefe",
+      "parent": "b3:150b3fe07eedb815e418e816d3b21788169284b3db911a43ae21dc726551e5d3",
+      "change": "interface",
+      "rationale": "Outdated skills are a finding of their own, so they can be told from problems in the change itself.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
     }
   ],
   "tests": [

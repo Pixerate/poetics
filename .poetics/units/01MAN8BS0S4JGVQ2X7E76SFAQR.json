@@ -28,10 +28,33 @@
           "ref": "docs/decisions/0046-the-cli-ships-the-skills.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:78a15e8c36f0450df847880f1b114d3fa5a96f6fd7cd9a3cea78a5aa72ca0753",
+      "interfaceHash": "b3:988fa73b3cd28373a03f32217dd82ff77e22230156d320d0c0fdc3326df8a461",
+      "parent": "b3:d0f48083ca325e55dac7572fdde3494e73ca3578e0b4f261aae93432ea91c42b",
+      "change": "behaviour",
+      "rationale": "Replaces skills nobody edited, and checks that again just before writing, so an edit made after the plan is never lost.",
+      "deps": {
+        "01MAN8BS0SR9D63DW0HPNVMKRC": "b3:956a5f6617fbfcfae35a9778b5352447a1fe783dca1011dce1f82a5b4d78606b",
+        "01MAN8BS0SGS051KQYZGVFV5GV": "b3:ee56628ea7ff3f620acf1355b3dbec9d242c7f4ed7c6d7f649d4ae1975f15810",
+        "01MAPR4GY8K3XYA564PBAG3QB9": "b3:868148bceb5e2f40ecff489a9c57c98d395303980267c2eb08340c5f118e4971"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0049-unedited-skills-are-updated.md"
+        }
+      ]
     }
   ],
-  "docs": "Writes what the plan adds. Returns how many files it created or added to.",
-  "docsAgainst": "b3:d0f48083ca325e55dac7572fdde3494e73ca3578e0b4f261aae93432ea91c42b",
+  "docs": "Writes what the plan adds and updates. Returns how many files it wrote.",
+  "docsAgainst": "b3:78a15e8c36f0450df847880f1b114d3fa5a96f6fd7cd9a3cea78a5aa72ca0753",
   "tests": [
     {
       "file": "packages/cli/src/agents.test.ts",

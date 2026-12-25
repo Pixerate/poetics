@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SKILLS_MIRRORS, SKILLS_SOURCE, skillsDrift, syncSkills } from "./skills.ts";
+import { SKILLS_MIRRORS, SKILLS_SOURCE, SKILL_VERSIONS, recordSkillVersions, skillsDrift, syncSkills } from "./skills.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -19,6 +19,19 @@ async function repo(): Promise<string> {
   await put(root, ".agents/skills/b/SKILL.md", "---\nname: b\n---\n");
   return root;
 }
+
+describe("recordSkillVersions", () => {
+  it("adds the hash of a new text after the ones it has, and only reports when checking", async () => {
+    const root = await repo();
+    await put(root, SKILL_VERSIONS, `{ "a/SKILL.md": ["git:old"] }`);
+    const versions = async () => JSON.parse(await readFile(join(root, SKILL_VERSIONS), "utf8")) as Record<string, string[]>;
+    expect(await recordSkillVersions(root, true)).toEqual(["a/SKILL.md", "b/SKILL.md"]);
+    expect(await versions()).toEqual({ "a/SKILL.md": ["git:old"] });
+    await recordSkillVersions(root, false);
+    expect(await versions()).toEqual({ "a/SKILL.md": ["git:old", expect.stringMatching(/^git:[0-9a-f]{40}$/)], "b/SKILL.md": [expect.stringMatching(/^git:/)] });
+    expect(await recordSkillVersions(root, true)).toEqual([]);
+  });
+});
 
 describe("syncSkills", () => {
   it("writes a missing mirror, after which the check passes", async () => {
