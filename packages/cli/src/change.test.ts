@@ -340,6 +340,27 @@ describe("checkChange", () => {
     expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual([]);
   });
 
+  it("asks for no links or rationale of what backfill inferred, but still of what was recorded beside it", async () => {
+    const root = await makeGitRepo(UID);
+    const add = async (uid: string, name: string, extra: Partial<Unit["versions"][number]>) => {
+      const source = `export function ${name}() {}`;
+      await write(root, `src/${name}.ts`, `${source}\n`);
+      const unit = unitFor(uid, name, source, { location: { file: `src/${name}.ts` } });
+      Object.assign(unit.versions[0]!, { rationale: "Initial import", links: [] }, extra);
+      await writeUnitFile(root, unit);
+    };
+    const inferred: Unit["versions"][number]["inferred"] = { by: "backfill", confidence: "medium", sources: ["commit"], drafted: false, reviewed: false };
+    await add("01JB8K0000000000000000000C", "c", { inferred });
+    await add("01JB8K0000000000000000000D", "d", { inferred });
+    await add("01JB8K0000000000000000000E", "e", { inferred });
+    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual([]);
+    // Shares the inferred ones' words, which does not make it one of three.
+    await add("01JB8K0000000000000000000F", "f", {});
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(kinds(report)).toEqual(["warning:no-links"]);
+    expect(report.findings[0]!.message).toMatch(/^f: /);
+  });
+
   it("warns when several units share one rationale", async () => {
     const root = await makeGitRepo(UID);
     for (const [uid, name] of [["01JB8K0000000000000000000C", "c"], ["01JB8K0000000000000000000D", "d"], ["01JB8K0000000000000000000E", "e"]] as const) {

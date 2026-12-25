@@ -131,7 +131,9 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
   }
 
   const rationaleCounts = new Map<string, number>();
-  for (const { version } of newVersions) rationaleCounts.set(version.rationale, (rationaleCounts.get(version.rationale) ?? 0) + 1);
+  // Backfill infers one rationale for all that a commit added, and says so in the version (ADR 0011). Nobody wrote
+  // it, so there is no one to ask for a better one or a link: adopting Poetics would warn about nearly every unit.
+  for (const { version } of newVersions) if (!version.inferred) rationaleCounts.set(version.rationale, (rationaleCounts.get(version.rationale) ?? 0) + 1);
   const dependents = (uid: string) => units.filter((u) => Object.hasOwn(u.versions.at(-1)?.deps ?? {}, uid));
   const versioned = new Set(newVersions.map(({ unit }) => unit.uid));
 
@@ -171,7 +173,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
         });
       }
     }
-    if (!version.links || version.links.length === 0) {
+    if (!version.inferred && (!version.links || version.links.length === 0)) {
       findings.push({
         severity: "warning",
         kind: "no-links",
@@ -180,7 +182,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
       });
     }
     // Rehash rationale is the same for every unit by design.
-    if (version.change !== "rehash" && (rationaleCounts.get(version.rationale) ?? 0) >= 3) {
+    if (version.change !== "rehash" && !version.inferred && (rationaleCounts.get(version.rationale) ?? 0) >= 3) {
       findings.push({
         severity: "warning",
         kind: "repeated-rationale",
