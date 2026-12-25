@@ -1,5 +1,17 @@
 # @poetics/mcp
 
+## 0.13.0
+
+### Minor Changes
+
+- [#193](https://github.com/Pixerate/poetics/pull/193) [`758414f`](https://github.com/Pixerate/poetics/commit/758414f5a93ed788ba8f27504a0df72cf167dda8) Thanks [@surrealroad](https://github.com/surrealroad)! - Link units across the packages of a monorepo. An import of another package in the repository now leads to its source instead of its built files, so impact, callers and affected tests cross packages, built or not. A use whose source cannot be found is listed as unresolved. The next `poetics index` may record `rehash` versions for units whose inferred types now print differently.
+
+### Patch Changes
+
+- Updated dependencies [[`758414f`](https://github.com/Pixerate/poetics/commit/758414f5a93ed788ba8f27504a0df72cf167dda8)]:
+  - @poetics/adapter-typescript@0.8.0
+  - @poetics/cli@0.32.0
+
 ## 0.12.7
 
 ### Patch Changes

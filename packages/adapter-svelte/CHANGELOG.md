@@ -1,5 +1,12 @@
 # @poetics/adapter-svelte
 
+## 0.7.16
+
+### Patch Changes
+
+- Updated dependencies [[`758414f`](https://github.com/Pixerate/poetics/commit/758414f5a93ed788ba8f27504a0df72cf167dda8)]:
+  - @poetics/adapter-typescript@0.8.0
+
 ## 0.7.15
 
 ### Patch Changes
