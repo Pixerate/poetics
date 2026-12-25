@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.34.0
+
+### Minor Changes
+
+- [#195](https://github.com/Pixerate/poetics/pull/195) [`b17763e`](https://github.com/Pixerate/poetics/commit/b17763e8cbd80f1730aec9217f599a99d223cf37) Thanks [@surrealroad](https://github.com/surrealroad)! - Update installed skills nobody edited. After an upgrade, `poetics init --agents --write` replaces skill files that are still as an earlier version shipped them, in `.agents/skills/` and any copy in `.claude/skills/`, and keeps the ones you edited. `poetics verify` warns when installed skills are out of date.
+
 ## 0.33.0
 
 ### Minor Changes
