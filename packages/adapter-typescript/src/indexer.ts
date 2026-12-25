@@ -7,7 +7,7 @@ import ts from "typescript";
 import { computeClosureHashes, contentHash, createGraph, gitBlobHash, interfaceHash } from "@poetics/core";
 import type { Edge, Framework, Hash, Span, UnitKind } from "@poetics/core";
 import { fingerprint } from "./normalise.ts";
-import { contentTree, detectUnits, edgesOf, signatureOf, signatureText } from "./units.ts";
+import { contentTree, detectUnits, edgesOf, signatureOf, signatureText, unitsUsedIn } from "./units.ts";
 import type { DetectedUnit, FrameworkPlugin, IndexedEdge, Signature, Transformed, UnresolvedUse } from "./units.ts";
 import { sourceOf, workspaceImport, workspacePackages } from "./workspace.ts";
 import type { WorkspacePackage } from "./workspace.ts";
@@ -70,10 +70,12 @@ export interface IndexResult {
 export interface TypeScriptIndexer {
   /** Indexes the files in scope, or `files` in their place, reusing everything unchanged. */
   index(files?: readonly string[]): IndexResult;
+  /** The keys of the units in scope that each of `tests` uses directly, by path. The tests need not be in scope. */
+  usedBy(tests: readonly string[]): Map<string, Set<string>>;
 }
 
 // Bump when the shape of cached units or the normalisation changes, so old caches are dropped.
-const CACHE_VERSION = 8;
+const CACHE_VERSION = 9;
 const LOCKFILES = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock"];
 
 const DEFAULT_OPTIONS: ts.CompilerOptions = {
@@ -132,6 +134,22 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
   // A transformed file is read by the checker under a name of its own, so `X.svelte` and `X.svelte.ts` never collide.
   const programPath = (file: string) => (sources.pluginFor(file) ? virtualPath(absolute(file)) : absolute(file));
 
+  /** The units of the files of `scope` that `from` has read, and which unit a declaration belongs to. */
+  const detectIn = (from: ts.Program, scope: readonly string[]) => {
+    const detected = new Map<string, { source: ts.SourceFile; units: DetectedUnit[]; original?: { text: string; transformed: Transformed } }>();
+    const byDeclaration = new Map<ts.Node, DetectedUnit>();
+    for (const file of scope) {
+      const source = from.getSourceFile(programPath(file));
+      if (!source) continue;
+      const plugin = sources.pluginFor(file);
+      const original = plugin ? sources.get(absolute(file)) : undefined;
+      const units = plugin?.detect && original ? plugin.detect(source, file, original.text, original.transformed) : detectUnits(source, file, plugins);
+      detected.set(file, { source, units, ...(original ? { original } : {}) });
+      for (const unit of units) for (const declaration of [...unit.declarations, ...(unit.aliases ?? [])]) byDeclaration.set(declaration, unit);
+    }
+    return { detected, unitAt: (declaration: ts.Declaration) => byDeclaration.get(declaration) };
+  };
+
   return {
     index(files = options.files) {
       const scope = [...new Set(files)];
@@ -154,18 +172,7 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
           if (source) found.global = changesGlobals(source);
         }
         const checker = program.getTypeChecker();
-        const detected = new Map<string, { source: ts.SourceFile; units: DetectedUnit[]; original?: { text: string; transformed: Transformed } }>();
-        const byDeclaration = new Map<ts.Node, DetectedUnit>();
-        for (const file of scope) {
-          const source = program.getSourceFile(programPath(file));
-          if (!source) continue;
-          const plugin = sources.pluginFor(file);
-          const original = plugin ? sources.get(absolute(file)) : undefined;
-          const units = plugin?.detect && original ? plugin.detect(source, file, original.text, original.transformed) : detectUnits(source, file, plugins);
-          detected.set(file, { source, units, ...(original ? { original } : {}) });
-          for (const unit of units) for (const declaration of [...unit.declarations, ...(unit.aliases ?? [])]) byDeclaration.set(declaration, unit);
-        }
-        const unitAt = (declaration: ts.Declaration) => byDeclaration.get(declaration);
+        const { detected, unitAt } = detectIn(program, scope);
         const sourceless = (declaration: ts.Declaration) => sourcelessPackage(declaration, root, workspace);
         for (const file of misses) {
           const found = detected.get(file);
@@ -182,6 +189,21 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
         imports,
         stats: { cached: scope.length - misses.length, indexed: misses.length },
       };
+    },
+    usedBy(tests) {
+      const scope = [...new Set(options.files)];
+      workspace.packages = workspacePackages(root, scope);
+      workspace.sourceless.clear();
+      // Apart from the program `index` reuses: a test brings its framework's types, which no unit needs.
+      const testing = ts.createProgram({ rootNames: [...tests.map(programPath), ...ambient], options: compilerOptions, host });
+      const { unitAt } = detectIn(testing, scope);
+      const checker = testing.getTypeChecker();
+      return new Map(
+        tests.map((test) => {
+          const source = testing.getSourceFile(programPath(test));
+          return [test, source ? unitsUsedIn(source, checker, unitAt) : new Set<string>()];
+        }),
+      );
     },
   };
 }
@@ -280,12 +302,16 @@ type ImportResolver = (specifier: string, containingFile: string, mode?: ts.Reso
 
 /**
  * Module resolution that also finds transformed files: `./Button.svelte` resolves
- * to the virtual `Button.svelte.tsx`, directly or through `paths`. Everything
- * else resolves as TypeScript would.
+ * to the virtual `Button.svelte.tsx`, directly or through `paths`. A relative
+ * import TypeScript finds nothing for is tried by bundlers' rules, which allow
+ * `./price` with no extension where Node's do not: the project runs, so the
+ * file is there. Everything else resolves as TypeScript would.
  */
 function importResolver(root: string, options: ts.CompilerOptions, cache: ts.ModuleResolutionCache, sources: TransformedSources): ImportResolver {
   const transformedAt = (path: string): ts.ResolvedModuleWithFailedLookupLocations | undefined =>
     sources.pluginFor(path) && existsSync(path) ? { resolvedModule: { resolvedFileName: virtualPath(path), extension: ts.Extension.Tsx, isExternalLibraryImport: false } } : undefined;
+  const bundler: ts.CompilerOptions = { ...options, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler };
+  const bundlerCache = ts.createModuleResolutionCache(root, (name) => name, bundler);
   return (specifier, containingFile, mode) => {
     if (sources.pluginFor(specifier)) {
       if (specifier.startsWith(".") || isAbsolute(specifier)) {
@@ -297,7 +323,10 @@ function importResolver(root: string, options: ts.CompilerOptions, cache: ts.Mod
         if (found) return found;
       }
     }
-    return ts.resolveModuleName(specifier, containingFile, options, ts.sys, cache, undefined, mode);
+    const found = ts.resolveModuleName(specifier, containingFile, options, ts.sys, cache, undefined, mode);
+    if (found.resolvedModule || !specifier.startsWith(".")) return found;
+    const bundled = ts.resolveModuleName(specifier, containingFile, bundler, ts.sys, bundlerCache);
+    return bundled.resolvedModule ? bundled : found;
   };
 }
 

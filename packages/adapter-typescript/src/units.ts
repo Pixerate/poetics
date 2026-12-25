@@ -407,6 +407,36 @@ export function edgesOf(
   return { edges: sorted, unresolved };
 }
 
+/**
+ * The units any code in `source` uses, whether or not that code is a unit, as
+ * a test file's is not. An import alone is not a use.
+ */
+export function unitsUsedIn(source: ts.SourceFile, checker: ts.TypeChecker, unitAt: (declaration: ts.Declaration) => DetectedUnit | undefined): Set<string> {
+  const used = new Set<string>();
+  const add = (symbol: ts.Symbol | undefined) => {
+    for (const declaration of symbol?.declarations ?? []) {
+      const unit = unitAt(declaration);
+      if (unit) used.add(unit.key);
+    }
+  };
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node)) return;
+    if (ts.isIdentifier(node)) add(resolve(node, checker));
+    // `const { price } = await import("./price.ts")` declares a variable of its own; what it takes is a property of the module.
+    if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
+      const type = checker.getTypeAtLocation(node.initializer);
+      for (const element of node.name.elements) {
+        const name = element.propertyName ?? element.name;
+        const property = ts.isIdentifier(name) || ts.isStringLiteral(name) ? type.getProperty(name.text) : undefined;
+        add(property && property.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(property) : property);
+      }
+    }
+    node.forEachChild(visit);
+  };
+  visit(source);
+  return used;
+}
+
 /** A module-level function in `source` that is not exported: its body, to walk as part of its caller's. */
 function privateHelper(declaration: ts.Declaration, source: ts.SourceFile, plugins: readonly FrameworkPlugin[]): ts.Node | undefined {
   if (declaration.getSourceFile() !== source) return undefined;

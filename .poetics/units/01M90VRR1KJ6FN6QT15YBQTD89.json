@@ -27,5 +27,6 @@
       ]
     }
   ],
-  "docs": "A test file added or changed since the base that names a unit already recorded beside it: a new static link."
+  "docs": "A test file added or changed since the base that tests a unit already recorded (ADR 0048): a new static link.",
+  "docsAgainst": "b3:9e610776545c7c95b7d6753c6fd9ab8a0f9aac352a45b9b29a8d509ce12d2a3e"
 }

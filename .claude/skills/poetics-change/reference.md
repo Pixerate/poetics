@@ -5,7 +5,7 @@ change, or when you record an assumption, consideration or planned work.
 
 ## Without the MCP server
 
-- **Link a test** that is not beside its unit: add
+- **Link a test** that `poetics index` does not: add
   `{ "file": "<path>", "via": "explicit" }` (and `"name"` when one test
   covers it) to the unit's `tests`.
 - **Callers of an interface change:** `poetics impact` lists the components

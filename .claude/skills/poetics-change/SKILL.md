@@ -12,8 +12,8 @@ read the unit's `poetics_context_pack` yet, start there. Without an MCP server,
 
 1. **Change the code and its tests.** Every change ships with tests. A test
    beside the unit that names it (`a.ts` and `a.test.ts`, `A.svelte` and
-   `A.test.ts`) is linked by `poetics index`; link one anywhere else with
-   `poetics_link_test`.
+   `A.test.ts`), or elsewhere in its package that uses it, is linked by
+   `poetics index`; link any other with `poetics_link_test`.
 2. **For an interface change**, `poetics_impact` with the changed `units`
    lists the callers to update.
 3. **Record it.** `poetics index` is a dry run: it lists what it would record

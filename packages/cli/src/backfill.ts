@@ -17,6 +17,7 @@ import { draftRequest, draftVersions, formatDraftReport } from "./draft.ts";
 import type { DraftReport, DraftRequest, Drafter } from "./draft.ts";
 import type { CommitPullRequests, TrackerUse } from "./pull-requests.ts";
 import { planIndex } from "./indexing.ts";
+import { findTests } from "./test-links.ts";
 
 /** One piece of evidence about why a unit exists. */
 export interface Evidence {
@@ -183,7 +184,7 @@ export async function planBackfill(root: string, config: PoeticsConfig, options:
   for (const { unit } of plan.created) plan.byConfidence[unit.versions[0]!.inferred!.confidence]++;
 
   const existing = (await readUnitFiles(storePaths(root))).map(parseUnit).filter((unit) => !isRemoved(unit));
-  listGaps(root, parseable, existing, codeAt, plan);
+  await listGaps(root, config, adapters, parseable, existing, codeAt, plan);
   const tracker = pulls.use();
   if (tracker) plan.tracker = tracker;
   return plan;
@@ -222,13 +223,23 @@ export function hasBackfill(plan: BackfillPlan): boolean {
 }
 
 // Docs, tests and candidate notes for units that already have a file: listed, never written.
-function listGaps(root: string, parseable: readonly string[], existing: readonly Unit[], codeAt: ReadonlyMap<string, AdaptedUnit>, plan: BackfillPlan): void {
+async function listGaps(root: string, config: PoeticsConfig, adapters: readonly CodeAdapter[], parseable: readonly string[], existing: readonly Unit[], codeAt: ReadonlyMap<string, AdaptedUnit>, plan: BackfillPlan): Promise<void> {
+  const untested: Array<{ unit: Unit; at: AdaptedUnit }> = [];
   for (const unit of existing) {
     const at = codeAt.get(`${unit.location.file}#${unit.name}#${unit.kind === "type"}`);
     if (!at) continue;
     if (!unit.docs && at.docs) plan.missingDocs.push({ uid: unit.uid, name: unit.name, file: unit.location.file });
-    const test = siblingTest(root, unit.location.file, unit.name);
-    if (test && !(unit.tests ?? []).some((t) => t.file === test)) plan.missingTests.push({ uid: unit.uid, name: unit.name, file: unit.location.file, test });
+    untested.push({ unit, at });
+  }
+  const tests = await findTests(root, config, adapters, parseable, untested.map(({ unit, at }) => ({
+    key: at.key,
+    file: at.span.file,
+    name: at.name,
+    ...(at.exportedAs !== undefined ? { exportedAs: at.exportedAs } : {}),
+    accepts: (test: string) => !(unit.tests ?? []).some((link) => link.file === test),
+  })));
+  for (const { unit, at } of untested) {
+    for (const test of tests.get(at.key) ?? []) plan.missingTests.push({ uid: unit.uid, name: unit.name, file: unit.location.file, test });
   }
   for (const file of parseable) {
     readFileSync(join(root, file), "utf8")
@@ -379,12 +390,6 @@ function docMentions(root: string): (name: string) => string[] {
     }
     return byName.get(name) ?? [];
   };
-}
-
-function siblingTest(root: string, file: string, name: string): string | undefined {
-  const test = file.replace(/\.(tsx?|mts|cts)$/, ".test.$1");
-  if (test === file || !existsSync(join(root, test))) return undefined;
-  return readFileSync(join(root, test), "utf8").includes(name) ? test : undefined;
 }
 
 /** Whether the repository has a first commit, so there is history to walk. */

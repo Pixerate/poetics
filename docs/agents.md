@@ -168,8 +168,8 @@ The write tools are served too, every write attributed to the calling agent
   rationale. `poetics index` records any code change afterwards.
 - `poetics_link_test` links a test to a unit with `"via": "explicit"`: `file`
   is the test file, repo-relative, and `name` the test in it (leave it out when
-  the whole file tests the unit). Use it for a test that is not beside its
-  unit, since `poetics index` links only those. It refuses a file that is not
+  the whole file tests the unit). Use it for a test that `poetics index` does not link: one in
+  another package, or that does not use the unit by name. It refuses a file that is not
   in the repository, writes nothing for a link the unit already has, leaves
   versions alone and returns the unit's links.
 - `poetics_set_docs` sets a unit's docs: it writes them as the doc comment in

@@ -145,7 +145,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "poetics_link_test",
     access: "write",
-    description: "Links a test to a unit when it is not beside it.",
+    description: "Links a test to a unit when poetics index does not.",
     inputSchema: {
       type: "object",
       properties: { unit: unitRef, file: { type: "string" }, name: { type: "string" } },

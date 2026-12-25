@@ -54,5 +54,6 @@ new record here.
 | [0045](0045-evidence-covers-code-with-no-unit.md) | A recorded run goes stale when code with no unit that the unit may use changes | Accepted |
 | [0046](0046-the-cli-ships-the-skills.md) | The CLI ships the skills, and `poetics init --agents` only adds files | Accepted |
 | [0047](0047-package-imports-lead-to-source.md) | An import of another package in the repository leads to its source | Accepted |
+| [0048](0048-tests-are-linked-by-what-they-use.md) | Tests kept away from the code are linked by what they use | Accepted |
 
 New records copy [`template.md`](template.md).

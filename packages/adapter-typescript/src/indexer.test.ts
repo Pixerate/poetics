@@ -50,6 +50,21 @@ describe("createTypeScriptIndexer", () => {
     expect(createTypeScriptIndexer(scope).index().imports).toEqual(imports);
   });
 
+  it("resolves a relative import with no extension in an ES module, as bundlers do", () => {
+    const root = makeProject({ ...FILES, "src/cart.ts": FILES["src/cart.ts"].replace("./price.ts", "./price") });
+    const result = createTypeScriptIndexer({ root, files: Object.keys(FILES) }).index();
+    expect(byName(result.units).get("total")!.edges).toEqual([{ to: "src/price.ts#formatPrice", kind: "calls" }]);
+    expect(result.imports.get("src/cart.ts")).toEqual(["src/price.ts"]);
+  });
+
+  it("gives the units a test uses directly, and none it only imports", () => {
+    const { root, options } = setup();
+    writeFiles(root, { "test/a.test.ts": `import { total } from "../src/cart.ts";\nimport { other } from "../src/other.ts";\ntotal([]);`, "test/b.test.ts": "export {};" });
+    expect(createTypeScriptIndexer(options).usedBy(["test/a.test.ts", "test/b.test.ts", "test/gone.test.ts"])).toEqual(
+      new Map([["test/a.test.ts", new Set(["src/cart.ts#total"])], ["test/b.test.ts", new Set()], ["test/gone.test.ts", new Set()]]),
+    );
+  });
+
   it("re-indexes a changed file and every file that imports it, and nothing else", () => {
     const { root, options } = setup();
     const indexer = createTypeScriptIndexer(options);

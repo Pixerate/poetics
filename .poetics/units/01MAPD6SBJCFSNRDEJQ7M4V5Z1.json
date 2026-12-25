@@ -1,0 +1,34 @@
+{
+  "uid": "01MAPD6SBJCFSNRDEJQ7M4V5Z1",
+  "kind": "function",
+  "framework": "none",
+  "name": "unitsUsedIn",
+  "location": {
+    "file": "packages/adapter-typescript/src/units.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ec1eb47cebad9227e71ca72055273c8f5539eb94cbde23224de38aab64abf860",
+      "interfaceHash": "b3:40774673ce89d8e165b1f02eb12ca14f093e3b602477374c5aeb56c9728df810",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Tests are linked by use, not by a matching word or a bare import. It reads what is taken from a dynamic import too, which tests do to get a fresh copy of a module.",
+      "deps": {
+        "01M6HNRFMK6YQDCYX32NMQVWQ6": "b3:dd7f34dffbb027cb9dfdaf869d5d1d72b78e27c06d79d7e52e94bf331d7a5412"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The units any code in `source` uses, whether or not that code is a unit, as\na test file's is not. An import alone is not a use.",
+  "docsAgainst": "b3:ec1eb47cebad9227e71ca72055273c8f5539eb94cbde23224de38aab64abf860"
+}

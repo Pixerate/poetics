@@ -1,0 +1,37 @@
+{
+  "uid": "01MAPD6SBKPD0D1AR9QW3DKD0R",
+  "kind": "type",
+  "framework": "none",
+  "name": "TestedUnit",
+  "location": {
+    "file": "packages/cli/src/test-links.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c8a046d959bf2c97d39af12f0b5133306dd17c567c8eff350fa55a97e9c7e59d",
+      "interfaceHash": "b3:e3fb59a9b2e0db281f4e1a52a1b3df942831375aafa868fe7926b3b44e25a66c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "accepts lets the caller ask only about tests a change touched, so the checker reads no more tests than it must.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A unit to find tests for, by where its code is now.",
+  "docsAgainst": "b3:c8a046d959bf2c97d39af12f0b5133306dd17c567c8eff350fa55a97e9c7e59d",
+  "tests": [
+    {
+      "file": "packages/cli/src/test-links.test.ts",
+      "via": "static"
+    }
+  ]
+}

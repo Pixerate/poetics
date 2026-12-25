@@ -271,7 +271,7 @@ function unverifiedMessage(unit: Unit, change: string, verification: Verificatio
   if (tests.length === 0) {
     const beside = unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
     return (
-      `${unit.name}: ${change} change but the unit has no linked tests; write a test beside it that names it (${beside}) and run poetics index --write to link it, ` +
+      `${unit.name}: ${change} change but the unit has no linked tests; write a test that uses it, such as ${beside}, and run poetics index --write to link it, ` +
       `or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${requireEvidence ? `; then ${RECORD}` : ""}`
     );
   }

@@ -1,0 +1,76 @@
+// Which test files are a unit's own (ADR 0048): the one beside it that names it, or, for a project that keeps
+// its tests elsewhere, those of the same package that use it.
+import { existsSync, readFileSync } from "node:fs";
+import { join, posix } from "node:path";
+import { filesInScope } from "@poetics/store";
+import type { PoeticsConfig } from "@poetics/store";
+import type { CodeAdapter } from "./adapters.ts";
+import { isTestFile } from "./tree.ts";
+
+/** A unit to find tests for, by where its code is now. */
+export interface TestedUnit {
+  key: string;
+  file: string;
+  name: string;
+  exportedAs?: string;
+  /** Whether a test file is worth linking to this unit; every one when absent. */
+  accepts?: (test: string) => boolean;
+}
+
+/** The test files to link to each of `units`, by unit key, sorted. A unit with none has no entry. */
+export async function findTests(root: string, config: PoeticsConfig, adapters: readonly CodeAdapter[], files: readonly string[], units: readonly TestedUnit[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const elsewhere: TestedUnit[] = [];
+  for (const unit of units) {
+    const beside = siblingTest(root, unit.file, unit.name);
+    if (beside === undefined) elsewhere.push(unit);
+    else if (unit.accepts?.(beside) ?? true) out.set(unit.key, [beside]);
+  }
+  if (elsewhere.length === 0) return out;
+
+  const { parseable } = await filesInScope(root, { include: ["**/*"], ...(config.adapters ? { adapters: config.adapters } : {}) });
+  const tests = parseable.filter(isTestFile);
+  const packageOf = packageFinder(root);
+  const texts = new Map<string, string>();
+  const text = (file: string) => {
+    if (!texts.has(file)) texts.set(file, readFileSync(join(root, file), "utf8"));
+    return texts.get(file)!;
+  };
+  // Resolving uses takes the checker, so only tests that could count are given to it. A default export goes by
+  // any name where it is imported.
+  const candidates = new Map<string, TestedUnit[]>();
+  for (const unit of elsewhere) {
+    for (const test of tests) {
+      if (packageOf(test) !== packageOf(unit.file) || !(unit.accepts?.(test) ?? true)) continue;
+      if (unit.exportedAs !== "default" && !text(test).includes(unit.exportedAs ?? unit.name)) continue;
+      candidates.set(test, [...(candidates.get(test) ?? []), unit]);
+    }
+  }
+  if (candidates.size === 0) return out;
+  for (const adapter of adapters) {
+    const mine = [...candidates.keys()].filter((test) => adapter.reads(test));
+    if (!adapter.usedBy || mine.length === 0) continue;
+    const used = adapter.usedBy(mine, files.filter((file) => adapter.reads(file)));
+    for (const test of mine) {
+      for (const unit of candidates.get(test)!) if (used.get(test)?.has(unit.key)) out.set(unit.key, [...(out.get(unit.key) ?? []), test].sort());
+    }
+  }
+  return out;
+}
+
+/** The test file beside `file` (`a.ts` -> `a.test.ts`, `A.svelte` -> `A.test.ts`) when it exists and names `name`. */
+function siblingTest(root: string, file: string, name: string): string | undefined {
+  const test = file.endsWith(".svelte") ? file.replace(/\.svelte$/, ".test.ts") : file.replace(/\.(tsx?|mts|cts)$/, ".test.$1");
+  if (test === file || !existsSync(join(root, test))) return undefined;
+  return readFileSync(join(root, test), "utf8").includes(name) ? test : undefined;
+}
+
+/** The directory of the nearest package.json above a file, or the root. */
+function packageFinder(root: string): (file: string) => string {
+  const known = new Map<string, string>();
+  const of = (dir: string): string => {
+    if (!known.has(dir)) known.set(dir, dir === "." || existsSync(join(root, dir, "package.json")) ? dir : of(posix.dirname(dir)));
+    return known.get(dir)!;
+  };
+  return (file) => of(posix.dirname(file));
+}
