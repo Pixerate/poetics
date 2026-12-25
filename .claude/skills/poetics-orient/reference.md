@@ -6,8 +6,8 @@
   one and call again. Its `tokenBudget` defaults to 4000; ask for a larger
   one, or use `poetics_unit` or the file itself, when it is cut.
 - `poetics_unit` with `history: n` gives the newest `n` versions, newest
-  first, with change class, rationale, links and commit. Follow `plan` links into `docs/plan.md` and
-  `decision` links into `docs/decisions/`.
+  first, with change class, rationale, links and commit. Follow `plan` and
+  `decision` links into the documents they name.
 - `poetics_unit` says whether recorded test runs cover the code as it is now:
   `verification` for the unit (`verified`, `failing`, `stale` or `none`) and
   `verified` for each linked test. `none` means no run was recorded, not that
@@ -21,7 +21,7 @@
   `rehash` version after it re-records the same code under a `b3:` hash, so it
   is bookkeeping, not a change.
 - A `rehash` with the same `contentHash` as the version before it re-records
-  an interface hash the adapters' rules now compute differently (ADR 0024);
+  an interface hash the adapters' rules now compute differently;
   also bookkeeping.
 - `reviewed: false` on an agent actor means a human has not approved that
   rationale yet; weigh it accordingly.

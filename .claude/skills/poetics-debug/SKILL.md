@@ -6,7 +6,7 @@ description: Use when tracking down a regression in a Poetics repo, to walk a co
 # Find the unit version that changed behaviour
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository).
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository).
 
 The Poetics MCP server answers steps 2 and 3; without it, see the fallback.
 

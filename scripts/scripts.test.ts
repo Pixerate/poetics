@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { SCHEMA_FILES } from "@poetics/store";
 import { bundleSchemas } from "./bundle-schemas.ts";
+import { bundleSkills } from "./bundle-skills.ts";
 import { reindex } from "./reindex.ts";
 import { main } from "./validate.ts";
 
@@ -103,6 +104,22 @@ describe("scripts/bundle-schemas.ts", () => {
     const pkg = JSON.parse(await readFile(join(REPO_ROOT, "packages", "store", "package.json"), "utf8")) as { files: string[]; scripts: Record<string, string> };
     expect(pkg.scripts["build"]).toContain("scripts/bundle-schemas.ts");
     expect(pkg.files).toContain("schemas");
+  });
+});
+
+describe("scripts/bundle-skills.ts", () => {
+  it("replaces the target with a copy of the skills, references included", async () => {
+    const target = await mkdtemp(join(tmpdir(), "poetics-bundle-"));
+    await writeFile(join(target, "stale.md"), "");
+    await bundleSkills(join(REPO_ROOT, ".agents", "skills"), target);
+    expect((await readdir(target, { recursive: true })).sort()).toEqual((await readdir(join(REPO_ROOT, ".agents", "skills"), { recursive: true })).sort());
+    expect(await readFile(join(target, "poetics-orient", "SKILL.md"), "utf8")).toBe(await readFile(join(REPO_ROOT, ".agents", "skills", "poetics-orient", "SKILL.md"), "utf8"));
+  });
+
+  it("is run by the CLI's build, and the CLI publishes what it writes", async () => {
+    const pkg = JSON.parse(await readFile(join(REPO_ROOT, "packages", "cli", "package.json"), "utf8")) as { files: string[]; scripts: Record<string, string> };
+    expect(pkg.scripts["build"]).toContain("scripts/bundle-skills.ts");
+    expect(pkg.files).toContain("skills");
   });
 });
 

@@ -6,7 +6,7 @@ description: Use when editing a function, hook, component or type in a Poetics r
 # Change a unit and record why
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository). If you have not
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository). If you have not
 read the unit's `poetics_context_pack` yet, start there. Without an MCP server,
 `reference.md` in this skill's folder says how to do each step by hand.
 

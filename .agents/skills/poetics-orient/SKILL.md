@@ -6,7 +6,7 @@ description: Use before changing any function, hook, component or type in a Poet
 # Orient before you change a unit
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository). The steps use
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository). The steps use
 the Poetics MCP server; without it, see `reference.md` in this skill's folder.
 
 1. **Load the context pack:** `poetics_context_pack` with a `unit` (a uid, a

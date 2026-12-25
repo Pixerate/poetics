@@ -556,11 +556,10 @@ describe("poetics CLI", () => {
   });
 
   describe("init", () => {
-    it("plans by default, writes with --write, then refuses a second run, and leaves --agents as a stub", async () => {
+    it("plans by default, writes with --write, then refuses a second run", async () => {
       const root = await mkdtemp(join(tmpdir(), "poetics-cli-init-"));
       execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
       await write(root, "src/a.ts", "export function a(n: number) {\n  return n + 1;\n}\n");
-      expect(JSON.parse((await execIn(root, "init", "--agents", "--json")).err)).toMatchObject({ error: "not-implemented" });
       const dry = await execIn(root, "init");
       expect(dry.code).toBe(0);
       expect(dry.out).toContain("Include: src/**/*.ts");
@@ -568,6 +567,34 @@ describe("poetics CLI", () => {
       expect((await execIn(root, "init", "--write")).code).toBe(0);
       expect((await readdir(join(root, ".poetics/units"))).length).toBe(1);
       expect((await execIn(root, "init", "--write")).code).toBe(1);
+    });
+
+    it("installs the agent files with --agents, with the config or in a repository that has one", async () => {
+      const root = await mkdtemp(join(tmpdir(), "poetics-cli-init-"));
+      execFileSync("git", ["init", "-q", "-b", "main"], { cwd: root });
+      await write(root, "src/App.tsx", "export function App() {\n  return null;\n}\n");
+      const dry = await execIn(root, "init", "--agents");
+      expect([dry.code, dry.out]).toEqual([0, expect.stringMatching(/Would write \.poetics\/config\.json[^]*Would add to \.agents\/skills\/: [^\n]*poetics-react-component/)]);
+      // Only the index cache, which any run that reads code leaves.
+      expect((await readdir(root)).sort()).toEqual([".git", ".poetics", "src"]);
+      expect(await readdir(join(root, ".poetics"))).toEqual(["cache"]);
+      const done = JSON.parse((await execIn(root, "init", "--agents", "--write", "--json")).out);
+      expect(done).toMatchObject({ written: 1, agents: { pointer: "create", mcp: "create" } });
+      expect(done.agents.written).toBe(done.agents.skills.length + 2);
+
+      const again = await execIn(root, "init", "--agents", "--mirror", ".claude/skills", "--write");
+      expect(again.code).toBe(0);
+      expect(again.out).toContain("Added to .claude/skills/: ");
+      expect(again.out).not.toContain("init changes nothing");
+      // The config's adapters decide, not a fresh detection.
+      expect(await readdir(join(root, ".claude/skills"))).toContain("poetics-react-component");
+    });
+
+    it("refuses a mirror without --agents or outside the repository", async () => {
+      const root = await mkdtemp(join(tmpdir(), "poetics-cli-init-"));
+      expect((await execIn(root, "init", "--mirror", ".claude/skills")).code).toBe(2);
+      expect((await execIn(root, "init", "--agents", "--mirror", "../elsewhere", "--write")).code).toBe(2);
+      expect(await readdir(root)).toEqual([]);
     });
   });
 });

@@ -59,7 +59,6 @@ Source files flow down through an adapter into the core, which writes versions t
 | --- | --- |
 | `@poetics/core` | Unit model, BLAKE3 hashing, composition graph, closure computation |
 | `@poetics/mcp` | MCP server: context packs, search, impact, and validated writes for rationale and lineage |
-| `@poetics/skills` | Agent skills and the `AGENTS.md` pointer, installed by `poetics init --agents` |
 | `@poetics/evals` | Benchmark tasks and harness for measuring agents with and without Poetics. For now `pnpm eval:tasks` in `scripts/`, until it is needed outside this repository ([ADR 0031](decisions/0031-eval-tasks-and-agent-protocol.md)) |
 | `@poetics/adapter-react` | Component, hook and function detection in `.ts` and `.tsx` |
 | `@poetics/adapter-svelte` | Same for `.svelte` and `.svelte.ts`, via `svelte2tsx` |
@@ -292,7 +291,7 @@ Agents use Poetics through an MCP server with structured, token-budgeted output 
 
 Write rules: every write is append-only, attributed to the calling agent session, and checked against the indexer. A lineage declaration that doesn't match what the diff shows is rejected. No tool can delete or rewrite history.
 
-### Skills (`@poetics/skills`)
+### Skills
 
 | Skill | When the agent uses it | What it makes the agent do |
 | --- | --- | --- |
@@ -305,7 +304,7 @@ Write rules: every write is append-only, attributed to the calling agent session
 | `poetics-debug` | Tracking down a regression | Walk a component's closure versions to find which unit version changed behaviour |
 | `poetics-gotcha` | Something cost real time and will recur | Search notes, prefer a check over a note, record an anchored note with verbatim symptoms, regenerate `GOTCHAS.md` |
 
-`poetics init --agents` installs the skills into the repo in the Agent Skills format, at `.agents/skills/` (mirrored to a runtime's own directory, such as `.claude/skills/`, when asked; [ADR 0023](decisions/0023-agent-runtimes.md)), adds a short `AGENTS.md` pointer for agents that read that convention, and registers the MCP server. An example skill:
+`poetics init --agents` installs the skills into the repo in the Agent Skills format, at `.agents/skills/` (mirrored to a runtime's own directory, such as `.claude/skills/`, when asked; [ADR 0023](decisions/0023-agent-runtimes.md)), adds a short `AGENTS.md` pointer for agents that read that convention, and adds the MCP server to `.mcp.json`. The CLI ships the skills, and the command never changes a file or entry that is already there ([ADR 0046](decisions/0046-the-cli-ships-the-skills.md)). An example skill:
 
 ```markdown
 ---

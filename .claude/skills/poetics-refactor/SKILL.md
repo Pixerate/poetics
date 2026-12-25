@@ -6,7 +6,7 @@ description: Use before renaming, moving, splitting or merging any function, hoo
 # Refactor without losing identity
 
 `poetics` is the Poetics CLI; run it through your package manager
-(`npx poetics`, or `pnpm poetics` in the Poetics repository). A unit's `uid`
+(`npx --no-install poetics`, or `pnpm poetics` in the Poetics repository). A unit's `uid`
 never changes: a rename or move keeps the same unit file, and its lineage
 records what happened. Without an MCP server, `reference.md` in this skill's
 folder says how to declare lineage by hand.

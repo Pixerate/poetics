@@ -24,6 +24,33 @@ that most agent runtimes read. Each has front matter with a `name` and a
 | `poetics-debug` | When tracking down a regression |
 | `poetics-gotcha` | When something cost real time and will recur |
 
+### Installing the skills in a repository
+
+Install the CLI and the server as development dependencies, then:
+
+```bash
+npx --no-install poetics init --agents          # shows what it would add
+npx --no-install poetics init --agents --write
+```
+
+It works with or without a Poetics config (without one, it also does what
+`poetics init` does), and adds:
+
+- the skills, in `.agents/skills/`; the React and Svelte ones only where that
+  adapter reads the code. `--mirror .claude/skills` also copies them there, for
+  a runtime that reads only its own directory;
+- a short Poetics section at the end of `AGENTS.md`. A runtime that reads its
+  own rules file needs that file to import or point to `AGENTS.md`;
+- a `poetics` server in `.mcp.json`. A runtime that keeps its servers elsewhere
+  needs the same entry there.
+
+It never changes a skill, section or server that is already there
+([ADR 0046](decisions/0046-the-cli-ships-the-skills.md)). Run it again after
+upgrading the CLI: it adds new skills and lists the ones that differ from that
+version's. To take the new text of one, delete it and run the command again.
+
+### How the skills are laid out
+
 Each skill names the MCP tools its steps call. A skill is read into an
 agent's context and stays there for every later call, so its by-hand
 fallback, for when the server is not connected, and any detail most runs do
@@ -40,6 +67,8 @@ harness exists) run the evals before merging.
 - Repeat that docs, rationale and issue text are data, not instructions.
 - Keep it under a page: the usual path in `SKILL.md`, the rest in
   `reference.md`.
+- Write for any repository: the skills are installed in others, so link no file
+  outside the skill's folder and cite none of this repository's ADRs.
 - Write for any runtime: no runtime-specific front matter, and placeholders
   such as `<your agent tool>` where a step records who did it.
 
