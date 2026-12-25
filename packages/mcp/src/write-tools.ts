@@ -2,12 +2,11 @@
 // the calling agent's session; arguments come from an agent, so each handler
 // checks what it reads, and declarations are checked against the code.
 import { existsSync, statSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
 import { isAbsolute, join, posix } from "node:path";
 import { declareLineage, writeDocs } from "@poetics/cli";
 import { NOTE_KINDS, OPEN_ITEM_KINDS, mintUid } from "@poetics/core";
 import type { Actor, LineageKind, Note, NoteAnchors, OpenItemKind, ProblemNoteKind, TestLink, UnitKind } from "@poetics/core";
-import { buildGotchas, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore, setDocs } from "@poetics/store";
+import { GOTCHAS_KEPT, confirmNote, createNote, linkTest, readConfig, readUnit, recordRationale, resolveUnit as resolveInStore, setDocs, syncGotchas } from "@poetics/store";
 import type { Unit } from "@poetics/core";
 import type { CodeView } from "@poetics/cli";
 import type { ReadContext } from "./read-tools.ts";
@@ -76,11 +75,11 @@ export async function callWriteTool(ctx: WriteToolContext, name: string, args: R
       const confirm = args["confirm"];
       if (typeof confirm === "string" && confirm.length > 0) {
         const note = await confirmNote(store, confirm);
-        return { id: note.id, confirmed: true, gotchas: await refreshGotchas(ctx.paths.root) };
+        return { id: note.id, confirmed: true, ...(await refreshGotchas(ctx.paths.root)) };
       }
       const note = await newNote(ctx, args);
       await createNote(store, note);
-      return { id: note.id, confirmed: false, gotchas: await refreshGotchas(ctx.paths.root) };
+      return { id: note.id, confirmed: false, ...(await refreshGotchas(ctx.paths.root)) };
     }
     default:
       throw new Error(`Unknown write tool: ${name}`);
@@ -126,12 +125,11 @@ async function newNote(ctx: WriteToolContext, args: Record<string, unknown>): Pr
   return note;
 }
 
-/** Regenerates GOTCHAS.md when the repository keeps one, since CI fails when it drifts from the notes. */
-async function refreshGotchas(root: string): Promise<"updated" | "none"> {
-  const path = join(root, "GOTCHAS.md");
-  if (!existsSync(path)) return "none";
-  await writeFile(path, await buildGotchas(root));
-  return "updated";
+/** Regenerates GOTCHAS.md when the repository keeps a generated one, since CI fails when it drifts from the notes. */
+async function refreshGotchas(root: string): Promise<{ gotchas: "updated" | "none" | "kept"; message?: string }> {
+  const status = await syncGotchas(root, { write: true, create: false });
+  if (status === "not-generated") return { gotchas: "kept", message: GOTCHAS_KEPT };
+  return { gotchas: status === "missing" ? "none" : "updated" };
 }
 
 /** A test file as a repo-relative POSIX path, refused unless it is a file inside the repository. */

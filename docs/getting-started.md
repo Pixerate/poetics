@@ -29,7 +29,7 @@ pnpm install
 | `pnpm check` | `sv check` on the Svelte fixture, `tsc` on the React fixture |
 | `pnpm test:evidence [<vitest args>]` | Run the tests and record the run in `.poetics/evidence/` ([Recording evidence](testing.md#recording-evidence)) |
 | `pnpm validate` | Validate `.poetics/` (units, notes and evidence) against `schemas/` and the store rules |
-| `pnpm gotchas [--check]` | `poetics gotchas`: generate `GOTCHAS.md` from `.poetics/notes/`, or check it is up to date |
+| `pnpm gotchas [--check]` | `poetics gotchas`: generate `GOTCHAS.md` from `.poetics/notes/`, or check it is up to date. Never overwrites a `GOTCHAS.md` that Poetics did not generate |
 | `pnpm skills [--check]` | Copy `.agents/skills/` to `.claude/skills/`, or check the copy matches |
 | `pnpm poetics help [<command>] [--json]` | One line per command; with a command (or `poetics <command> --help`), its usage and what it does |
 | `pnpm poetics log <unit> [--json]` | Every version of a unit, newest first, with hash, commit, author, rationale and links. A unit is a uid, a name, or `file#name` when a name is shared |

@@ -1,0 +1,31 @@
+{
+  "uid": "01MAPB4P79RMCRDAE6A0Y9XFHE",
+  "kind": "type",
+  "framework": "none",
+  "name": "GotchasStatus",
+  "location": {
+    "file": "packages/store/src/gotchas.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:94d0d81dd51746fa059c68a6923c67ccf7e9aa349272e89904fa9dfdafadb152",
+      "interfaceHash": "b3:6666b9b67a303c761ab92461d9dea8002e742ead4c296c41f6bae69e68d3d2ae",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A hand-written file gets its own status, so callers can say it was kept instead of calling it out of date or updated.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0006-notes-replace-gotchas.md"
+        }
+      ]
+    }
+  ],
+  "docs": "`missing` and `out-of-date` were not written; `not-generated` is a hand-written file, which is never overwritten.",
+  "docsAgainst": "b3:94d0d81dd51746fa059c68a6923c67ccf7e9aa349272e89904fa9dfdafadb152"
+}

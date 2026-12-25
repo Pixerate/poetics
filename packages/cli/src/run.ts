@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NotImplementedError, mintUid } from "@poetics/core";
 import type { Actor, Unit } from "@poetics/core";
-import { buildGotchas, changesBetween, checkStore, createValidator, loadBundledSchemaSet, openIndex, readConfig, rebuildIndex, resolveUnit, storePaths } from "@poetics/store";
+import { GOTCHAS_KEPT, changesBetween, checkStore, createValidator, loadBundledSchemaSet, openIndex, readConfig, rebuildIndex, resolveUnit, storePaths, syncGotchas } from "@poetics/store";
 import type { ChangeSet, PoeticsConfig } from "@poetics/store";
 import { checkChange } from "./change.ts";
 import type { ChangeReport } from "./change.ts";
@@ -255,16 +255,13 @@ async function gotchas(args: readonly string[], io: Io, json: boolean, root: str
     report(io, json, { error: "usage", command: "gotchas", message: "Usage: poetics gotchas [--check]" });
     return 2;
   }
-  const target = join(root, "GOTCHAS.md");
-  const expected = await buildGotchas(root);
-  const current = await readFile(target, "utf8").catch(() => "");
-  const upToDate = current === expected;
-  if (!upToDate && !check) await writeFile(target, expected);
-  const status = upToDate ? "up-to-date" : check ? "out-of-date" : "written";
+  const found = await syncGotchas(root, { write: !check, create: true });
+  const status = found === "missing" ? "out-of-date" : found;
   if (json) io.out(JSON.stringify({ file: "GOTCHAS.md", status }));
   else if (status === "out-of-date") io.err("GOTCHAS.md is out of date with .poetics/notes/. Run poetics gotchas and commit the result.");
+  else if (status === "not-generated") io.err(GOTCHAS_KEPT);
   else io.out(status === "written" ? "GOTCHAS.md written." : "GOTCHAS.md is up to date.");
-  return status === "out-of-date" ? 1 : 0;
+  return status === "out-of-date" || status === "not-generated" ? 1 : 0;
 }
 
 async function docs(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {
