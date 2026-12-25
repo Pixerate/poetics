@@ -1,5 +1,11 @@
 # @poetics/adapter-typescript
 
+## 0.10.0
+
+### Minor Changes
+
+- [#197](https://github.com/Pixerate/poetics/pull/197) [`a14d2c0`](https://github.com/Pixerate/poetics/commit/a14d2c00aa95fdb791d2b65538b9ce3fb3f02b39) Thanks [@surrealroad](https://github.com/surrealroad)! - Warn when dependencies are not installed. `poetics index`, `init` and `backfill --snapshot` now name packages the code imports that are missing, since types from them are unknown and interface changes recorded without them may be wrong. Once they are installed, files indexed without them are read again instead of being answered from the cache.
+
 ## 0.9.0
 
 ### Minor Changes
