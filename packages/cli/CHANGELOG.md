@@ -1,5 +1,13 @@
 # @poetics/cli
 
+## 0.31.1
+
+### Patch Changes
+
+- [#192](https://github.com/Pixerate/poetics/pull/192) [`7b2af82`](https://github.com/Pixerate/poetics/commit/7b2af82d58f037fee0f2219314f80d944375380a) Thanks [@surrealroad](https://github.com/surrealroad)! - Never overwrite a `GOTCHAS.md` that Poetics did not generate. `poetics_record_note` and `poetics gotchas` replaced a hand-written file with the generated one; both now leave it alone and say so. The store exports `syncGotchas`, the one function that writes the file.
+- Updated dependencies [[`7b2af82`](https://github.com/Pixerate/poetics/commit/7b2af82d58f037fee0f2219314f80d944375380a)]:
+  - @poetics/store@0.17.0
+
 ## 0.31.0
 
 ### Minor Changes
