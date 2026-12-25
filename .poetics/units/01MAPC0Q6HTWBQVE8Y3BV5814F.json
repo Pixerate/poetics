@@ -1,0 +1,31 @@
+{
+  "uid": "01MAPC0Q6HTWBQVE8Y3BV5814F",
+  "kind": "type",
+  "framework": "none",
+  "name": "WorkspacePackage",
+  "location": {
+    "file": "packages/adapter-typescript/src/workspace.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9076df5e218c0b92eea3d223a14e0f0ded8a491d0c8e9497f5de94f2aea5f7bd",
+      "interfaceHash": "b3:db09284e067b85381627e6429b930bc69e7b3c371793b7db53986600d2902ec4",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keeps the manifest, since its exports say what a subpath is built to even when nothing is built.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0047-package-imports-lead-to-source.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A package of the repository: its name, its directory from the root, and what its package.json says it exports.",
+  "docsAgainst": "b3:9076df5e218c0b92eea3d223a14e0f0ded8a491d0c8e9497f5de94f2aea5f7bd"
+}

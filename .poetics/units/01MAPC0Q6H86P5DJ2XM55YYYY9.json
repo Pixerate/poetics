@@ -1,0 +1,40 @@
+{
+  "uid": "01MAPC0Q6H86P5DJ2XM55YYYY9",
+  "kind": "function",
+  "framework": "none",
+  "name": "sourceOf",
+  "location": {
+    "file": "packages/adapter-typescript/src/workspace.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:9f7cfb9c2b331f56edb57fa44fd0baa7319b05cc9e86002d39008725814a0576",
+      "interfaceHash": "b3:8093544b8d898852f16ba53232324396ec4f959f5fb94b7fbd5d3566c90e25fd",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Maps a built file to its source by the conventions builds follow, since declaration maps are often absent and an unbuilt package has none. It gives nothing rather than a likely wrong file: only the package's own entry falls back to its index.",
+      "deps": {
+        "01MAPC0Q6HTWBQVE8Y3BV5814F": "b3:9076df5e218c0b92eea3d223a14e0f0ded8a491d0c8e9497f5de94f2aea5f7bd"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0047-package-imports-lead-to-source.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The source file, from the root, that `subpath` of `pkg` is built from, or\nundefined when none is found. `built` is the file the import resolved to,\nwhen it did; without it (a package not built yet) package.json says where it would be.",
+  "docsAgainst": "b3:9f7cfb9c2b331f56edb57fa44fd0baa7319b05cc9e86002d39008725814a0576",
+  "tests": [
+    {
+      "file": "packages/adapter-typescript/src/workspace.test.ts",
+      "via": "static"
+    }
+  ]
+}

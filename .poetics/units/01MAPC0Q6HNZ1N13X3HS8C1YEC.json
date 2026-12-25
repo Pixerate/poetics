@@ -1,0 +1,40 @@
+{
+  "uid": "01MAPC0Q6HNZ1N13X3HS8C1YEC",
+  "kind": "function",
+  "framework": "none",
+  "name": "workspaceImport",
+  "location": {
+    "file": "packages/adapter-typescript/src/workspace.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:04b75cebb1ef388e19ac068ceb5d8e0fb262b3a85a9db66a09a4eeb2fe9ffab7",
+      "interfaceHash": "b3:808e1be68415a2710d32cc868427ce6a89ce30064d88b51fd853ad68c6399943",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Splits an import into package and subpath by whole name segments, so a package whose name starts with another's is not mistaken for it.",
+      "deps": {
+        "01MAPC0Q6HTWBQVE8Y3BV5814F": "b3:9076df5e218c0b92eea3d223a14e0f0ded8a491d0c8e9497f5de94f2aea5f7bd"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0047-package-imports-lead-to-source.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The package an import names and the subpath it asks for (`.` for the package itself), when it is one of `packages`.",
+  "docsAgainst": "b3:04b75cebb1ef388e19ac068ceb5d8e0fb262b3a85a9db66a09a4eeb2fe9ffab7",
+  "tests": [
+    {
+      "file": "packages/adapter-typescript/src/workspace.test.ts",
+      "via": "static"
+    }
+  ]
+}

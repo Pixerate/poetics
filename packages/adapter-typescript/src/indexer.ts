@@ -1,7 +1,7 @@
 // The indexer: one TypeScript program over the files a run must check, reused
 // between runs, and a per-file cache so unchanged files skip the checker, and
 // unchanged transformed files their transform, entirely.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import { computeClosureHashes, contentHash, createGraph, gitBlobHash, interfaceHash } from "@poetics/core";
@@ -9,6 +9,8 @@ import type { Edge, Framework, Hash, Span, UnitKind } from "@poetics/core";
 import { fingerprint } from "./normalise.ts";
 import { contentTree, detectUnits, edgesOf, signatureOf, signatureText } from "./units.ts";
 import type { DetectedUnit, FrameworkPlugin, IndexedEdge, Signature, Transformed, UnresolvedUse } from "./units.ts";
+import { sourceOf, workspaceImport, workspacePackages } from "./workspace.ts";
+import type { WorkspacePackage } from "./workspace.ts";
 
 /** Root, files in scope, compiler options or tsconfig, the cache file and the framework plugins for an indexer. */
 export interface TypeScriptIndexerOptions {
@@ -71,7 +73,7 @@ export interface TypeScriptIndexer {
 }
 
 // Bump when the shape of cached units or the normalisation changes, so old caches are dropped.
-const CACHE_VERSION = 7;
+const CACHE_VERSION = 8;
 const LOCKFILES = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock"];
 
 const DEFAULT_OPTIONS: ts.CompilerOptions = {
@@ -116,7 +118,8 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
   const resolutionCache = ts.createModuleResolutionCache(root, (name) => name, compilerOptions);
   const plugins = options.plugins ?? [];
   const sources = transformedSources(plugins);
-  const resolveImport = importResolver(root, compilerOptions, resolutionCache, sources);
+  const workspace: Workspace = { packages: new Map(), sourceless: new Map() };
+  const resolveImport = workspaceResolver(root, workspace, sources, importResolver(root, compilerOptions, resolutionCache, sources));
   const host = reusingHost(compilerOptions, sources, resolveImport);
   const ambient = [...new Set(plugins.flatMap((plugin) => plugin.ambient ?? []))];
   // A plugin changes what units are and what they use, so the frameworks and their rules' versions are part of what cached units depend on.
@@ -132,6 +135,8 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
   return {
     index(files = options.files) {
       const scope = [...new Set(files)];
+      workspace.packages = workspacePackages(root, scope);
+      workspace.sourceless.clear();
       const { keys, facts, imports } = fileKeys(scope, root, (path) => sources.code(path), resolveImport, relativeTo, cache.facts);
       const misses = scope.filter((file) => cache.files[file]?.key !== keys.get(file));
       const next: Record<string, CachedFile> = {};
@@ -161,9 +166,10 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
           for (const unit of units) for (const declaration of [...unit.declarations, ...(unit.aliases ?? [])]) byDeclaration.set(declaration, unit);
         }
         const unitAt = (declaration: ts.Declaration) => byDeclaration.get(declaration);
+        const sourceless = (declaration: ts.Declaration) => sourcelessPackage(declaration, root, workspace);
         for (const file of misses) {
           const found = detected.get(file);
-          const units = found ? found.units.map((unit) => indexUnit(unit, found.source, checker, unitAt, plugins, found.original)) : [];
+          const units = found ? found.units.map((unit) => indexUnit(unit, found.source, checker, unitAt, plugins, found.original, sourceless)) : [];
           next[file] = { key: keys.get(file)!, units };
         }
       }
@@ -187,9 +193,10 @@ function indexUnit(
   unitAt: (d: ts.Declaration) => DetectedUnit | undefined,
   plugins: readonly FrameworkPlugin[],
   original?: { text: string; transformed: Transformed },
+  sourceless?: (d: ts.Declaration) => string | undefined,
 ): IndexedUnit {
   const signature = signatureOf(unit, checker, plugins);
-  const found = edgesOf(unit, checker, unitAt, plugins);
+  const found = edgesOf(unit, checker, unitAt, plugins, sourceless);
   // In a transformed file, a use the author did not write has no place to show, so it is left out.
   const unresolved = original
     ? found.unresolved.flatMap((use) => {
@@ -292,6 +299,63 @@ function importResolver(root: string, options: ts.CompilerOptions, cache: ts.Mod
     }
     return ts.resolveModuleName(specifier, containingFile, options, ts.sys, cache, undefined, mode);
   };
+}
+
+interface Workspace {
+  /** The repository's packages, by name, read again on every index. */
+  packages: ReadonlyMap<string, WorkspacePackage>;
+  /** Packages an import reached whose source was not found, by directory: what uses them has edges missing. */
+  sourceless: Map<string, string>;
+}
+
+/**
+ * Sends an import of another package of the repository to its source, built or
+ * not, so uses across packages are edges like any other (ADR 0047). An import
+ * that resolves to an installed copy in node_modules keeps it: that is another
+ * version of the package, not the code here.
+ */
+function workspaceResolver(root: string, workspace: Workspace, sources: TransformedSources, resolveImport: ImportResolver): ImportResolver {
+  const realRoot = existsSync(root) ? realpathSync(root) : root;
+  /** The path from the root of a file of the repository's own, not one installed in it. */
+  const ownPath = (path: string): string | undefined => {
+    for (const base of [root, realRoot]) {
+      const from = relative(base, path).split(sep).join("/");
+      if (!from.startsWith("../") && !isAbsolute(from)) return from.split("/").includes("node_modules") ? undefined : from;
+    }
+    return undefined;
+  };
+  return (specifier, containingFile, mode) => {
+    const found = resolveImport(specifier, containingFile, mode);
+    const asked = specifier.startsWith(".") || isAbsolute(specifier) ? undefined : workspaceImport(specifier, workspace.packages);
+    if (!asked) return found;
+    const resolved = found.resolvedModule;
+    const own = resolved && ownPath(resolved.resolvedFileName);
+    if (resolved && own === undefined) return found;
+    // Already source, through `paths` or a condition of the package's own.
+    if (own !== undefined && !/\.d\.[cm]?ts$|\.[cm]?jsx?$/.test(own)) {
+      return { ...found, resolvedModule: { ...resolved!, resolvedFileName: join(root, own), isExternalLibraryImport: false } };
+    }
+    const source = sourceOf(root, asked.pkg, asked.subpath, own);
+    if (source === undefined) {
+      if (resolved) workspace.sourceless.set(asked.pkg.dir, asked.pkg.name);
+      return found;
+    }
+    const path = join(root, source);
+    const transformed = sources.pluginFor(source) !== undefined;
+    const extension = transformed || source.endsWith(".tsx") ? ts.Extension.Tsx : source.endsWith(".mts") ? ts.Extension.Mts : source.endsWith(".cts") ? ts.Extension.Cts : ts.Extension.Ts;
+    return { ...found, resolvedModule: { resolvedFileName: transformed ? virtualPath(path) : path, extension, isExternalLibraryImport: false } };
+  };
+}
+
+/** The package `declaration` was read from the built types of, when its source was not found. */
+function sourcelessPackage(declaration: ts.Declaration, root: string, workspace: Workspace): string | undefined {
+  const file = declaration.getSourceFile();
+  if (!file.isDeclarationFile || workspace.sourceless.size === 0) return undefined;
+  for (const [dir, name] of workspace.sourceless) {
+    const from = relative(existsSync(join(root, dir)) ? realpathSync(join(root, dir)) : join(root, dir), file.fileName).split(sep).join("/");
+    if (!from.startsWith("../") && !isAbsolute(from) && !from.split("/").includes("node_modules")) return name;
+  }
+  return undefined;
 }
 
 /** Where `paths` in the compiler options would send `specifier`, most specific pattern first. */

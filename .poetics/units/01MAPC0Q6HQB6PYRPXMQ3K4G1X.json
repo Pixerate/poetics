@@ -1,0 +1,40 @@
+{
+  "uid": "01MAPC0Q6HQB6PYRPXMQ3K4G1X",
+  "kind": "function",
+  "framework": "none",
+  "name": "workspacePackages",
+  "location": {
+    "file": "packages/adapter-typescript/src/workspace.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:d16555c3bb9649d4c3a9775cfd09bf7236a0967fc42cc02c0b759d6d7544e947",
+      "interfaceHash": "b3:78b230f2faa11907a85601f7a86725a92112464122851db354ad1ac52f7943cf",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Finds packages from the package.json files above the files in scope, so it needs no knowledge of npm, pnpm or yarn workspace configuration, and leaves out packages with no code in scope.",
+      "deps": {
+        "01MAPC0Q6HTWBQVE8Y3BV5814F": "b3:9076df5e218c0b92eea3d223a14e0f0ded8a491d0c8e9497f5de94f2aea5f7bd"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0047-package-imports-lead-to-source.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The named packages that hold `files`, by name: those of the nearest package.json files up to the root.",
+  "docsAgainst": "b3:d16555c3bb9649d4c3a9775cfd09bf7236a0967fc42cc02c0b759d6d7544e947",
+  "tests": [
+    {
+      "file": "packages/adapter-typescript/src/workspace.test.ts",
+      "via": "static"
+    }
+  ]
+}
