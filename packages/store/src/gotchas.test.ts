@@ -1,5 +1,8 @@
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderGotchas } from "./gotchas.ts";
+import { renderGotchas, syncGotchas } from "./gotchas.ts";
 import { NOTE_ID, UID_A, UID_B, makeNote, makeOpenItem } from "./test-helpers.ts";
 
 describe("renderGotchas", () => {
@@ -88,5 +91,57 @@ describe("renderGotchas", () => {
 
   it("keeps symptoms containing backticks readable", () => {
     expect(renderGotchas([makeNote({ symptoms: ["run `x`"] })])).toContain("`` run `x` ``");
+  });
+});
+
+describe("syncGotchas", () => {
+  const WRITE = { write: true, create: true };
+  const repo = async (gotchas?: string) => {
+    const root = await mkdtemp(join(tmpdir(), "poetics-gotchas-"));
+    await mkdir(join(root, ".poetics/notes"), { recursive: true });
+    await writeFile(join(root, ".poetics/notes", `${NOTE_ID}.json`), JSON.stringify(makeNote()));
+    if (gotchas !== undefined) await writeFile(join(root, "GOTCHAS.md"), gotchas);
+    return root;
+  };
+  const read = (root: string) => readFile(join(root, "GOTCHAS.md"), "utf8");
+
+  it("never overwrites a file it did not generate", async () => {
+    for (const own of [
+      "# Gotchas, Pitfalls, and Workarounds\n\nOurs.\n",
+      "# GOTCHAS\n\nOurs, under the same heading.\n",
+      // Quoting the header is not being generated.
+      "# Ours\n\n<!-- Generated from .poetics/notes/ by `pnpm gotchas`. -->\n",
+    ]) {
+      const root = await repo(own);
+      expect(await syncGotchas(root, WRITE)).toBe("not-generated");
+      expect(await syncGotchas(root, { write: false, create: true })).toBe("not-generated");
+      expect(await read(root)).toBe(own);
+    }
+  });
+
+  it("rewrites one it generated, also with Windows line endings, and one that is empty", async () => {
+    const old = renderGotchas([]);
+    for (const text of [old, old.replaceAll("\n", "\r\n"), "", "\n"]) {
+      const root = await repo(text);
+      expect(await syncGotchas(root, { write: false, create: true })).toBe("out-of-date");
+      expect(await read(root)).toBe(text);
+      expect(await syncGotchas(root, WRITE)).toBe("written");
+      expect(await read(root)).toBe(renderGotchas([makeNote()]));
+      expect(await syncGotchas(root, WRITE)).toBe("up-to-date");
+    }
+  });
+
+  it("creates a missing file only when asked", async () => {
+    const root = await repo();
+    expect(await syncGotchas(root, { write: true, create: false })).toBe("missing");
+    expect(await syncGotchas(root, { write: false, create: true })).toBe("missing");
+    await expect(read(root)).rejects.toThrow("ENOENT");
+    expect(await syncGotchas(root, WRITE)).toBe("written");
+  });
+
+  it("fails rather than writes when the file cannot be read", async () => {
+    const root = await repo();
+    await mkdir(join(root, "GOTCHAS.md"));
+    await expect(syncGotchas(root, WRITE)).rejects.toThrow("EISDIR");
   });
 });

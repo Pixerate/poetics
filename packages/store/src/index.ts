@@ -6,7 +6,8 @@ export { readConfig } from "./config.ts";
 export { createMatcher, globToRegExp } from "./glob.ts";
 export { checkStore } from "./check.ts";
 export type { RenderOptions } from "./gotchas.ts";
-export { AREA_TITLES, buildGotchas, renderGotchas } from "./gotchas.ts";
+export type { GotchasStatus } from "./gotchas.ts";
+export { AREA_TITLES, GOTCHAS_KEPT, buildGotchas, renderGotchas, syncGotchas } from "./gotchas.ts";
 export type { RebuildStats, SearchOptions, UnitRow } from "./index-db.ts";
 export {
   INDEX_SCHEMA_VERSION,

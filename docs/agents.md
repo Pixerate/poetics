@@ -183,7 +183,8 @@ The write tools are served too, every write attributed to the calling agent
   out-of-process adapter reads.
 - `poetics_record_note` records a note, anchored at its units' current
   versions, or with `confirm` re-confirms one, and regenerates `GOTCHAS.md`
-  when the repository keeps one. A gotcha, workaround or invariant takes
+  when the repository keeps a generated one; a hand-written one is left alone,
+  and the result says so (`gotchas: "kept"`). A gotcha, workaround or invariant takes
   `symptoms`, `cause` and `fix`; an assumption, consideration or planned work
   takes a `statement` (an assumption also its `consequence`) and at least one
   anchor.

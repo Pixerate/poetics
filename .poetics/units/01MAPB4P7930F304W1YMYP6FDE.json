@@ -1,0 +1,41 @@
+{
+  "uid": "01MAPB4P7930F304W1YMYP6FDE",
+  "kind": "function",
+  "framework": "none",
+  "name": "syncGotchas",
+  "location": {
+    "file": "packages/store/src/gotchas.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:80e67c450b12876528008045a0f1315ac52ccbf60aded5284c6c8597f24edf80",
+      "interfaceHash": "b3:466dead45bf69f119fd963bc73a7e5fbd55b8a70e7bf0f4ff7885d4632be0851",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The CLI and the MCP server each wrote GOTCHAS.md with no look at what was there, and a trial in a real repository lost 260 hand-written lines to one recorded note. This is now the only writer, and it leaves any file without the generated header alone.",
+      "deps": {
+        "01MAPB4P79RMCRDAE6A0Y9XFHE": "b3:94d0d81dd51746fa059c68a6923c67ccf7e9aa349272e89904fa9dfdafadb152",
+        "01M5YKJ3K5G4A4THTMTT43GDRP": "b3:e148072edad30676d71a0ca1845b79ce4b76e11c91de7f50a378225be4889b7f"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0006-notes-replace-gotchas.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Brings GOTCHAS.md in step with the notes, and says what it found. The one place that writes the\nfile: many repositories keep their own under that name, and replacing it would lose their work.",
+  "docsAgainst": "b3:80e67c450b12876528008045a0f1315ac52ccbf60aded5284c6c8597f24edf80",
+  "tests": [
+    {
+      "file": "packages/store/src/gotchas.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -161,7 +161,9 @@ gotchas, workarounds and invariants in full, grouped by area and ordered by
 id, then a table of retired ones. Open items are left out, since the file is
 read before starting work and they would dilute it; `poetics_notes` with
 `kind` lists them. CI runs
-`pnpm gotchas --check`.
+`pnpm gotchas --check`. Only a file that starts with the generated header is
+ever rewritten: a `GOTCHAS.md` someone wrote by hand is left as it is, by the
+command and by `poetics_record_note`, and both say so.
 
 ## Evidence
 
