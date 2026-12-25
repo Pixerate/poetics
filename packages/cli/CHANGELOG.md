@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.31.0
+
+### Minor Changes
+
+- [#191](https://github.com/Pixerate/poetics/pull/191) [`5405f8b`](https://github.com/Pixerate/poetics/commit/5405f8b73cb2142014fca162e45df21506916e15) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics init --agents` installs the agent skills in `.agents/skills/`, points to them from `AGENTS.md` and adds the MCP server to `.mcp.json`. It never changes anything already there, and is a dry run without `--write`. `--mirror <dir>` also copies the skills to a runtime's own directory.
+
 ## 0.30.1
 
 ### Patch Changes
