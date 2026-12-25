@@ -34,6 +34,8 @@ export interface CodeAdapter {
   index(files: readonly string[]): IndexReport;
   /** The units of each file in `files`, read from the text given, by path. */
   readTexts(files: ReadonlyArray<{ path: string; text: string }>): Map<string, TextUnit[]>;
+  /** The keys of the units of `files` that each of `tests` uses directly, by path, for an adapter that can tell. */
+  usedBy?(tests: readonly string[], files: readonly string[]): Map<string, Set<string>>;
 }
 
 export interface IndexReport {
@@ -107,6 +109,7 @@ function typescriptAdapter(root: string, config: Pick<PoeticsConfig, "adapters" 
       }).index();
       return { units, notRead: [], imports };
     },
+    usedBy: (tests, files) => createTypeScriptIndexer({ root, files, plugins, ...(tsconfig ? { tsconfig } : {}) }).usedBy(tests),
     readTexts(files) {
       const out = new Map<string, TextUnit[]>();
       for (const { path, text } of files) {

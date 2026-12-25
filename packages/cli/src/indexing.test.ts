@@ -334,6 +334,42 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect((await planIndex(root, CONFIG)).linked).toEqual([]);
   });
 
+  it("links tests in a test folder that use a unit, at creation and when one is written later", async () => {
+    const root = await seeded({ "src/price.ts": PRICE, "src/cart.ts": TOTAL, "test/price.test.ts": `import { formatPrice } from "../src/price";\nformatPrice(1);\n` });
+    const before = await store(root);
+    expect(before.get("formatPrice")!.tests).toEqual([{ file: "test/price.test.ts", via: "static" }]);
+    expect(before.get("total")!.tests).toBeUndefined();
+    await write(root, "test/all.test.ts", `import { formatPrice } from "../src/price";\nimport { total } from "../src/cart";\nformatPrice(total([1], 0));\n`);
+    await write(root, "test/more.test.ts", `import { total } from "../src/cart";\ntotal([], 0);\n`);
+    const plan = await planIndex(root, CONFIG);
+    expect(plan.linked.map((link) => [link.key, link.test])).toEqual([
+      ["src/cart.ts#total", "test/more.test.ts"],
+      ["src/cart.ts#total", "test/all.test.ts"],
+      ["src/price.ts#formatPrice", "test/all.test.ts"],
+    ]);
+    await applyIndex(root, plan, human);
+    expect((await store(root)).get("total")!.tests).toHaveLength(2);
+    expect((await planIndex(root, CONFIG)).linked).toEqual([]);
+  });
+
+  it("links an existing store's tests with a base from before them", async () => {
+    const root = await seeded({ "src/price.ts": PRICE });
+    const base = runGit(root, "rev-parse", "HEAD").trim();
+    await write(root, "test/price.test.ts", `import { formatPrice } from "../src/price";\nformatPrice(1);\n`);
+    runGit(root, "add", "-A");
+    runGit(root, "commit", "-q", "-m", "Test");
+    expect((await planIndex(root, CONFIG)).linked).toEqual([]);
+    expect((await planIndex(root, CONFIG, { since: base })).linked).toHaveLength(1);
+  });
+
+  it("replaces a deleted test with the one in a test folder that took its place", async () => {
+    const root = await seeded({ "src/price.ts": PRICE, "src/price.test.ts": `// formatPrice\n` });
+    await rm(join(root, "src/price.test.ts"));
+    await write(root, "test/price.test.ts", `import { formatPrice } from "../src/price";\nformatPrice(1);\n`);
+    await applyIndex(root, await planIndex(root, CONFIG), human);
+    expect((await store(root)).get("formatPrice")!.tests).toEqual([{ file: "test/price.test.ts", via: "static" }]);
+  });
+
   it("does not link a sibling test the change did not touch", async () => {
     const root = await seeded({ "src/price.ts": PRICE });
     // Written and committed by hand, outside poetics index.

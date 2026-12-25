@@ -45,6 +45,27 @@
           "ref": "docs/decisions/0014-rehash-versions.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:67b34f55e0e8ca77104870c57403d571bf2512e90fe65bc0e5eac2339fc927e4",
+      "interfaceHash": "b3:ce0276cb6375b59bf784bbed5e48cb89a5e0ea2026391bacfe5b91082e05308d",
+      "parent": "b3:0468d58588d85ea30303bf0f598fc1690cca96835a9ae6788927cff2ecb67e6b",
+      "change": "interface",
+      "rationale": "Test files are usually out of scope and no units, so what they use needs a question of its own beside indexing.",
+      "deps": {
+        "01M6HNRFMK3GC0JZ6HC3W7QDFP": "b3:1f51177c4ae0053011431e0f1a5d09c20a405c58fb96a3a5e1d8f2b4cb6105d9"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
+        }
+      ]
     }
   ],
   "docs": "An indexer that reuses its program and cache from one index call to the next.",

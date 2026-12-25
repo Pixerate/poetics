@@ -149,6 +149,13 @@ describe("planBackfill", { timeout: GIT_TIMEOUT_MS }, () => {
     expect((await planBackfill(root, CONFIG)).created).toEqual([]);
   });
 
+  it("lists tests in a test folder that use a recorded unit and are not linked to it", async () => {
+    const root = await adopted();
+    await applyIndex(root, await planIndex(root, CONFIG, { rationale: "Recorded by hand" }), { kind: "human" });
+    await write(root, "test/money.test.ts", "import { formatPrice } from '../src/price';\nformatPrice(1);\n");
+    expect((await planBackfill(root, CONFIG)).missingTests).toMatchObject([{ name: "formatPrice", test: "test/money.test.ts" }]);
+  });
+
   it("leaves existing units alone and lists their gaps, unrecorded changes and candidate notes", async () => {
     const root = await adopted();
     await applyIndex(root, await planIndex(root, CONFIG, { rationale: "Recorded by hand" }), { kind: "human" });

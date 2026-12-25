@@ -1,0 +1,44 @@
+{
+  "uid": "01MAPD6SBKSQ4FD3GB9J57YYEC",
+  "kind": "function",
+  "framework": "none",
+  "name": "findTests",
+  "location": {
+    "file": "packages/cli/src/test-links.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ee74a1320c07b74130fc0d16a49c027c79e8211ad912430d1110d40dfe36cb27",
+      "interfaceHash": "b3:0977d9a24d84cc9c16b88400597b670c09c0aab0b8bb7cc61757efe2b979e3f4",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Projects that keep tests in a folder got no links at all, so nothing could choose their tests. The test beside a unit still wins, and other packages' tests are left out, since both mostly use a unit on the way to their own.",
+      "deps": {
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:b9c4bda645625c6cfca8d35a071673e2840283473b5dab9c2913b6366922417d",
+        "01MAPD6SBKPD0D1AR9QW3DKD0R": "b3:c8a046d959bf2c97d39af12f0b5133306dd17c567c8eff350fa55a97e9c7e59d",
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:bbdf7e662c32a8d81918ab3efddad33da88ed3f8f62694ed1afc621403689461",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The test files to link to each of `units`, by unit key, sorted. A unit with none has no entry.",
+  "docsAgainst": "b3:ee74a1320c07b74130fc0d16a49c027c79e8211ad912430d1110d40dfe36cb27",
+  "tests": [
+    {
+      "file": "packages/cli/src/test-links.test.ts",
+      "via": "static"
+    }
+  ]
+}

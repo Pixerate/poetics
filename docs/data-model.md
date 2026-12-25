@@ -361,14 +361,17 @@ path, whether or not the unit itself moved. A test file moved without git
 seeing the rename (deleted and re-added unstaged) is not followed as a rename,
 but the test linking below catches the common case.
 
-A test file beside a unit that names it (`a.ts` and `a.test.ts`, or
-`A.svelte` and `A.test.ts`) is linked with `"via": "static"`: when the unit is
-created, and when the test file is added or changed since `--since` and the
-unit has no link to it yet. The unit is looked for at its new place and by its
+A unit's test files are linked with `"via": "static"`
+([ADR 0048](decisions/0048-tests-are-linked-by-what-they-use.md)). They are the
+one beside it that names it (`a.ts` and `a.test.ts`, or `A.svelte` and
+`A.test.ts`) or, when there is none, every `*.test.*` or `*.spec.*` file of the
+same package that uses it, wherever the package keeps them. They are linked
+when the unit is created, and when a test file is added or changed since
+`--since` and the unit has no link to it yet. The unit is looked for at its new place and by its
 new name, so a test rewritten beside a moved or renamed unit is found. If the
 unit links test files deleted since `--since`, the new file replaces them
 instead of joining them, and links that end up the same are kept once. Linking
-writes only `tests`, so it needs no rationale. Tests anywhere else are linked with `"via": "explicit"`, by the
+writes only `tests`, so it needs no rationale. Any other test is linked with `"via": "explicit"`, by the
 `poetics_link_test` MCP tool or by hand.
 
 Whatever is left over is created or removed. Matches carry the lineage entries

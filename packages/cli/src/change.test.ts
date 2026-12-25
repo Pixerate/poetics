@@ -68,7 +68,7 @@ describe("checkChange", () => {
     const report = await checkChange(root, "HEAD", SCOPE);
     expect(kinds(report)).toEqual(["warning:unverified"]);
     expect(report.findings[0]!.message).toBe(
-      'a: behaviour change but the unit has no linked tests; write a test beside it that names it (src/a.test.ts) and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit\'s tests, "via": "explicit")',
+      'a: behaviour change but the unit has no linked tests; write a test that uses it, such as src/a.test.ts, and run poetics index --write to link it, or link the test that covers it with poetics_link_test (by hand: the unit\'s tests, "via": "explicit")',
     );
   });
 

@@ -14,6 +14,8 @@ import { appendVersion, createMatcher, createUnit, filesInScope, linkTest, parse
 import type { PoeticsConfig, StoreLayout } from "@poetics/store";
 import { changesSince, git, showAt } from "./git.ts";
 import { rulesRehash } from "./rehash.ts";
+import { findTests } from "./test-links.ts";
+import type { TestedUnit } from "./test-links.ts";
 
 /** The base ref and rationale for poetics index. */
 export interface IndexOptions {
@@ -60,7 +62,7 @@ export interface PlannedRelink {
   tests: Array<{ from: string; to: string }>;
 }
 
-/** A test file added or changed since the base that names a unit already recorded beside it: a new static link. */
+/** A test file added or changed since the base that tests a unit already recorded (ADR 0048): a new static link. */
 export interface PlannedLink {
   uid: string;
   key: string;
@@ -188,7 +190,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     const at = codeByKey.get(created.key)!;
     const uid = mintUid();
     uidOfKey.set(at.key, uid);
-    const unit = newUnit(root, uid, at);
+    const unit = newUnit(uid, at);
     const original = created.lineage?.find((entry) => entry.kind === "split")?.uids?.[0];
     if (created.lineage) unit.lineage = created.lineage;
     createdFrom.push({ unit, at, ...(original ? { splitFrom: unitByUid.get(original)! } : {}) });
@@ -294,19 +296,32 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
     const key = movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`;
     plan.relinks.push({ uid: unit.uid, key, tests: files.map((from) => ({ from, to: renamed.get(from)! })) });
   }
-  // 5. A test file added or edited since the base, beside a unit it names, is linked the way a new unit's is:
-  // writing the test is how a change gets one, and nothing else would link it. The unit is looked for at its
+  // 5. A new unit is linked to its tests, wherever the package keeps them (ADR 0048). A test file added or edited
+  // since the base is linked to the recorded units it tests the same way: writing the test is how a change gets
+  // one, and nothing else would link it. The unit is looked for at its
   // new place and by its new name, since a move or rename brings its test along.
   const touched = new Set((since?.changes ?? []).filter((change) => change.status !== "D").map((change) => change.path));
   // A test deleted rather than renamed: one written anew is what git cannot pair with it.
   const deleted = new Set((since?.changes ?? []).filter((change) => change.status === "D").map((change) => change.path));
   const removedNow = new Set(plan.removed.map((entry) => entry.uid));
-  for (const unit of units) {
-    if (removedNow.has(unit.uid)) continue;
-    const key = movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`;
-    const hash = key.lastIndexOf("#");
-    const test = siblingTest(root, key.slice(0, hash), key.slice(hash + 1));
-    if (test === undefined || !touched.has(test) || (unit.tests ?? []).some((link) => link.file === test)) continue;
+  const tested = (at: AdaptedUnit): TestedUnit => ({ key: at.key, file: at.span.file, name: at.name, ...(at.exportedAs !== undefined ? { exportedAs: at.exportedAs } : {}) });
+  const recorded = units.flatMap((unit) => {
+    const at = removedNow.has(unit.uid) ? undefined : codeByKey.get(movedTo.get(unit.uid) ?? `${unit.location.file}#${unit.name}`);
+    return at ? [{ unit, at }] : [];
+  });
+  const testsOf = await findTests(root, config, adapters, parseable, [
+    ...createdFrom.map(({ at }) => tested(at)),
+    ...recorded.map(({ unit, at }) => ({ ...tested(at), accepts: (test: string) => touched.has(test) && !(unit.tests ?? []).some((link) => link.file === test) })),
+  ]);
+  for (const { unit, at } of createdFrom) {
+    const files = testsOf.get(at.key);
+    if (files) unit.tests = files.map((file) => ({ file, via: "static" }));
+  }
+  for (const { unit, at } of recorded) {
+    const key = at.key;
+    const [test, ...more] = testsOf.get(key) ?? [];
+    if (test === undefined) continue;
+    for (const other of more) plan.linked.push({ uid: unit.uid, key, test: other });
     // The new test replaces the deleted ones the unit links, rather than joining a link that leads nowhere.
     const gone = [...new Set((unit.tests ?? []).map((link) => link.file))].filter((file) => deleted.has(file));
     if (gone.length === 0) {
@@ -452,7 +467,7 @@ function classify(previous: Version, at: AdaptedUnit, previousRuntime: Hash | un
   return "behaviour";
 }
 
-function newUnit(root: string, uid: string, at: AdaptedUnit): Unit {
+function newUnit(uid: string, at: AdaptedUnit): Unit {
   const unit: Unit = {
     uid,
     kind: at.kind,
@@ -463,19 +478,7 @@ function newUnit(root: string, uid: string, at: AdaptedUnit): Unit {
   };
   // Written against the code they came with, so an interface change after it can flag them (ADR 0035).
   if (at.docs !== undefined) Object.assign(unit, { docs: at.docs, docsAgainst: at.contentHash });
-  const test = siblingTest(root, at.span.file, at.name);
-  if (test !== undefined) unit.tests = [{ file: test, via: "static" }];
   return unit;
-}
-
-/**
- * The test file beside `file` (`a.ts` -> `a.test.ts`, `A.svelte` -> `A.test.ts`) when it exists and names `name`:
- * a static link, the convention AGENTS.md asks for.
- */
-function siblingTest(root: string, file: string, name: string): string | undefined {
-  const test = file.endsWith(".svelte") ? file.replace(/\.svelte$/, ".test.ts") : file.replace(/\.(tsx?|mts|cts)$/, ".test.$1");
-  if (test === file || !existsSync(join(root, test))) return undefined;
-  return readFileSync(join(root, test), "utf8").includes(name) ? test : undefined;
 }
 
 /** `since` resolved to a commit with the files changed from it, or null when it is `HEAD` and nothing is committed yet. */

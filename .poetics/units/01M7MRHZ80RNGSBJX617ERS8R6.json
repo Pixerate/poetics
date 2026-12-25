@@ -68,6 +68,28 @@
           "ref": "packages/cli/src/command-adapter.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b9c4bda645625c6cfca8d35a071673e2840283473b5dab9c2913b6366922417d",
+      "interfaceHash": "b3:6a13988ba7ee31434a481945f3ba0ed8bf094c82eae8d944618ccc16226f9013",
+      "parent": "b3:a705f5fca81e172f8c6fa9aaeb584ce4924db2abead9b3829478772d82bd2d24",
+      "change": "interface",
+      "rationale": "Optional, so a command adapter for another language need not answer it; its tests are still linked by hand.",
+      "deps": {
+        "01M7MT8426J4ZEENEG30CAKKKQ": "b3:6a26f2b8fd9cc491da0e12540bf47a3bf3a5a56e2b31c6b1e983f6ecec46432d",
+        "01M7MRHZ80FGFDYZAVPDTMHA9H": "b3:965d25d59a7dba5dfdd1b838616cd15e00362321f7601d115a22582243097fa2"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
+        }
+      ]
     }
   ],
   "docs": "Reads the units of the files it claims, from disk as one program or from text one file at a time.",
