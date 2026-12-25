@@ -27,6 +27,34 @@ export function workspacePackages(root: string, files: readonly string[]): Map<s
   return out;
 }
 
+/**
+ * Tells which package an import that resolved to nothing should have come
+ * from: one that a package.json above the file lists and no node_modules above
+ * it holds. An alias or a bundler's virtual module is listed nowhere, so it is
+ * never one.
+ */
+export function missingPackages(root: string): (specifier: string, file: string) => string | undefined {
+  const listed = new Map<string, ReadonlySet<string>>();
+  const listedIn = (dir: string) => {
+    if (!listed.has(dir)) {
+      const manifest = readManifest(join(root, dir, "package.json"));
+      const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].map((field) => manifest?.[field]);
+      listed.set(dir, new Set(fields.flatMap((field) => (typeof field === "object" && field !== null ? Object.keys(field) : []))));
+    }
+    return listed.get(dir)!;
+  };
+  return (specifier, file) => {
+    if (/^[./#]/.test(specifier)) return undefined;
+    const name = specifier.split("/", specifier.startsWith("@") ? 2 : 1).join("/");
+    let wanted = false;
+    for (let dir = posix.dirname(file); ; dir = posix.dirname(dir)) {
+      if (existsSync(join(root, dir, "node_modules", name))) return undefined;
+      wanted ||= listedIn(dir).has(name);
+      if (dir === ".") return wanted ? name : undefined;
+    }
+  };
+}
+
 /** The package an import names and the subpath it asks for (`.` for the package itself), when it is one of `packages`. */
 export function workspaceImport(specifier: string, packages: ReadonlyMap<string, WorkspacePackage>): { pkg: WorkspacePackage; subpath: string } | undefined {
   const [first, second] = specifier.split("/");

@@ -1,0 +1,31 @@
+{
+  "uid": "01MAPVSSAR5XWJ7B0XDZCCZABD",
+  "kind": "function",
+  "framework": "none",
+  "name": "notInstalledWarning",
+  "location": {
+    "file": "packages/cli/src/indexing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890",
+      "interfaceHash": "b3:73bcd5caaedf98d74b9516e0b96864ee708d296f15606fcd350c444ad4388795",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One text for index, init and backfill. After a write it asks to undo it, since running again would only add a second version on top of the wrong one.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Says that dependencies are missing, what that does to what is recorded, and what to do about it.",
+  "docsAgainst": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890"
+}

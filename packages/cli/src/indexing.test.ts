@@ -352,6 +352,17 @@ describe("planIndex and applyIndex", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect((await planIndex(root, CONFIG)).linked).toEqual([]);
   });
 
+  it("warns when a package the code uses is not installed, before and after writing", async () => {
+    const root = await seeded({ "package.json": `{ "type": "module", "dependencies": { "money": "1" } }`, "src/price.ts": PRICE });
+    expect((await planIndex(root, CONFIG)).notInstalled).toBeUndefined();
+    await write(root, "src/pay.ts", `import { Money } from "money";\nexport function pay() { return Money(); }\n`);
+    const plan = await planIndex(root, CONFIG, { rationale: "Pay" });
+    expect(plan.notInstalled).toEqual(["money"]);
+    expect(formatIndexPlan(plan)).toContain("! Not installed: money. Types from it are unknown, so interface changes may be wrong or missed. Install the project's dependencies before recording\n");
+    expect(formatIndexPlan(plan, 1)).toContain("Undo what this wrote, install the project's dependencies and run it again\n");
+    expect(formatIndexPlan({ ...plan, notInstalled: ["a", "b", "c", "d", "e", "f", "g"] })).toContain("! Not installed: a, b, c, d, e and 2 more. Types from them");
+  });
+
   it("links an existing store's tests with a base from before them", async () => {
     const root = await seeded({ "src/price.ts": PRICE });
     const base = runGit(root, "rev-parse", "HEAD").trim();

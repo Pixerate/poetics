@@ -57,6 +57,29 @@ describe("createTypeScriptIndexer", () => {
     expect(result.imports.get("src/cart.ts")).toEqual(["src/price.ts"]);
   });
 
+  it("names the packages the code needs that are not installed, and reads their types once they are", () => {
+    const root = makeProject({
+      "package.json": JSON.stringify({ type: "module", dependencies: { money: "1", "@scope/ui": "1", unused: "1" } }),
+      "src/a.ts": `import { Money } from "money";\nimport "@scope/ui/style";\nimport "@/alias";\nimport "virtual:x";\nimport "./gone";\nexport const make = () => Money();\nexport function pay() { return Money(); }`,
+      "src/b.ts": `export function b() { return 1; }`,
+    });
+    const options = { root, files: ["src/a.ts", "src/b.ts"], cacheFile: join(root, ".poetics/cache/typescript.json") };
+    const before = createTypeScriptIndexer(options).index();
+    expect(before.notInstalled).toEqual(["@scope/ui", "money"]);
+    expect(createTypeScriptIndexer(options).index()).toMatchObject({ notInstalled: ["@scope/ui", "money"], stats: { cached: 2, indexed: 0 } });
+
+    // Installed, with no change to the code or a lockfile: what was cached without the types must not answer.
+    writeFiles(root, {
+      "node_modules/money/package.json": `{ "name": "money", "types": "index.d.ts" }`,
+      "node_modules/money/index.d.ts": "export declare function Money(): bigint;",
+      "node_modules/@scope/ui/package.json": `{ "name": "@scope/ui" }`,
+    });
+    const after = createTypeScriptIndexer(options).index();
+    expect(after).toMatchObject({ notInstalled: [], stats: { cached: 1, indexed: 1 } });
+    expect(byName(after.units).get("pay")!.interfaceHash).not.toBe(byName(before.units).get("pay")!.interfaceHash);
+    expect(JSON.stringify(byName(after.units).get("pay")!.signature)).toContain("bigint");
+  });
+
   it("gives the units a test uses directly, and none it only imports", () => {
     const { root, options } = setup();
     writeFiles(root, { "test/a.test.ts": `import { total } from "../src/cart.ts";\nimport { other } from "../src/other.ts";\ntotal([]);`, "test/b.test.ts": "export {};" });

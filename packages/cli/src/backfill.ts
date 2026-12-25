@@ -16,7 +16,7 @@ import { pullRequestEvidence, pullRequestTexts, pullRequestsInSubject, trackerRe
 import { draftRequest, draftVersions, formatDraftReport } from "./draft.ts";
 import type { DraftReport, DraftRequest, Drafter } from "./draft.ts";
 import type { CommitPullRequests, TrackerUse } from "./pull-requests.ts";
-import { planIndex } from "./indexing.ts";
+import { notInstalledWarning, planIndex } from "./indexing.ts";
 import { findTests } from "./test-links.ts";
 
 /** One piece of evidence about why a unit exists. */
@@ -43,6 +43,8 @@ export interface BackfillPlan {
   tracker?: TrackerUse;
   /** With `--draft`: what the drafter did. */
   draft?: DraftReport;
+  /** Packages the code uses that are not installed, when there are any (see IndexPlan). */
+  notInstalled?: string[];
 }
 
 /** Where pull request evidence comes from: a tracker when one is connected, and why not when it is not. */
@@ -108,6 +110,7 @@ export async function planBackfill(root: string, config: PoeticsConfig, options:
     missingDocs: [],
     missingTests: [],
     candidateNotes: [],
+    ...(index.notInstalled ? { notInstalled: index.notInstalled } : {}),
   };
   const docsMentioning = docMentions(root);
   const changesets = changesetReader(root);
@@ -211,6 +214,7 @@ export function formatBackfillPlan(plan: BackfillPlan, written?: number): string
   if (plan.unrecorded > 0) lines.push(`${plan.unrecorded} existing unit(s) have unrecorded changes; poetics index records those.`);
   if (plan.tracker) lines.push(trackerLine(plan.tracker));
   if (plan.draft) lines.push(...formatDraftReport(plan.draft));
+  if (plan.notInstalled) lines.push(notInstalledWarning(plan.notInstalled, Boolean(written)));
   const { high, medium, low } = plan.byConfidence;
   const counts = `${plan.created.length} new unit(s) (${high} high, ${medium} medium, ${low} low confidence)`;
   lines.push(written === undefined ? `Would create ${counts}. Run with --write to write them.` : `Created ${counts}.`);

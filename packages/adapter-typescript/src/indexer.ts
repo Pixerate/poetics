@@ -9,7 +9,7 @@ import type { Edge, Framework, Hash, Span, UnitKind } from "@poetics/core";
 import { fingerprint } from "./normalise.ts";
 import { contentTree, detectUnits, edgesOf, signatureOf, signatureText, unitsUsedIn } from "./units.ts";
 import type { DetectedUnit, FrameworkPlugin, IndexedEdge, Signature, Transformed, UnresolvedUse } from "./units.ts";
-import { sourceOf, workspaceImport, workspacePackages } from "./workspace.ts";
+import { missingPackages, sourceOf, workspaceImport, workspacePackages } from "./workspace.ts";
 import type { WorkspacePackage } from "./workspace.ts";
 
 /** Root, files in scope, compiler options or tsconfig, the cache file and the framework plugins for an indexer. */
@@ -62,6 +62,8 @@ export interface IndexResult {
   units: IndexedUnit[];
   /** The project files each file imports, re-exports from or refers to, by path, for the files in scope and all they lead to. */
   imports: ReadonlyMap<string, readonly string[]>;
+  /** Packages the code imports and package.json lists, but that are not installed, sorted: types that come from them are unknown. */
+  notInstalled: readonly string[];
   /** Files answered from the cache, and files the checker indexed. */
   stats: { cached: number; indexed: number };
 }
@@ -75,7 +77,7 @@ export interface TypeScriptIndexer {
 }
 
 // Bump when the shape of cached units or the normalisation changes, so old caches are dropped.
-const CACHE_VERSION = 9;
+const CACHE_VERSION = 10;
 const LOCKFILES = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock"];
 
 const DEFAULT_OPTIONS: ts.CompilerOptions = {
@@ -155,7 +157,7 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
       const scope = [...new Set(files)];
       workspace.packages = workspacePackages(root, scope);
       workspace.sourceless.clear();
-      const { keys, facts, imports } = fileKeys(scope, root, (path) => sources.code(path), resolveImport, relativeTo, cache.facts);
+      const { keys, facts, imports, notInstalled } = fileKeys(scope, root, (path) => sources.code(path), resolveImport, relativeTo, cache.facts);
       const misses = scope.filter((file) => cache.files[file]?.key !== keys.get(file));
       const next: Record<string, CachedFile> = {};
 
@@ -187,6 +189,7 @@ export function createTypeScriptIndexer(options: TypeScriptIndexerOptions): Type
       return {
         units: scope.flatMap((file) => next[file]!.units),
         imports,
+        notInstalled,
         stats: { cached: scope.length - misses.length, indexed: misses.length },
       };
     },
@@ -420,12 +423,14 @@ function fileKeys(
   resolveImport: ImportResolver,
   relativeTo: (path: string) => string,
   known: Record<string, FileFacts> = {},
-): { keys: Map<string, Hash>; facts: Record<string, FileFacts>; imports: Map<string, string[]> } {
+): { keys: Map<string, Hash>; facts: Record<string, FileFacts>; imports: Map<string, string[]>; notInstalled: string[] } {
   const inScope = new Set(scope);
   const own = new Map<string, Hash>();
   const facts: Record<string, FileFacts> = {};
   const edges: Edge[] = [];
   const imports = new Map<string, string[]>();
+  const missing = missingPackages(root);
+  const notInstalled = new Set<string>();
   const queue = [...scope];
   for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
     if (own.has(file)) continue;
@@ -437,10 +442,17 @@ function fileKeys(
     const found: FileFacts = cached?.own === hash ? cached : { own: hash, imports: ts.preProcessFile(codeAt(path), true, true).importedFiles.map((imported) => imported.fileName) };
     facts[file] = found;
     imports.set(file, []);
+    const unresolved: string[] = [];
     for (const fileName of found.imports) {
       const resolved = resolveImport(fileName, path).resolvedModule;
+      if (!resolved) {
+        unresolved.push(fileName);
+        const name = missing(fileName, file);
+        if (name !== undefined) notInstalled.add(name);
+        continue;
+      }
       // Packages are covered by the lockfile in the cache's environment.
-      if (!resolved || resolved.isExternalLibraryImport) continue;
+      if (resolved.isExternalLibraryImport) continue;
       // A transformed file is keyed by its own path, not the virtual one it is read under.
       const resolvedPath = resolved.resolvedFileName;
       const real = resolvedPath.endsWith(VIRTUAL_SUFFIX) && !existsSync(resolvedPath) ? resolvedPath.slice(0, -VIRTUAL_SUFFIX.length) : resolvedPath;
@@ -450,8 +462,10 @@ function fileKeys(
       imports.get(file)!.push(target);
       queue.push(target);
     }
+    // Installing a package changes no file and no lockfile, but it does change the types read from it.
+    if (unresolved.length > 0) own.set(file, gitBlobHash(`${hash}\0${unresolved.join("\0")}`));
   }
-  return { keys: computeClosureHashes(createGraph(edges), own), facts, imports };
+  return { keys: computeClosureHashes(createGraph(edges), own), facts, imports, notInstalled: [...notInstalled].sort() };
 }
 
 /** Whether a file can change other files' types without being imported. Erring towards true only costs a file read. */

@@ -94,6 +94,31 @@
           "ref": "docs/decisions/0017-drafting-through-a-command.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:f639b12cca08bce3f63c84c4e82791430e194d6e5de68bccf0348bf9e0b79b10",
+      "interfaceHash": "b3:c6f8badf9293923c412deacf81499ecaa1b420a660394066cce129b0daf6353f",
+      "parent": "b3:84635a0172d586fed850a37e43f9788ecb4c2309bce672e2a23c5ca09866b0a5",
+      "change": "interface",
+      "rationale": "init and backfill record first versions, whose interface hashes later changes are judged by, so they need the warning at least as much as index.",
+      "deps": {
+        "01M6KA0K76FC45D9BH7SCY6TN4": "b3:db95265239831d56ce2a9186e2c62c6a0a0e3f8f809d58099420a14180162421",
+        "01M7340MGDR066HEMXVP7SXMV9": "b3:63f93a8c0e7bd1f4a24be799b8c18d864b2bca8c9281290e5e5fa530cd834a11",
+        "01M730BJ24P27EB5Q94C76JBB8": "b3:794991c9c84a4c40835e231e32fe18c926151f59895b039b9be16d6b5785c0c8",
+        "01M6KA0K77B6H3RTACRAN4FFTZ": "b3:81ba42c63fbe6b45a9c08dcd0402b1397691323c907f3f88730cc8ae20387582",
+        "01M5XDBC7A9SZKKAS2TAVNJBNS": "b3:ed55b5fd9b3afc77d9b76e66e08ec0d8004fa768a5590976c4566a1304943397"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
     }
   ],
   "tests": [

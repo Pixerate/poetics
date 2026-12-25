@@ -42,6 +42,8 @@ export interface IndexReport {
   units: AdaptedUnit[];
   /** Files the adapter could not read: their units keep their last version and are never removed for it (ADR 0025). */
   notRead: string[];
+  /** Packages the code uses that are not installed, for an adapter that can tell. Absent when there are none. */
+  notInstalled?: string[];
   /** The project files each file imports, for an adapter that can tell. */
   imports?: ReadonlyMap<string, readonly string[]>;
 }
@@ -63,9 +65,10 @@ export function indexReport(adapters: readonly CodeAdapter[], files: readonly st
   for (const adapter of adapters) {
     const mine = files.filter((file) => adapter.reads(file));
     if (mine.length === 0) continue;
-    const { units, notRead, imports } = adapter.index(mine);
+    const { units, notRead, imports, notInstalled } = adapter.index(mine);
     report.units.push(...units);
     report.notRead.push(...notRead);
+    if (notInstalled) report.notInstalled = [...(report.notInstalled ?? []), ...notInstalled];
     for (const [file, targets] of imports ?? []) all.set(file, targets);
   }
   return all.size > 0 ? { ...report, imports: all } : report;
@@ -100,14 +103,14 @@ function typescriptAdapter(root: string, config: Pick<PoeticsConfig, "adapters" 
     name: "typescript",
     reads: (file) => typescriptReads(file, config.adapters),
     index(files) {
-      const { units, imports } = createTypeScriptIndexer({
+      const { units, imports, notInstalled } = createTypeScriptIndexer({
         root,
         files,
         plugins,
         ...(options.cache ? { cacheFile: join(storePaths(root).cache, CACHE) } : {}),
         ...(tsconfig ? { tsconfig } : {}),
       }).index();
-      return { units, notRead: [], imports };
+      return { units, notRead: [], imports, ...(notInstalled.length > 0 ? { notInstalled: [...notInstalled] } : {}) };
     },
     usedBy: (tests, files) => createTypeScriptIndexer({ root, files, plugins, ...(tsconfig ? { tsconfig } : {}) }).usedBy(tests),
     readTexts(files) {

@@ -209,6 +209,30 @@
           "ref": "docs/plan.md#docs"
         }
       ]
+    },
+    {
+      "contentHash": "b3:9863ec7d3bba652f101fb9cd367fa532798021f3093bdf141bb2b4f278409dda",
+      "interfaceHash": "b3:aa9f66c8a9b68d7d88c1b0d85a81bdc5cd170b47cb158898d6ce74e6f9834cf5",
+      "parent": "b3:e2c026a86aa88f72d78ec672766c4ce33eed33f6f2ae0d75cfec7de00af8cb21",
+      "change": "behaviour",
+      "rationale": "Shows the missing packages above the totals, where someone about to record will see them.",
+      "deps": {
+        "01M6HXEYDED92BHH3BZYQMFFK4": "b3:9880850038daed35dd1555632f42770a52f16acdb474811467ddaf43c9b18a13",
+        "01M91EX9N3RPE91PC73MNTVABE": "b3:8fab629b681d7122ef75e054b5b7a24f59040c809680cd22dabdb2c7b7f6d3b6",
+        "01M6NQZ6JW3B0N2SP8YF9M6YF2": "b3:45042c8779fd7387e905af2d91ffa33b3bfef6401015111e03819afd6f476d5a",
+        "01MAPVSSAR5XWJ7B0XDZCCZABD": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
     }
   ],
   "docs": "The plan for people: one line per unit, then a summary. `written` is set\nafter a write; `args` are the dry run's own arguments, so its last line can\ngive the whole command that records the plan.",

@@ -109,5 +109,7 @@ describe("indexReport", () => {
     const py = adapter(".py", { notRead: ["c.py"] });
     expect(indexReport([ts, py], ["a.ts", "c.py"])).toEqual({ units: [], notRead: ["c.py"], imports: new Map([["a.ts", ["b.ts"]]]) });
     expect(indexReport([py], ["c.py"])).toEqual({ units: [], notRead: ["c.py"] });
+    // Named only by an adapter that finds some.
+    expect(indexReport([adapter(".ts", { notInstalled: ["react"] }), py], ["a.ts", "c.py"])).toEqual({ units: [], notRead: ["c.py"], notInstalled: ["react"] });
   });
 });
