@@ -92,6 +92,8 @@ export interface IndexPlan {
   fresh: number;
   /** Files an adapter could not read, when there were any: their units are left as they were (ADR 0025). */
   notRead?: string[];
+  /** Packages the code uses that are not installed, when there are any: interface hashes that need their types are wrong. */
+  notInstalled?: string[];
   moves: PlannedMove[];
   versions: PlannedVersion[];
   created: Unit[];
@@ -114,7 +116,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
   const { parseable } = await filesInScope(root, config);
   const paths = storePaths(root);
   const adapters = adaptersFor(root, config, { cache: true });
-  const { units: code, notRead } = indexReport(adapters, parseable);
+  const { units: code, notRead, notInstalled } = indexReport(adapters, parseable);
   const unread = new Set(notRead);
   // By scope, not by what exists now: a unit whose file was deleted or moved is exactly what matching is for.
   const inScope = createMatcher(config.include, config.exclude ?? []);
@@ -128,6 +130,7 @@ export async function planIndex(root: string, config: PoeticsConfig, options: In
 
   const plan: IndexPlan = { base, rationale, fresh: 0, moves: [], versions: [], created: [], removed: [], relinks: [], linked: [], reclassified: [], docs: [], queued: [], rejected: [] };
   if (notRead.length > 0) plan.notRead = [...notRead].sort();
+  if (notInstalled) plan.notInstalled = notInstalled;
   // A declared unit goes through matching even when its old place still has code, as a split's original does.
   const declared = new Set((options.declarations ?? []).flatMap((declaration) => declaration.uids));
   // A store recorded before an adapter existed calls its components functions; the code now says otherwise.
@@ -380,12 +383,23 @@ export function formatIndexPlan(plan: IndexPlan, written?: number, args: readonl
   for (const q of plan.queued) lines.push(`? ${q.reason}: ${q.uids.join(", ")} -> ${q.keys.join(", ")}; declare which is which with lineage (poetics-refactor)`);
   for (const file of plan.notRead ?? []) lines.push(`! ${file} not read by its adapter; its units are left as they were`);
   for (const r of plan.rejected) lines.push(`! declared ${r.declaration.kind} of ${r.declaration.uids.join(", ")} rejected: ${r.reason}`);
+  if (plan.notInstalled) lines.push(notInstalledWarning(plan.notInstalled, Boolean(written)));
   if (plan.rationale === undefined && needsRationale(plan)) lines.push("No rationale yet: pass --rationale, or commit with a message first.");
   const counts = `${plan.moves.length} moved, ${plan.versions.length} changed, ${plan.created.length} new, ${plan.removed.length} removed, ${plan.relinks.length} relinked, ${plan.linked.length} linked, ${plan.reclassified.length} reclassified, ${plan.docs.length} redocumented, ${plan.queued.length} queued, ${plan.fresh} up to date`;
   if (written !== undefined) lines.push(`Recorded ${written} unit file(s): ${counts}.`);
   else if (isEmpty(plan)) lines.push(`Nothing to record: ${counts}.`);
   else lines.push(`Would record: ${counts}. To record it, run: ${indexWriteCommand(plan, args)}`);
   return lines.join("\n");
+}
+
+/** Says that dependencies are missing, what that does to what is recorded, and what to do about it. */
+export function notInstalledWarning(packages: readonly string[], written: boolean): string {
+  const shown = packages.slice(0, 5).join(", ");
+  const names = packages.length > 5 ? `${shown} and ${packages.length - 5} more` : shown;
+  return (
+    `! Not installed: ${names}. Types from ${packages.length === 1 ? "it" : "them"} are unknown, so interface changes may be wrong or missed. ` +
+    (written ? "Undo what this wrote, install the project's dependencies and run it again" : "Install the project's dependencies before recording")
+  );
 }
 
 /**

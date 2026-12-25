@@ -8,6 +8,7 @@ import ts from "typescript";
 import { filesInScope, storePaths } from "@poetics/store";
 import type { CoverageThresholds, PoeticsConfig } from "@poetics/store";
 import { applyBackfill, planBackfill } from "./backfill.ts";
+import { notInstalledWarning } from "./indexing.ts";
 import type { BackfillPlan } from "./backfill.ts";
 
 /** An adapter a Poetics config can list: typescript, react or svelte. */
@@ -114,6 +115,7 @@ export function formatInitPlan(plan: InitPlan, written?: number): string {
       ? `Would write .poetics/config.json and ${backfill}. Run with --write to write them; review them with the poetics-backfill skill.`
       : `Wrote .poetics/config.json and ${backfill}.`,
   );
+  if (plan.backfill?.notInstalled) lines.push(notInstalledWarning(plan.backfill.notInstalled, Boolean(written)));
   return lines.join("\n");
 }
 

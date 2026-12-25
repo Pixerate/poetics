@@ -29,6 +29,28 @@
       "deps": {
         "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:df3dc5d2621a0bee2f105dcb96fb465156602ceb466dbc4cea60edcd9040c2b0"
       }
+    },
+    {
+      "contentHash": "b3:5e444042f44906120dc024b1d67e7c2379732cd79e524c39ca817e36383aad09",
+      "interfaceHash": "b3:cd7db63c096d9173933e3b612d2c3f5de5162fdfb95491ed9bebccfd7f938c0c",
+      "parent": "b3:d08f736350c0a1688a6e8e01fbb47c95bdadb9c1ef5ba2aa8addc36771218a89",
+      "change": "behaviour",
+      "rationale": "Adopting in a fresh clone is the likeliest time for nothing to be installed, so init warns too.",
+      "deps": {
+        "01MAPVSSAR5XWJ7B0XDZCCZABD": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:df3dc5d2621a0bee2f105dcb96fb465156602ceb466dbc4cea60edcd9040c2b0"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
     }
   ],
   "docs": "The plan for people: what was detected, the config, and the backfill summary.",

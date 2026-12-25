@@ -57,6 +57,27 @@
           "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:c73f0fd290a16530dec83f2887caea7e6248ab9ac89999199c87c229802c5958",
+      "interfaceHash": "b3:d25ec707de9c4890893a1aa42a608cfdfcc9293f01466ad30ebe42eececd3b08",
+      "parent": "b3:6a26f2b8fd9cc491da0e12540bf47a3bf3a5a56e2b31c6b1e983f6ecec46432d",
+      "change": "interface",
+      "rationale": "Carries the missing packages from an adapter to the commands that record, absent when there are none so other adapters need not say.",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
     }
   ],
   "tests": [

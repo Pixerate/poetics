@@ -43,6 +43,11 @@ describe("planInit", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect(plan.backfill!.created.map(({ unit }) => unit.name).sort()).toEqual(["App", "a"]);
   });
 
+  it("warns when dependencies are not installed, as the units it writes would have the wrong types", async () => {
+    const root = await repo({ "package.json": JSON.stringify({ name: "app", type: "module", dependencies: { money: "1" } }), "src/a.ts": `import { Money } from "money";\nexport function pay() {\n  return Money();\n}\n` });
+    expect(formatInitPlan(await planInit(root))).toMatch(/\n! Not installed: money\. .* before recording$/);
+  });
+
   it("covers every workspace package of a monorepo, and Svelte by its dependency", async () => {
     const root = await repo({
       "package.json": JSON.stringify({ name: "mono", private: true }),

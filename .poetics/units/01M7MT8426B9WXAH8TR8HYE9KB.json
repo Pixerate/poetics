@@ -59,6 +59,28 @@
           "ref": "docs/decisions/0045-evidence-covers-code-with-no-unit.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7d95f9814e2eb8b7179015f4911d71d8fc372edc79eae0831b6bb2ccf7c0bef9",
+      "interfaceHash": "b3:55f84094fc7500854cbda082a87f7bafca5fbccbed90f9f90349da5b0765ae8c",
+      "parent": "b3:87f25c69a5aed5bc2941186151341790876d3e8dfb83078f60c493dcd2599343",
+      "change": "behaviour",
+      "rationale": "Passes on the missing packages each adapter names.",
+      "deps": {
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:b9c4bda645625c6cfca8d35a071673e2840283473b5dab9c2913b6366922417d",
+        "01M7MT8426J4ZEENEG30CAKKKQ": "b3:c73f0fd290a16530dec83f2887caea7e6248ab9ac89999199c87c229802c5958"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
     }
   ],
   "docs": "Indexes `files` with the adapters that read them, and lists the files an adapter could not read. Files no adapter reads are left out.",

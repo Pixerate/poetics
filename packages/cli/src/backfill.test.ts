@@ -149,6 +149,15 @@ describe("planBackfill", { timeout: GIT_TIMEOUT_MS }, () => {
     expect((await planBackfill(root, CONFIG)).created).toEqual([]);
   });
 
+  it("warns when a package the code uses is not installed", async () => {
+    const root = await adopted();
+    await write(root, "package.json", JSON.stringify({ type: "module", dependencies: { money: "1" } }));
+    await write(root, "src/pay.ts", "import { Money } from 'money';\nexport function pay() {\n  return Money();\n}\n");
+    const plan = await planBackfill(root, CONFIG);
+    expect(plan.notInstalled).toEqual(["money"]);
+    expect(formatBackfillPlan(plan)).toContain("! Not installed: money.");
+  });
+
   it("lists tests in a test folder that use a recorded unit and are not linked to it", async () => {
     const root = await adopted();
     await applyIndex(root, await planIndex(root, CONFIG, { rationale: "Recorded by hand" }), { kind: "human" });

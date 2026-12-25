@@ -1,0 +1,31 @@
+{
+  "uid": "01MAPVSSAQXAMMXXFM7FMXRF6E",
+  "kind": "function",
+  "framework": "none",
+  "name": "missingPackages",
+  "location": {
+    "file": "packages/adapter-typescript/src/workspace.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:11ebb3af8dd52b9cdb14c3e397a6100e99379db424f97ac0471ec7bb41db5671",
+      "interfaceHash": "b3:1d3721adffdd0e63bb7983926551411397979ea5cb88b456272cd80442a9086e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "An import can resolve to nothing for good reasons, such as an alias or a virtual module, so only a package that package.json lists and node_modules lacks is reported.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Tells which package an import that resolved to nothing should have come\nfrom: one that a package.json above the file lists and no node_modules above\nit holds. An alias or a bundler's virtual module is listed nowhere, so it is\nnever one.",
+  "docsAgainst": "b3:11ebb3af8dd52b9cdb14c3e397a6100e99379db424f97ac0471ec7bb41db5671"
+}
