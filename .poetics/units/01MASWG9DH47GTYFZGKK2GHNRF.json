@@ -1,0 +1,31 @@
+{
+  "uid": "01MASWG9DH47GTYFZGKK2GHNRF",
+  "kind": "type",
+  "framework": "none",
+  "name": "FoundLanguage",
+  "location": {
+    "file": "packages/cli/src/init.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:139575040f0f7660e6604ad6a42e599482ac17a276fba594b8d4927f46973c6b",
+      "interfaceHash": "b3:5317224868113c295a169a6d63002db361f8d8b5f8a044e910ee76bc6a4a700e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Say what init found in each language that has an adapter, where it used to know Swift alone",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0057-the-rust-adapter-ships-through-npm.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Code that `poetics init` found in a language with an adapter of its own, such as Swift or Rust.",
+  "docsAgainst": "b3:139575040f0f7660e6604ad6a42e599482ac17a276fba594b8d4927f46973c6b"
+}

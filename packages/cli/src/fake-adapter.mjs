@@ -1,7 +1,7 @@
 // A stand-in out-of-process adapter for tests (ADR 0025). Its first argument is
 // the mode: `echo` reads each file (its text when given, else from disk) and
 // makes a unit of every `func name() {` block, with `calls` edges to other
-// functions it calls by name; `replay <file>` writes that response verbatim;
+// functions it calls by name, and answers as the adapter its second argument names, or `swift`; `replay <file>` writes that response verbatim;
 // the rest misbehave in one way each, so the runner's checks can be tested.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -21,7 +21,7 @@ else if (mode === "sleep") setTimeout(() => out({}), 10_000);
 else if (mode === "bad-shape") out({ protocol: 1, adapter: { name: "swift", version: "0", rules: 1 }, files: [{ path: request.files[0].path }] });
 else if (mode === "unrequested") out({ protocol: 1, adapter: { name: "swift", version: "0", rules: 1 }, files: [{ path: "elsewhere.swift", units: [] }] });
 else {
-  const name = mode === "wrong-name" ? "kotlin" : "swift";
+  const name = mode === "wrong-name" ? "kotlin" : (arg ?? "swift");
   const files = request.files.map(({ path, text }) => {
     const source = text ?? readFileSync(join(request.root, path), "utf8");
     if (source.includes("#unreadable")) return { path, error: "could not parse" };

@@ -52,6 +52,29 @@
           "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:67d90013286967671321dfc72d3341d0e43f6f7834eaffb2d06614acae841e98",
+      "interfaceHash": "b3:783e2e7f350f99dc1087ad7091cdc0289c5a326eabcce774e4900a59674faf82",
+      "parent": "b3:cc13bd7144e4124c9a424a9bbd41772e6bae9e9d28575f15861260305ccb5793",
+      "change": "interface",
+      "rationale": "Hold every language found, as a repository can have both Swift and Rust; `swift` held one",
+      "deps": {
+        "01M6KA0K7605CEA11BACFR4NG7": "b3:f639b12cca08bce3f63c84c4e82791430e194d6e5de68bccf0348bf9e0b79b10",
+        "01MASWG9DH47GTYFZGKK2GHNRF": "b3:139575040f0f7660e6604ad6a42e599482ac17a276fba594b8d4927f46973c6b",
+        "01M6M2KNYNEBYKYNMJHPB59MVE": "b3:f60cecf1b7f718bca647cad17640315720dd3bf2450c9056ebb2800c90f7d17d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0057-the-rust-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "tests": [
