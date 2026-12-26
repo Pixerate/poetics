@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.38.1
+
+### Patch Changes
+
+- [#206](https://github.com/Pixerate/poetics/pull/206) [`c616ed3`](https://github.com/Pixerate/poetics/commit/c616ed3ac29c130b2c6de8d27559ceab90d6021a) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics init` recommends installing the Swift adapter as an optional dependency, as any other kind makes `npm install` fail on Windows. `poetics test` asks for a missing `test.command` when a shared file changed and other code needs it, instead of running only an adapter's tests.
+
 ## 0.38.0
 
 ### Minor Changes
