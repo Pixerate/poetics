@@ -290,3 +290,70 @@ describe.skipIf(!hasSwiftAdapter)("runGate with the Swift adapter (ADR 0026)", (
     for (const kind of ["rename", "move-unit"] as const) expect(result.byKind[kind]!.kept).toBeGreaterThan(result.byKind[kind]!.refactors);
   }, GATE_TIMEOUT_MS);
 });
+
+const hasRustAdapter = (() => {
+  try {
+    execFileSync("poetics-rust", ["--version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+/** A Rust corpus: a trait and its implementations across files, methods, and functions, each of its own shape. */
+async function rustCorpus(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "poetics-gate-rust-"));
+  const shapes = [
+    (v: string) => `let ${v} = [input, input + 1].iter().sum::<u64>();`,
+    (v: string) => `if input > 10 { println!("${v} {}", input); }`,
+    (v: string) => `let mut ${v} = 0;\n    for i in 0..input { ${v} += i; }`,
+    (v: string) => `let ${v} = (input, input.to_string());`,
+    () => `if input == 7 { return 1; }`,
+    (v: string) => `let ${v}: Vec<u64> = vec![input];`,
+    (v: string) => `while input % 3 != 0 { println!("${v}"); break; }`,
+    (v: string) => `let ${v} = if input > 0 { input.max(4) } else { input.min(9) };`,
+    (v: string) => `match input { 1 => println!("${v}"), _ => {} }`,
+    (v: string) => `let ${v} = format!("{}-{}", input, input * 7);`,
+    (v: string) => `let ${v} = (0..input).map(|n| n * n).fold(0, |a, b| a + b);`,
+  ];
+  let made = 0;
+  const statements = (name: string) => {
+    const start = made++;
+    return Array.from({ length: 6 }, (_, i) => shapes[(start * 5 + i * 7) % shapes.length]!(`${name.slice(-5)}${i}`)).join("\n    ");
+  };
+  const fn = (name: string, head = "input: u64") => `fn ${name}(${head}) -> u64 {\n    ${statements(name)}\n    input\n}\n`;
+  const files: Record<string, string> = {
+    "src/lib.rs": `mod alpha;\nmod echo;\nmod kilo;\n\npub trait Measure {\n    fn measured(&self, input: u64) -> u64;\n}\n\n${fn("standalone_delta")}\n${fn("standalone_golf")}`,
+    "src/alpha.rs": `use crate::Measure;\n\npub struct AlphaModel;\n\nimpl AlphaModel {\n${fn("compute_alpha")}\n${fn("compute_bravo")}\n${fn("compute_charlie")}}\n\nimpl Default for AlphaModel {\n    fn default() -> Self {\n        AlphaModel\n    }\n}\n\nimpl Measure for AlphaModel {\n${fn("measured", "&self, input: u64")}}\n\n${fn("standalone_hotel")}`,
+    "src/echo.rs": `use crate::Measure;\n\npub struct EchoStore(u64);\n\nimpl EchoStore {\n${fn("compute_echo")}\n${fn("compute_foxtrot")}}\n\nimpl Measure for EchoStore {\n${fn("measured", "&self, input: u64")}}\n\n${fn("standalone_india")}\n${fn("standalone_juliet")}`,
+    "src/kilo.rs": `pub struct KiloMath;\n\nimpl KiloMath {\n${["compute_kilo", "compute_lima", "compute_mike", "compute_november"].map((name) => fn(name)).join("\n")}}\n`,
+  };
+  for (const [file, text] of Object.entries(files)) {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await writeFile(join(root, file), text);
+  }
+  return root;
+}
+
+const RUST_ENTRY: CorpusEntry = {
+  name: "rust",
+  kind: "rust",
+  repo: "example/rust",
+  commit: "0".repeat(40),
+  include: ["src/**/*.rs"],
+  exclude: [],
+  adapters: [{ name: "rust", command: ["poetics-rust"], include: ["**/*.rs"] }],
+};
+
+// The Rust adapter is its own repository too (poetics-rust); this runs where its binary is on PATH.
+describe.skipIf(!hasRustAdapter)("runGate with the Rust adapter (ADR 0055)", () => {
+  it("edits Rust as text and keeps every uid, of types, their methods and traits' implementations", async () => {
+    const result = await runGate(RUST_ENTRY, await rustCorpus(), { rounds: 2, seed: 7 });
+    expect(result.adapters).toEqual(["rust"]);
+    expect(result.unitKinds).toEqual({ function: 17, type: 4 });
+    for (const kind of ["rename", "move-file", "move-unit", "rename-edit", "split", "merge"] as const) expect(result.byKind[kind]!.refactors).toBeGreaterThan(0);
+    expect(result.failures).toEqual([]);
+    expect(result.spuriousCreated).toBe(0);
+    expect(result.byKind.rename!.kept).toBeGreaterThan(result.byKind.rename!.refactors);
+  }, GATE_TIMEOUT_MS);
+});

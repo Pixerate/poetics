@@ -1,0 +1,41 @@
+{
+  "uid": "01MASRJCXH1XBDH8VSRZP5HY0V",
+  "kind": "function",
+  "framework": "none",
+  "name": "mergeRustBodies",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:146a56b19aa66647e19f3a19c0f700e9a4b1c2b769fccbd694435ae2b71b6db4",
+      "interfaceHash": "b3:cdc3c2eed611a5c6207cf704104dfab24f416ad5a1aa7f0b5d58875c525e3721",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Join two bodies, ending a last expression that has no semicolon so the statements after it still parse",
+      "deps": {
+        "01MASRJCXH1NGADFXQF068SBZP": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97",
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Moves `second`'s statements to the end of `first`'s body and deletes `second`'s lines.",
+  "docsAgainst": "b3:146a56b19aa66647e19f3a19c0f700e9a4b1c2b769fccbd694435ae2b71b6db4",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

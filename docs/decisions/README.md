@@ -62,5 +62,6 @@ new record here.
 | [0053](0053-swift-tests-are-linked-through-the-adapter.md) | Swift tests are linked by reading them with the code | Accepted |
 | [0054](0054-an-adapter-can-name-its-test-command.md) | An adapter can name the command that runs its language's tests | Accepted |
 | [0055](0055-rust-units-include-private-code.md) | Rust units are every function, type and trait, private ones too | Accepted |
+| [0056](0056-rust-methods-follow-their-type-and-trait.md) | A Rust method follows its type and its trait when either is renamed | Accepted |
 
 New records copy [`template.md`](template.md).

@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-25",
+  "date": "2026-12-26",
   "rounds": 10,
   "seed": 26,
   "results": [
@@ -55,7 +55,7 @@
         },
         "move-file": {
           "refactors": 10,
-          "kept": 18,
+          "kept": 16,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -78,20 +78,20 @@
           "skipped": 0
         },
         "split": {
-          "refactors": 9,
-          "kept": 18,
-          "lost": 0,
-          "misplaced": 0,
-          "queued": 0,
-          "skipped": 1
-        },
-        "merge": {
           "refactors": 8,
           "kept": 16,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
           "skipped": 2
+        },
+        "merge": {
+          "refactors": 9,
+          "kept": 18,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 1
         },
         "wrap": {
           "refactors": 10,
@@ -104,33 +104,33 @@
       },
       "byUnitKind": {
         "component": {
-          "kept": 66,
-          "touched": 66
+          "kept": 65,
+          "touched": 65
         },
         "function": {
-          "kept": 25,
-          "touched": 25
+          "kept": 23,
+          "touched": 23
         },
         "hook": {
-          "kept": 1,
-          "touched": 1
+          "kept": 2,
+          "touched": 2
         }
       },
       "spuriousCreated": 0,
       "spurious": [],
       "timings": {
-        "seedMs": 705,
+        "seedMs": 1239,
         "indexMs": [
-          356,
-          326,
-          396,
-          346,
-          355,
-          543,
-          606,
-          675,
-          713,
-          398
+          575,
+          518,
+          698,
+          536,
+          611,
+          448,
+          564,
+          485,
+          658,
+          538
         ]
       },
       "failures": []
@@ -183,19 +183,19 @@
         },
         "move-file": {
           "refactors": 10,
-          "kept": 23,
+          "kept": 19,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
           "skipped": 0
         },
         "move-unit": {
-          "refactors": 5,
-          "kept": 5,
+          "refactors": 9,
+          "kept": 9,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
-          "skipped": 5
+          "skipped": 1
         },
         "rename-edit": {
           "refactors": 10,
@@ -232,33 +232,33 @@
       },
       "byUnitKind": {
         "function": {
-          "kept": 77,
-          "touched": 77
+          "kept": 75,
+          "touched": 75
         },
         "component": {
-          "kept": 19,
-          "touched": 19
+          "kept": 20,
+          "touched": 20
         },
         "hook": {
-          "kept": 2,
-          "touched": 2
+          "kept": 3,
+          "touched": 3
         }
       },
       "spuriousCreated": 0,
       "spurious": [],
       "timings": {
-        "seedMs": 12452,
+        "seedMs": 20395,
         "indexMs": [
-          1113,
-          1205,
-          1082,
-          1600,
-          1366,
-          1056,
-          1049,
-          1021,
-          1059,
-          1076
+          2230,
+          2750,
+          3612,
+          3158,
+          2874,
+          2152,
+          2030,
+          1963,
+          2323,
+          2237
         ]
       },
       "failures": []
@@ -315,7 +315,7 @@
         },
         "move-file": {
           "refactors": 10,
-          "kept": 14,
+          "kept": 11,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -338,12 +338,12 @@
           "skipped": 1
         },
         "split": {
-          "refactors": 8,
-          "kept": 16,
+          "refactors": 9,
+          "kept": 18,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
-          "skipped": 2
+          "skipped": 1
         },
         "merge": {
           "refactors": 8,
@@ -372,8 +372,8 @@
       },
       "byUnitKind": {
         "function": {
-          "kept": 52,
-          "touched": 52
+          "kept": 51,
+          "touched": 51
         },
         "hook": {
           "kept": 21,
@@ -391,18 +391,18 @@
       "spuriousCreated": 0,
       "spurious": [],
       "timings": {
-        "seedMs": 609,
+        "seedMs": 1053,
         "indexMs": [
-          474,
-          436,
-          401,
-          397,
-          408,
-          443,
-          451,
-          430,
-          405,
-          326
+          854,
+          908,
+          801,
+          851,
+          668,
+          796,
+          619,
+          795,
+          725,
+          796
         ]
       },
       "failures": []
@@ -439,10 +439,10 @@
         "indexed": 367,
         "notIndexed": 0
       },
-      "units": 1749,
+      "units": 1572,
       "unitKinds": {
         "component": 168,
-        "function": 1148,
+        "function": 971,
         "type": 420,
         "context": 13
       },
@@ -450,7 +450,7 @@
       "byKind": {
         "rename": {
           "refactors": 10,
-          "kept": 33,
+          "kept": 54,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -458,7 +458,7 @@
         },
         "move-file": {
           "refactors": 10,
-          "kept": 31,
+          "kept": 36,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -466,7 +466,7 @@
         },
         "move-unit": {
           "refactors": 10,
-          "kept": 23,
+          "kept": 29,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -499,33 +499,33 @@
       },
       "byUnitKind": {
         "type": {
-          "kept": 18,
-          "touched": 18
+          "kept": 26,
+          "touched": 26
         },
         "function": {
-          "kept": 103,
-          "touched": 103
+          "kept": 134,
+          "touched": 134
         },
         "component": {
-          "kept": 14,
-          "touched": 14
+          "kept": 7,
+          "touched": 7
         }
       },
       "spuriousCreated": 0,
       "spurious": [],
       "timings": {
-        "seedMs": 3576,
+        "seedMs": 2696,
         "indexMs": [
-          2239,
-          2319,
-          2200,
-          2131,
-          2247,
-          4241,
-          2351,
-          2268,
-          2284,
-          2383
+          2219,
+          4702,
+          2189,
+          2748,
+          2286,
+          3196,
+          2540,
+          2579,
+          4637,
+          2950
         ]
       },
       "failures": []
@@ -559,16 +559,16 @@
         "indexed": 44,
         "notIndexed": 0
       },
-      "units": 1072,
+      "units": 1093,
       "unitKinds": {
         "type": 204,
-        "function": 868
+        "function": 889
       },
       "rounds": 10,
       "byKind": {
         "rename": {
           "refactors": 10,
-          "kept": 55,
+          "kept": 48,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -576,7 +576,7 @@
         },
         "move-file": {
           "refactors": 10,
-          "kept": 150,
+          "kept": 198,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -584,7 +584,7 @@
         },
         "move-unit": {
           "refactors": 10,
-          "kept": 77,
+          "kept": 23,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
@@ -599,12 +599,12 @@
           "skipped": 0
         },
         "split": {
-          "refactors": 9,
-          "kept": 18,
+          "refactors": 4,
+          "kept": 8,
           "lost": 0,
           "misplaced": 0,
           "queued": 0,
-          "skipped": 1
+          "skipped": 6
         },
         "merge": {
           "refactors": 10,
@@ -617,29 +617,264 @@
       },
       "byUnitKind": {
         "function": {
-          "kept": 268,
-          "touched": 268
+          "kept": 240,
+          "touched": 240
         },
         "type": {
-          "kept": 62,
-          "touched": 62
+          "kept": 67,
+          "touched": 67
         }
       },
       "spuriousCreated": 0,
       "spurious": [],
       "timings": {
-        "seedMs": 1744,
+        "seedMs": 1281,
         "indexMs": [
-          1316,
-          1177,
-          1266,
-          1509,
+          1323,
           1299,
-          1740,
-          1148,
-          1839,
-          1407,
-          1438
+          1207,
+          1395,
+          1229,
+          1470,
+          1451,
+          1259,
+          1693,
+          1513
+        ]
+      },
+      "failures": []
+    },
+    {
+      "corpus": {
+        "name": "ripgrep",
+        "kind": "rust",
+        "repo": "BurntSushi/ripgrep",
+        "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
+        "adapters": [
+          {
+            "name": "rust",
+            "command": [
+              "poetics-rust"
+            ],
+            "include": [
+              "**/*.rs"
+            ]
+          }
+        ],
+        "include": [
+          "crates/**/*.rs"
+        ],
+        "exclude": [
+          "**/tests/**",
+          "**/examples/**",
+          "**/benches/**"
+        ]
+      },
+      "adapters": [
+        "rust"
+      ],
+      "files": {
+        "indexed": 81,
+        "notIndexed": 0
+      },
+      "units": 2604,
+      "unitKinds": {
+        "function": 2235,
+        "type": 369
+      },
+      "rounds": 10,
+      "byKind": {
+        "rename": {
+          "refactors": 10,
+          "kept": 378,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "move-file": {
+          "refactors": 10,
+          "kept": 256,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "move-unit": {
+          "refactors": 10,
+          "kept": 51,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "rename-edit": {
+          "refactors": 10,
+          "kept": 10,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "split": {
+          "refactors": 10,
+          "kept": 20,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "merge": {
+          "refactors": 10,
+          "kept": 20,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        }
+      },
+      "byUnitKind": {
+        "function": {
+          "kept": 689,
+          "touched": 689
+        },
+        "type": {
+          "kept": 46,
+          "touched": 46
+        }
+      },
+      "spuriousCreated": 0,
+      "spurious": [],
+      "timings": {
+        "seedMs": 1873,
+        "indexMs": [
+          2266,
+          2509,
+          1506,
+          1844,
+          2101,
+          1772,
+          2235,
+          1749,
+          1601,
+          2491
+        ]
+      },
+      "failures": []
+    },
+    {
+      "corpus": {
+        "name": "axum",
+        "kind": "rust",
+        "repo": "tokio-rs/axum",
+        "commit": "de3d9b5265bcf389a9e3a2763fec1b3768c56bc1",
+        "adapters": [
+          {
+            "name": "rust",
+            "command": [
+              "poetics-rust"
+            ],
+            "include": [
+              "**/*.rs"
+            ]
+          }
+        ],
+        "include": [
+          "*/src/**/*.rs"
+        ],
+        "exclude": [
+          "examples/**",
+          "**/tests/**"
+        ]
+      },
+      "adapters": [
+        "rust"
+      ],
+      "files": {
+        "indexed": 117,
+        "notIndexed": 0
+      },
+      "units": 1275,
+      "unitKinds": {
+        "function": 974,
+        "type": 301
+      },
+      "rounds": 10,
+      "byKind": {
+        "rename": {
+          "refactors": 10,
+          "kept": 17,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "move-file": {
+          "refactors": 10,
+          "kept": 84,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "move-unit": {
+          "refactors": 10,
+          "kept": 26,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "rename-edit": {
+          "refactors": 10,
+          "kept": 10,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "split": {
+          "refactors": 10,
+          "kept": 20,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        },
+        "merge": {
+          "refactors": 10,
+          "kept": 20,
+          "lost": 0,
+          "misplaced": 0,
+          "queued": 0,
+          "skipped": 0
+        }
+      },
+      "byUnitKind": {
+        "function": {
+          "kept": 143,
+          "touched": 143
+        },
+        "type": {
+          "kept": 34,
+          "touched": 34
+        }
+      },
+      "spuriousCreated": 0,
+      "spurious": [],
+      "timings": {
+        "seedMs": 1094,
+        "indexMs": [
+          789,
+          999,
+          858,
+          1004,
+          1009,
+          919,
+          944,
+          871,
+          848,
+          856
         ]
       },
       "failures": []

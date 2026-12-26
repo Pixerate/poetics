@@ -248,6 +248,89 @@ describe("matchIdentities", () => {
       expect(result.created).toEqual([]);
     });
 
+    it("keeps a renamed Rust type's methods, its traits' too, by their names without the type (ADR 0056)", () => {
+      const result = matchIdentities(
+        [
+          tracked("T", type("a.rs#imp::Code", "type")),
+          trackedMember("M1", "a.rs#imp::Code::get", "{}", "T"),
+          trackedMember("M2", "a.rs#imp::Code::set", "{}", "T"),
+          trackedMember("M3", "a.rs#imp::<Code as From<u8>>::from", "Code(u8)", "T"),
+          trackedMember("M4", "a.rs#imp::<Code as From<Codes>>::from", "Code(Codes)", "T"),
+        ],
+        [
+          type("a.rs#imp::CodeGate", "type"),
+          member("a.rs#imp::CodeGate::set", "{}", "a.rs#imp::CodeGate"),
+          member("a.rs#imp::CodeGate::get", "{}", "a.rs#imp::CodeGate"),
+          member("a.rs#imp::<CodeGate as From<Codes>>::from", "CodeGate(Codes)", "a.rs#imp::CodeGate"),
+          member("a.rs#imp::<CodeGate as From<u8>>::from", "CodeGate(u8)", "a.rs#imp::CodeGate"),
+        ],
+      );
+      expect(result.matched.map((m) => [m.uid, m.key]).sort()).toEqual([
+        ["M1", "a.rs#imp::CodeGate::get"],
+        ["M2", "a.rs#imp::CodeGate::set"],
+        ["M3", "a.rs#imp::<CodeGate as From<u8>>::from"],
+        ["M4", "a.rs#imp::<CodeGate as From<Codes>>::from"],
+        ["T", "a.rs#imp::CodeGate"],
+      ]);
+      expect([result.created, result.removed, result.queued]).toEqual([[], [], []]);
+    });
+
+    it("keeps the methods that implement a renamed Rust trait, whose own types stayed", () => {
+      const result = matchIdentities(
+        [tracked("T", type("shape.rs#Shape", "trait")), tracked("M1", code("a.rs#<Canvas as Shape>::draw", "Shape", ["m"])), tracked("M2", code("a.rs#<Path as Shape>::draw", "Shape", ["m"]))],
+        [type("shape.rs#Figure", "trait"), code("a.rs#<Path as Figure>::draw", "Figure", ["m"]), code("a.rs#<Canvas as Figure>::draw", "Figure", ["m"])],
+      );
+      expect(result.matched.map((m) => [m.uid, m.key, m.via])).toEqual([
+        ["T", "shape.rs#Figure", "content"],
+        ["M1", "a.rs#<Canvas as Figure>::draw", "owner"],
+        ["M2", "a.rs#<Path as Figure>::draw", "owner"],
+      ]);
+      expect([result.created, result.removed, result.queued]).toEqual([[], [], []]);
+    });
+
+    it("keeps the implementations of a trait's renamed method, though they are all alike", () => {
+      const method = (type: string, name: string, body: string, shape = ["m"]) => code(`a.rs#<${type} as Flag>::${name}`, body, shape);
+      const result = matchIdentities(
+        [
+          ...["A", "B", "C"].map((type) => tracked(`${type}1`, method(type, "short", "None"))),
+          tracked("A2", method("A", "long", "Some(1)")),
+          tracked("D1", method("D", "short", "self.0.short()", ["m", "n", "o"])),
+        ],
+        [
+          ...["C", "B", "A"].map((type) => method(type, "brief", "None")),
+          method("A", "full", "Some(1)"),
+          method("D", "brief", "self.0.brief()", ["m", "n", "p"]),
+        ],
+      );
+      expect(result.matched.map((m) => [m.uid, m.key]).sort()).toEqual([
+        ["A1", "a.rs#<A as Flag>::brief"],
+        ["A2", "a.rs#<A as Flag>::full"],
+        ["B1", "a.rs#<B as Flag>::brief"],
+        ["C1", "a.rs#<C as Flag>::brief"],
+        ["D1", "a.rs#<D as Flag>::brief"],
+      ]);
+      expect([result.created, result.removed, result.queued]).toEqual([[], [], []]);
+    });
+
+    it("does not pair one implementation's methods when their code or their number leaves a choice", () => {
+      const result = matchIdentities(
+        [tracked("1", code("a.rs#<A as Flag>::a", "None", ["x"])), tracked("2", code("a.rs#<A as Flag>::b", "None", ["x"])), tracked("3", code("b.rs#<B as Flag>::a", "1", ["y"]))],
+        [code("a.rs#<A as Flag>::c", "None", ["x"]), code("a.rs#<A as Flag>::d", "None", ["x"]), code("b.rs#<B as Flag>::c", "2", ["z"])],
+      );
+      expect(result.matched).toEqual([]);
+      expect(result.queued.map((entry) => entry.uids)).toEqual([["1", "2"]]);
+      expect(result.removed.map((unit) => unit.uid)).toEqual(["3"]);
+    });
+
+    it("does not pair methods of another trait, or under a name the trait's rename does not give", () => {
+      const result = matchIdentities(
+        [tracked("T", type("shape.rs#Shape", "trait")), tracked("M1", code("a.rs#<Canvas as Shapes>::draw", "1", ["a"])), tracked("M2", code("a.rs#<Path as Shape>::draw", "2", ["b"]))],
+        [type("shape.rs#Figure", "trait"), code("a.rs#<Canvas as Figure>::draw", "3", ["c"]), code("a.rs#<Path as Figure>::paint", "4", ["d"])],
+      );
+      expect(result.matched.map((m) => m.uid)).toEqual(["T"]);
+      expect([result.created.length, result.removed.length]).toEqual([2, 2]);
+    });
+
     it("matches members whose names do not include their owner's, as a component's script functions", () => {
       const component = (ref: string) => code(ref, "component", SHAPE, "component");
       const result = matchIdentities(

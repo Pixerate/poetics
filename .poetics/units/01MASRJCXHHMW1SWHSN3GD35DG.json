@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXHHMW1SWHSN3GD35DG",
+  "kind": "function",
+  "framework": "none",
+  "name": "insertRustStatement",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:a6e166302b729b103aa39f54557a7cfeb29de985e8f510a44326ce102b2cd36f",
+      "interfaceHash": "b3:1c34e5140a893c99a4f1dfc9b222768109e1d1ac56c97043908254b4f5c19214",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Make rename-edit's edit under the body's #![…] attributes, which must stay first",
+      "deps": {
+        "01MASRJCXH1NGADFXQF068SBZP": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Inserts a statement above the first one of the body, which must have one.",
+  "docsAgainst": "b3:a6e166302b729b103aa39f54557a7cfeb29de985e8f510a44326ce102b2cd36f",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

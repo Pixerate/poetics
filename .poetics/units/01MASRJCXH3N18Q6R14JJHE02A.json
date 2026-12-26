@@ -1,0 +1,41 @@
+{
+  "uid": "01MASRJCXH3N18Q6R14JJHE02A",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustForwards",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f8ffff65b0894d0043db19fede13c688cf894c8bd406d47f9cb186ae269d5cae",
+      "interfaceHash": "b3:7f4142cdf47cde57b82f5ba13ad7ab64bf4f12e1aef9522cd7117d945809c3d1",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Skip a method that calls another type's method of its own name, which a rename by text would change too",
+      "deps": {
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d",
+        "01M7TZQEATB85PWYR31A15D0Q6": "b3:76d4e9a21d107bdd32cac467540ebcb920fa14305a1a99cc6236b01934746f33"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether lines `startLine`–`endLine` use `base` on something other than `self`: `self.inner.draw()` inside `draw`.",
+  "docsAgainst": "b3:f8ffff65b0894d0043db19fede13c688cf894c8bd406d47f9cb186ae269d5cae",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

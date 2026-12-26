@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXHVNP0XAW48YRDXK1Y",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustLines",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:03a03ca18765c010e484cd693c6e898dc4980f6dd3bc626e778c3bf616eb2429",
+      "interfaceHash": "b3:fcfa99faff340e7945ae60e5dadde7cb62ffd07ddd8c2e3cc84b02c32e492300",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Take a declaration's attributes and docs along when it moves or is deleted",
+      "deps": {
+        "01M7TZQEATB85PWYR31A15D0Q6": "b3:76d4e9a21d107bdd32cac467540ebcb920fa14305a1a99cc6236b01934746f33"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The whole lines `startLine`–`endLine`, with the attributes and doc comments directly above them.",
+  "docsAgainst": "b3:03a03ca18765c010e484cd693c6e898dc4980f6dd3bc626e778c3bf616eb2429",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

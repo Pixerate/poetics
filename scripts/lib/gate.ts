@@ -14,6 +14,8 @@ import type { Unit } from "@poetics/core";
 import { adaptersFor, applyIndex, detectIn, planIndex, pluginsFor, readTextsWith, unitHashes } from "@poetics/cli";
 import { appendVersion, createUnit, filesInScope, parseUnit, readUnitFiles, relocateUnit, storePaths } from "@poetics/store";
 import type { AdapterEntry, PoeticsConfig } from "@poetics/store";
+import { blankRust, insertRustStatement, mergeRustBodies, renameRust, rustBaseName, rustBody, rustContainer, rustDeclarations, rustForeign, rustForwards, rustImplementations, rustIsConditional, rustLines, rustTrait, splitRustBody } from "./gate-rust.ts";
+import type { RustBody } from "./gate-rust.ts";
 import { braceDepthAt, declarationLines, ifDepthAt, insertStatement, mergeBodies, renameSwift, splitBody, swiftBaseName, swiftBody, swiftContainer, swiftDeclarations, swiftForwards, swiftLabels } from "./gate-swift.ts";
 import type { SwiftBody } from "./gate-swift.ts";
 import { textOnlyWords } from "./gate-typescript.ts";
@@ -21,7 +23,7 @@ import { textOnlyWords } from "./gate-typescript.ts";
 /** A gate corpus repository: name, kind, repo, pinned commit, scope globs and the adapters its config lists. */
 export interface CorpusEntry {
   name: string;
-  kind: "react" | "svelte" | "mixed" | "swift";
+  kind: "react" | "svelte" | "mixed" | "swift" | "rust";
   repo: string;
   commit: string;
   include: string[];
@@ -253,6 +255,7 @@ async function refactor(
   const units = (await liveUnits(root)).filter((unit) => !used.has(unit.uid) && unit.kind !== "type");
   // A corpus with Swift is measured on its Swift, edited as text: the adapter that reads it reports lines, not syntax.
   if ((await liveUnits(root)).some((unit) => isSwift(unit.location.file))) return swiftRefactor(kind, root, config, expected, used, random);
+  if ((await liveUnits(root)).some((unit) => isRust(unit.location.file))) return rustRefactor(kind, root, config, expected, used, random);
   // A .svelte file's units are found in the TypeScript svelte2tsx makes of it, so edits by their declarations' offsets
   // would land in the wrong place; only renames, moves and file renames touch them. A component is named after its
   // file, so it is renamed by renaming the file, not its identifier.
@@ -590,6 +593,190 @@ async function swiftRefactor(
   return undefined;
 }
 
+/** A Rust unit as the adapter reads it now, with its body when it is a function with one. */
+interface RustFound {
+  name: string;
+  startLine: number;
+  endLine: number;
+  fingerprint: number;
+  text: string;
+  body: RustBody | undefined;
+}
+
+/** Every unit the adapter finds in `text`, by name. Empty when it cannot parse it. */
+function rustUnits(root: string, config: PoeticsConfig, path: string, text: string): Map<string, RustFound> {
+  const units = readTextsWith(adaptersFor(root, config), [{ path, text }]).get(path) ?? [];
+  return new Map(
+    units.map(({ name, startLine, endLine, fingerprint }) => [name, { name, startLine, endLine, fingerprint: fingerprint.length, text, body: rustBody(text, startLine, endLine) }]),
+  );
+}
+
+/**
+ * The Rust form of `refactor`. A name says what it is declared in (`<Canvas as Shape>::draw`), so renaming a type or a
+ * trait renames the methods of every `impl` that names it, in any file. A trait's method is renamed in the trait and
+ * in each implementation at once, as it has to be. A type moves with the `impl` blocks its file has for it.
+ */
+async function rustRefactor(
+  kind: RefactorKind,
+  root: string,
+  config: PoeticsConfig,
+  expected: Expected,
+  used: Set<string>,
+  random: () => number,
+): Promise<{ uids: string[]; created: string[]; sizes?: Map<string, string> } | undefined> {
+  const live = await liveUnits(root);
+  const all = live.filter((unit) => !used.has(unit.uid));
+  // A trait decides which methods its implementations have, so one of them cannot be split or merged alone.
+  const functions = all.filter((unit) => unit.kind === "function" && rustTrait(unit.name) === undefined);
+  const files = (await filesInScope(root, config)).parseable;
+  const read = (file: string) => readFile(join(root, file), "utf8");
+  const texts = await Promise.all(files.map(read));
+  const declared = rustDeclarations(texts);
+  const pick = <T>(items: T[]) => items[Math.floor(random() * items.length)];
+  const code = async (unit: Unit) => {
+    const text = await read(unit.location.file).catch(() => undefined);
+    return text === undefined ? undefined : rustUnits(root, config, unit.location.file, text).get(unit.name);
+  };
+  const withBody = (found: RustFound | undefined, min = 1): found is RustFound & { body: RustBody } =>
+    found?.body !== undefined && found.body.statements.length >= min && !rustIsConditional(found.text, found.startLine, found.endLine);
+  const describe = (found: RustFound) => `${found.body?.statements.length ?? 0} statement(s), ${found.fingerprint} fingerprint entries`;
+
+  if (kind === "rename" || kind === "rename-edit") {
+    const foreign = rustForeign(texts);
+    const functionsNamed = new Map<string, number>();
+    for (const text of texts) for (const match of blankRust(text).matchAll(/\bfn\s+(\w+)/g)) functionsNamed.set(match[1]!, (functionsNamed.get(match[1]!) ?? 0) + 1);
+    const byBase = new Map<string, Unit[]>();
+    for (const unit of live) byBase.set(rustBaseName(unit.name), [...(byBase.get(rustBaseName(unit.name)) ?? []), unit]);
+    const traits = new Set(live.filter((unit) => unit.kind === "type").map((unit) => rustBaseName(unit.name)));
+    // One trait's method, declared by nothing but the trait and its implementations.
+    const isTraitMethod = (base: string) => {
+      const of = new Set((byBase.get(base) ?? []).map((unit) => rustTrait(unit.name) ?? rustBaseName(rustContainer(unit.name).slice(0, -2))));
+      return of.size === 1 && traits.has([...of][0]!) && declared.get(base) === functionsNamed.get(base) && byBase.get(base)!.some((unit) => rustTrait(unit.name) !== undefined);
+    };
+    const candidates = (kind === "rename" ? all : functions).filter((unit) => {
+      const base = rustBaseName(unit.name);
+      // A method of a trait from elsewhere keeps its name.
+      const own = declared.get(base) === 1 && !(rustTrait(unit.name) !== undefined && !traits.has(rustTrait(unit.name)!));
+      return /^[A-Za-z_]\w{3,}$/.test(base) && !foreign.has(base) && !declared.has(`${base}Gate`) && (own || (kind === "rename" && isTraitMethod(base)));
+    });
+    for (let tries = 0; tries < 20 && candidates.length > 0; tries++) {
+      const unit = pick(candidates)!;
+      const found = await code(unit);
+      const base = rustBaseName(unit.name);
+      if (!found || (kind === "rename-edit" && !withBody(found))) continue;
+      if (declared.get(base) === 1 && rustForwards(found.text, found.startLine, found.endLine, base)) continue;
+      if (kind === "rename-edit") await writeText(root, unit.location.file, insertRustStatement(found.text, found.body!));
+      for (const file of files) {
+        const text = await read(file);
+        const renamed = renameRust(text, base, `${base}Gate`);
+        if (renamed !== text) await writeText(root, file, renamed);
+      }
+      const uids: string[] = [];
+      for (const other of live) {
+        const place = expected.has(other.uid) ? expected.get(other.uid) : { file: other.location.file, name: other.name };
+        const name = place && renameRust(place.name, base, `${base}Gate`);
+        if (!place || name === place.name) continue;
+        use(used, other.uid);
+        expected.set(other.uid, { ...place, name: name! });
+        uids.push(other.uid);
+      }
+      return { uids, created: [], sizes: new Map([[unit.uid, describe(found)]]) };
+    }
+    return undefined;
+  }
+
+  if (kind === "move-file") {
+    const file = pick([...new Set(all.map((unit) => unit.location.file))].filter((file) => !file.includes("/gate-moved/")));
+    if (!file) return undefined;
+    const to = posix.join(posix.dirname(file), "gate-moved", posix.basename(file));
+    await mkdir(dirname(join(root, to)), { recursive: true });
+    git(root, "mv", file, to);
+    for (const unit of live.filter((u) => u.location.file === file)) {
+      use(used, unit.uid);
+      const want = expected.get(unit.uid);
+      if (want) expected.set(unit.uid, { ...want, file: to });
+    }
+    return { uids: all.filter((unit) => unit.location.file === file).map((unit) => unit.uid), created: [] };
+  }
+
+  if (kind === "move-unit") {
+    const topLevel = all.filter((unit) => rustContainer(unit.name) === "");
+    for (let tries = 0; tries < 30; tries++) {
+      const unit = pick(topLevel);
+      if (!unit) return undefined;
+      const file = unit.location.file;
+      const found = await code(unit);
+      const target = pick(files.filter((other) => other !== file));
+      if (!found || !target || rustIsConditional(found.text, found.startLine, found.endLine)) continue;
+      const parts = [found, ...(unit.kind === "type" ? rustImplementations(found.text, unit.name) : [])]
+        .map(({ startLine, endLine }) => rustLines(found.text, startLine, endLine))
+        .sort((a, b) => a.start - b.start);
+      if (braceDepthAt(blankRust(found.text), parts[0]!.start) !== 0) continue;
+      const into = await read(target);
+      let left = found.text;
+      for (const part of [...parts].reverse()) left = left.slice(0, part.start) + left.slice(part.end);
+      const added = `${into.trimEnd()}\n\n${parts.map((part) => found.text.slice(part.start, part.end).trimEnd()).join("\n\n")}\n`;
+      const [before, after, there, then] = [rustUnits(root, config, file, found.text), rustUnits(root, config, file, left), rustUnits(root, config, target, into), rustUnits(root, config, target, added)];
+      // Everything that left has to arrive, and as a unit of its own: not when the target has one of its name.
+      const moved = [...before.keys()].filter((name) => !after.has(name));
+      if (!moved.includes(unit.name) || moved.some((name) => there.has(name) || !then.has(name)) || then.size !== there.size + moved.length) continue;
+      await writeText(root, file, left);
+      await writeText(root, target, added);
+      const uids: string[] = [];
+      for (const other of live) {
+        const place = expected.get(other.uid);
+        if (place?.file !== file || !moved.includes(place.name)) continue;
+        use(used, other.uid);
+        expected.set(other.uid, { ...place, file: target });
+        uids.push(other.uid);
+      }
+      return { uids, created: [], sizes: new Map([[unit.uid, describe(found)]]) };
+    }
+    return undefined;
+  }
+
+  if (kind === "split") {
+    for (let tries = 0; tries < 30; tries++) {
+      const unit = pick(functions);
+      if (!unit) return undefined;
+      const found = await code(unit);
+      const base = rustBaseName(unit.name);
+      if (!withBody(found, 4) || declared.has(`${base}_rest`)) continue;
+      const split = splitRustBody(found.text, found.body, `${base}_rest`)!;
+      const name = `${rustContainer(unit.name)}${base}_rest`;
+      if (!rustUnits(root, config, unit.location.file, split).has(name)) continue;
+      await writeText(root, unit.location.file, split);
+      const part = await declareNew(root, config, unit.location.file, name, [{ kind: "split", uids: [unit.uid] }]);
+      await relocateUnit({ paths: storePaths(root), actor: human }, unit.uid, { file: unit.location.file, name: unit.name }, [{ kind: "split", uids: [part] }]);
+      use(used, unit.uid, part);
+      expected.set(part, { file: unit.location.file, name });
+      return { uids: [unit.uid, part], created: [part] };
+    }
+    return undefined;
+  }
+
+  if (kind !== "merge") return undefined;
+  const byScope = new Map<string, Unit[]>();
+  for (const unit of functions) {
+    const scope = `${unit.location.file}#${rustContainer(unit.name)}`;
+    byScope.set(scope, [...(byScope.get(scope) ?? []), unit]);
+  }
+  for (const inScope of [...byScope.values()].sort(() => random() - 0.5)) {
+    if (inScope.length < 2) continue;
+    const [first, second] = [...inScope].sort(() => random() - 0.5);
+    const [a, b] = [await code(first!), await code(second!)];
+    if (!withBody(a) || !withBody(b)) continue;
+    const merged = mergeRustBodies(a.text, a.body, b.body, rustLines(b.text, b.startLine, b.endLine));
+    if (!rustUnits(root, config, first!.location.file, merged).has(first!.name)) continue;
+    await writeText(root, first!.location.file, merged);
+    await declareMerge(root, first!, second!);
+    use(used, first!.uid, second!.uid);
+    expected.set(second!.uid, null);
+    return { uids: [first!.uid, second!.uid], created: [] };
+  }
+  return undefined;
+}
+
 /** Records a merge as the poetics-refactor skill says: lineage on the survivor, and the other unit removed. */
 async function declareMerge(root: string, first: Unit, second: Unit): Promise<void> {
   const ctx = { paths: storePaths(root), actor: human };
@@ -658,7 +845,7 @@ async function renameEverywhere(root: string, config: PoeticsConfig, from: strin
 async function declareNew(root: string, config: PoeticsConfig, file: string, name: string, lineage: Unit["lineage"]): Promise<string> {
   const hashes = (await unitHashes(root, config, file)).find((u) => u.name === name);
   if (!hashes) throw new Error(`No unit ${name} in ${file} after the refactor`);
-  const framework = isSwift(file) ? ((await findSwift(root, config, file, name))?.framework ?? "none") : ((await findUnit(root, config, file, name))?.unit.framework ?? "none");
+  const framework = isRust(file) ? "none" : isSwift(file) ? ((await findSwift(root, config, file, name))?.framework ?? "none") : ((await findUnit(root, config, file, name))?.unit.framework ?? "none");
   const uid = mintUid();
   await createUnit(
     { paths: storePaths(root), actor: human },
@@ -736,6 +923,10 @@ function sameFamily(a: string, b: string): boolean {
 
 function isSwift(file: string): boolean {
   return file.endsWith(".swift");
+}
+
+function isRust(file: string): boolean {
+  return file.endsWith(".rs");
 }
 
 function insertAt(text: string, at: number, insert: string): string {

@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXH9DA8T9SC9K9GZT84",
+  "kind": "function",
+  "framework": "none",
+  "name": "splitRustBody",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e4b6eaba41b3b1b0a914a7a4ddedb2904e3c7b7d6df95d4e0b7b212072e9c6f8",
+      "interfaceHash": "b3:0ce4e9e26e279e30e931481655e0b9037f2a51d7a5e32b38250360ce64e41628",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Cut a Rust body into two functions of one scope, for the split refactor",
+      "deps": {
+        "01MASRJCXH1NGADFXQF068SBZP": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Cuts the body in two at its middle statement: the rest becomes `fn <rest>()` right after it, in the same scope.",
+  "docsAgainst": "b3:e4b6eaba41b3b1b0a914a7a4ddedb2904e3c7b7d6df95d4e0b7b212072e9c6f8",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

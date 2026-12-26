@@ -1,0 +1,41 @@
+{
+  "uid": "01MASRJCXH05X4J1WCVGM27VZT",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustIsConditional",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:ba25ad553d045c81291889a946e00f3e36f78c64b8a8e892adc182bf2d07be0c",
+      "interfaceHash": "b3:603967efc49509d52c902b94c144d7564400fbcf493ca538a5d870c38c144313",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Leave #[cfg] declarations where they are: several of one name can be one unit",
+      "deps": {
+        "01MASRJCXHVNP0XAW48YRDXK1Y": "b3:03a03ca18765c010e484cd693c6e898dc4980f6dd3bc626e778c3bf616eb2429",
+        "01M7TZQEATB85PWYR31A15D0Q6": "b3:76d4e9a21d107bdd32cac467540ebcb920fa14305a1a99cc6236b01934746f33"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether the declaration has a `#[cfg]`: another of the same name may be the same unit.",
+  "docsAgainst": "b3:ba25ad553d045c81291889a946e00f3e36f78c64b8a8e892adc182bf2d07be0c",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

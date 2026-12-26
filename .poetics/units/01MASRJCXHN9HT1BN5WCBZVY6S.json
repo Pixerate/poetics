@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXHN9HT1BN5WCBZVY6S",
+  "kind": "function",
+  "framework": "none",
+  "name": "renameRust",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:5d2bb0cb1fa264069a3d75914d19fabb72fedcafd8e9fd58808331c26dda0435",
+      "interfaceHash": "b3:2e39784650ba33fd0c97d69ce137a9852f70fb0cb438e88fbe63c292f9c2fc72",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Rename by identifier outside strings and comments, as an editor does; the TypeScript gate's rename by word overreached",
+      "deps": {
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Replaces an identifier wherever the code uses it, as an editor would: not in strings or comments.",
+  "docsAgainst": "b3:5d2bb0cb1fa264069a3d75914d19fabb72fedcafd8e9fd58808331c26dda0435",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "uid": "01MASRJCXH1NGADFXQF068SBZP",
+  "kind": "type",
+  "framework": "none",
+  "name": "RustBody",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97",
+      "interfaceHash": "b3:9ff435561114648ff2a9dff3a03eee7cada397b0f9fd0f539cf3366d083f43c9",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "What split, merge and rename-edit need to know of a function, as the adapter reports only its lines",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "A function's body: the offsets of its braces, and the line start of each statement directly in it.",
+  "docsAgainst": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

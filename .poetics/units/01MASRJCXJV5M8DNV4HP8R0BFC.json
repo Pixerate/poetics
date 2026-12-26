@@ -1,0 +1,41 @@
+{
+  "uid": "01MASRJCXJV5M8DNV4HP8R0BFC",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustImplementations",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8a939a4abfa6adbed8ef8ab82ada7e023a4c1ef5b36dce005329588abac3a73d",
+      "interfaceHash": "b3:0ff3969ae3c85f945fd17421bd97f09dddad54a1c495749f538b449900bd825e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Move a type with its impl blocks, which Rust writes outside it",
+      "deps": {
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d",
+        "01M7TZQEATTMAY0JMPFJEVY8Z6": "b3:0a8c1e642234fdbad9288da47cc66b2736b2026ca452727b1c89a360a71f2ed3"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The lines of each `impl` block at the top of the file for the type `name`, its traits' included.",
+  "docsAgainst": "b3:8a939a4abfa6adbed8ef8ab82ada7e023a4c1ef5b36dce005329588abac3a73d",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

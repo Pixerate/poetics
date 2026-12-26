@@ -70,6 +70,6 @@ unknown type, or to one of several implementations is unresolved, with its reaso
 - An edit to a constant or to a macro is not noticed.
 - Tests are not linked yet. [ADR 0053](0053-swift-tests-are-linked-through-the-adapter.md)
   finds them by file, and most Rust tests have no file of their own.
-- The identity gate has not run on Rust yet. It should before the adapter is
-  recommended for real use, as it did for Swift.
+- The identity gate runs on ripgrep and axum, as it does on Swift. It led to
+  [ADR 0056](0056-rust-methods-follow-their-type-and-trait.md).
 - The adapter lives in its own repository, `poetics-rust`, and is not released yet.

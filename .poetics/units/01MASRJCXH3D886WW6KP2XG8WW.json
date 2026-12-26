@@ -1,0 +1,42 @@
+{
+  "uid": "01MASRJCXH3D886WW6KP2XG8WW",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustBody",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e1964f7bab282cca9522058b253ef8e67f04f1000f351e375281611d25472151",
+      "interfaceHash": "b3:5f1218616bfb08908eed165ff9c351055402c850aade1a1177f86fd70182ed0c",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Find where a Rust function's statements start, since cutting a body between them must leave code that parses",
+      "deps": {
+        "01MASRJCXH1NGADFXQF068SBZP": "b3:f1366ad904f3f4f5c5a6e4d97f29e59cea3f73884835189d6ac161d9d57dfe97",
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d",
+        "01M7TZQEATB85PWYR31A15D0Q6": "b3:76d4e9a21d107bdd32cac467540ebcb920fa14305a1a99cc6236b01934746f33"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The body of the function declared on lines `startLine`–`endLine`. Undefined for a type, or a body on one line.",
+  "docsAgainst": "b3:e1964f7bab282cca9522058b253ef8e67f04f1000f351e375281611d25472151",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

@@ -117,6 +117,10 @@
     {
       "file": "packages/store/src/check.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/core/src/identity.test.ts",
+      "via": "static"
     }
   ]
 }
