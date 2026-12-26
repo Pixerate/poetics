@@ -1,6 +1,6 @@
 # 0026. Swift units are non-private declarations, with SwiftUI views as components
 
-- Status: Accepted (2026-11-16)
+- Status: Accepted (2026-11-16); its rule on overloads is replaced by [0051](0051-swift-overloads-are-one-unit.md)
 - Date: 2026-11-15
 
 ## Context
