@@ -1,0 +1,37 @@
+{
+  "uid": "01MARW9PHNJ7VD9396X3Y0R90Z",
+  "kind": "function",
+  "framework": "none",
+  "name": "adapterRuns",
+  "location": {
+    "file": "packages/cli/src/command-adapter.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:44a89aaf41e0d75d68b86812325d7ade8a84c15d6f03395cc5acc2a5feae1d6d",
+      "interfaceHash": "b3:21a001991c53cd3d110036afc6233896132375063e996870a6c6c81c55094eda",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A config that names a missing adapter stops every later index, so init has to know whether the program starts before writing one. Looking for the npm package would miss one built from source.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a command adapter's program is there and starts, for a repository about to depend on it.",
+  "docsAgainst": "b3:44a89aaf41e0d75d68b86812325d7ade8a84c15d6f03395cc5acc2a5feae1d6d",
+  "tests": [
+    {
+      "file": "packages/cli/src/command-adapter.test.ts",
+      "via": "static"
+    }
+  ]
+}

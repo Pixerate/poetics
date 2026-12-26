@@ -34,6 +34,33 @@
         "01M5XDBC8HAP1P555V90DW4Q0E": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6",
         "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:52dfc6f144b0773151c94dc5f2265e072e6db10d50e626c95a9d833c0b1ab765"
       }
+    },
+    {
+      "contentHash": "b3:adf87ca632aff02f0072f03b14f393c149ce09db7879751afe7cd4657dcd239b",
+      "interfaceHash": "b3:59ea623d6b4afb81f7d5fbf46c8b61ba65d42a59d8b099712a5055afeb4372bd",
+      "parent": "b3:619c4333cf586329564a6e775556ff2e41f40cc0190554a7d80e656b2edf1c13",
+      "change": "behaviour",
+      "rationale": "Swift code went unnoticed and its adapter was set up by hand. Swift is added only when its adapter starts, and its tests, manifests and vendored code are left out, as their TypeScript counterparts are.",
+      "deps": {
+        "01M6KA0K772CHR6J5B39TCRDNW": "b3:5967c7679912941de1e3414afaf82ab626fa47088eab478d76b1a2b28c98ef95",
+        "01MARW9PHNJ7VD9396X3Y0R90Z": "b3:44a89aaf41e0d75d68b86812325d7ade8a84c15d6f03395cc5acc2a5feae1d6d",
+        "01M6M2KNYNEBYKYNMJHPB59MVE": "b3:f60cecf1b7f718bca647cad17640315720dd3bf2450c9056ebb2800c90f7d17d",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:cc13bd7144e4124c9a424a9bbd41772e6bae9e9d28575f15861260305ccb5793",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "What `poetics init` would write. Nothing is written until `applyInit`.",

@@ -26,6 +26,24 @@
           "ref": "#24"
         }
       ]
+    },
+    {
+      "contentHash": "git:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "provisional": true,
+      "parent": "b3:63e816beacd1cf2ebee5d66ccdab089b8f81c15605a2aa26fb65d0c7d4f9cb8b",
+      "change": "removed",
+      "rationale": "Named only the built-in adapters, which no longer covers what init can write. The store's AdapterEntry does.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "An adapter a Poetics config can list: typescript, react or svelte.",

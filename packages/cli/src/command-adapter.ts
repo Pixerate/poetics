@@ -78,6 +78,12 @@ function withLocalPrograms(root: string): NodeJS.ProcessEnv {
   return { ...process.env, [name]: path ? `${local}${delimiter}${path}` : local };
 }
 
+/** Whether a command adapter's program is there and starts, for a repository about to depend on it. */
+export function adapterRuns(root: string, command: readonly string[]): boolean {
+  const [program, ...args] = command;
+  return spawnSync(program!, [...args, "--version"], { cwd: root, env: withLocalPrograms(root), stdio: "ignore", timeout: 10_000 }).status === 0;
+}
+
 /** Runs the command on one request and returns its response, schema-checked, or throws an AdapterError saying why not. */
 function runCommand(root: string, entry: CommandAdapterConfig, request: AdapterRequest): AdapterResponse {
   const [command, ...args] = entry.command;

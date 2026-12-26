@@ -31,9 +31,34 @@
         "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:df3dc5d2621a0bee2f105dcb96fb465156602ceb466dbc4cea60edcd9040c2b0",
         "01M5XDBC8HAP1P555V90DW4Q0E": "b3:0400d150639557153310371571de35db07198052175db09c0ab7a517945298a6"
       }
+    },
+    {
+      "contentHash": "b3:47a6f7a0c025c57ea707cc5bc618b0999298f0bdab590bdac846a6852ae5d2a1",
+      "interfaceHash": "b3:4b339089b79401db58d5368f3b25f617a14e9ba0a4c6184d8a3945a71afec316",
+      "parent": "b3:efdddf29ce6530d88a45f532f4be107e5814b72d8b1477d8469b91c46b5d1060",
+      "change": "behaviour",
+      "rationale": "Refuses an all-Swift repository whose adapter is missing, for callers that do not check first.",
+      "deps": {
+        "01M6KA0K778RFNVAQG8WWE4VGF": "b3:dd9a80a8d4bbf0862d3f7c5f567e0a2e3af02baf23a62857b471a9eff5606da5",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:cc13bd7144e4124c9a424a9bbd41772e6bae9e9d28575f15861260305ccb5793",
+        "01M6M2KNYN5EEBBE5QJ7E1RAEM": "b3:c8c3218705fca8b897539b920a1a9569f7c2d72fa453f9931559aeaa89a0a098",
+        "01MARW9PHP6GPGRRNPN7MVWDTV": "b3:51554391706fae8c9655ffa901547a261615c9bfad69d6d38ac7c1113a0090ed",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
-  "docs": "Writes the config, ignores the cache and runs the snapshot backfill. Refuses a repository that has a config.",
+  "docs": "Writes the config, ignores the cache and runs the snapshot backfill. Refuses a repository that has a config, or whose only code is Swift that cannot be read yet.",
   "tests": [
     {
       "file": "packages/cli/src/init.test.ts",
@@ -43,5 +68,6 @@
       "file": "packages/cli/src/run.test.ts",
       "via": "static"
     }
-  ]
+  ],
+  "docsAgainst": "b3:47a6f7a0c025c57ea707cc5bc618b0999298f0bdab590bdac846a6852ae5d2a1"
 }

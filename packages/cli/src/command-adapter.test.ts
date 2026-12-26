@@ -6,7 +6,7 @@ import type { Unit } from "@poetics/core";
 import { filesInScope } from "@poetics/store";
 import type { AdapterEntry, CommandAdapterConfig, PoeticsConfig } from "@poetics/store";
 import { adaptersFor, indexReport, readTextsWith } from "./adapters.ts";
-import { AdapterError, commandAdapter, linesOf, spanOfLines } from "./command-adapter.ts";
+import { AdapterError, adapterRuns, commandAdapter, linesOf, spanOfLines } from "./command-adapter.ts";
 import { applyIndex, planIndex } from "./indexing.ts";
 import { run } from "./run.ts";
 import { runGit, write } from "./test-helpers.ts";
@@ -133,6 +133,22 @@ describe("finding the command", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe("adapterRuns", () => {
+  it("is true only for a program that starts and answers --version", async () => {
+    const { root } = await repo({}, []);
+    const script = async (text: string) => {
+      await write(root, "node_modules/.bin/poetics-fake-swift", `#!/bin/sh\n${text}\n`);
+      await chmod(join(root, "node_modules/.bin/poetics-fake-swift"), 0o755);
+    };
+    expect(adapterRuns(root, ["poetics-fake-swift"])).toBe(false);
+    await script('[ "$1" = "--version" ]');
+    expect(adapterRuns(root, ["poetics-fake-swift"])).toBe(true);
+    // As the npm package's launcher does on a system it has no program for.
+    await script("exit 1");
+    expect(adapterRuns(root, ["poetics-fake-swift"])).toBe(false);
   });
 });
 
