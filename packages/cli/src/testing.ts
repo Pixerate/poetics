@@ -65,7 +65,8 @@ export async function planTests(root: string, since: string, config: PoeticsConf
   const whole = new Map<CommandAdapterConfig | undefined, string[]>([undefined, ...own].map((suite) => [suite, []]));
   const suiteOf = (path: string) => own.find((entry) => entry === commandAdapterFor(path, config.adapters));
   const needAll = (path: string, reason: string) => whole.get(suiteOf(path))!.push(reason);
-  const hasMain = Boolean(config.test?.command?.length) || own.length === 0;
+  // A missing test.command still counts when code of its own needs it, so that running nothing for that code is reported.
+  const hasMain = Boolean(config.test?.command?.length) || own.length === 0 || units.some((unit) => !isRemoved(unit) && !suiteOf(unit.location.file));
   const everywhere = hasMain ? [undefined, ...own] : own;
   const code = new Set<string>();
   for (const { status, path, from } of changes) {

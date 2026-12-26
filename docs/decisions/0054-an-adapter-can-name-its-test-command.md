@@ -50,7 +50,9 @@ language:**
 
 ## Consequences
 
-- A repository with only Swift needs no `test.command`.
+- A repository with only Swift needs no `test.command`. One with other code does: a
+  change to a shared file stops and asks for it, rather than passing on the Swift
+  tests alone.
 - A change to a shared file such as `package.json` runs the Swift tests too, which
   fails on a machine that cannot. `test.ignore` can name files that matter to no
   test, but not files that matter to only one language.

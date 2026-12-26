@@ -141,7 +141,7 @@ describe("poetics init with Swift code", { timeout: SLOW_TIMEOUT_MS }, () => {
     const plan = await planInit(root);
     expect(plan.config).toMatchObject({ adapters: ["typescript"], include: ["src/**/*.ts"] });
     expect(plan.config.exclude).not.toContain("**/Package.swift");
-    expect(formatInitPlan(plan)).toMatch(/\n! 1 Swift file\(s\) would be left out.*npm install --save-dev @poetics\/adapter-swift, then poetics init again before you add --write\.$/);
+    expect(formatInitPlan(plan)).toMatch(/\n! 1 Swift file\(s\) would be left out.*npm install --save-optional @poetics\/adapter-swift, then poetics init again before you add --write\.$/);
     const after = formatInitPlan(plan, await applyInit(root, plan));
     expect(after).toContain('{"name":"swift","command":["poetics-swift"],"include":["**/*.swift"]}');
     expect(after).toContain('"ios/Sources/**/*.swift" to "include"');
@@ -153,7 +153,7 @@ describe("poetics init with Swift code", { timeout: SLOW_TIMEOUT_MS }, () => {
     const out: string[] = [];
     const io = { out: (text: string) => void out.push(text), err: (text: string) => void out.push(text) };
     expect(await run(["init", "--write"], io, root)).toBe(1);
-    expect(out.join("\n")).toContain("so init changes nothing. Run npm install --save-dev @poetics/adapter-swift");
+    expect(out.join("\n")).toContain("so init changes nothing. Run npm install --save-optional @poetics/adapter-swift");
     expect(await readdir(root)).not.toContain(".poetics");
     await expect(applyInit(root, await planInit(root))).rejects.toThrow("adapter is not installed");
 

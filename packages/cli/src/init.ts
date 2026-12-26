@@ -38,7 +38,8 @@ const EXCLUDE = ["**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/*.d.ts", "
 // Swift packages' manifests and tests, and code that tools check out or generate beside the project's own.
 const SWIFT_EXCLUDE = ["**/Package.swift", "**/Package@swift-*.swift", "**/Tests/**", "**/*Tests/**", "**/Pods/**", "**/Carthage/**", "**/DerivedData/**"];
 const SWIFT_ADAPTER: CommandAdapterConfig = { name: "swift", command: ["poetics-swift"], include: ["**/*.swift"] };
-const SWIFT_INSTALL = "npm install --save-dev @poetics/adapter-swift";
+// Optional, as it has no Windows build and npm would refuse to install anything there.
+const SWIFT_INSTALL = "npm install --save-optional @poetics/adapter-swift";
 const CACHE_LINE = ".poetics/cache/";
 
 /** What `poetics init` would write. Nothing is written until `applyInit`. */

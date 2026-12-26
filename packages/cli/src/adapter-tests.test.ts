@@ -32,9 +32,9 @@ const FILES = {
   "Tests/DrawTests.swift": "func testDraw() {\n  draw()\n}\n",
 };
 
-async function repo(config: PoeticsConfig = CONFIG): Promise<string> {
+async function repo(config: PoeticsConfig = CONFIG, files: Record<string, string> = FILES): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "poetics-adapter-tests-"));
-  for (const [path, text] of Object.entries({ ...FILES, ".poetics/config.json": JSON.stringify({ version: 1, ...config }) })) await write(root, path, text);
+  for (const [path, text] of Object.entries({ ...files, ".poetics/config.json": JSON.stringify({ version: 1, ...config }) })) await write(root, path, text);
   runGit(root, "init", "-q", "-b", "main");
   await applyIndex(root, await planIndex(root, config, { rationale: "New code." }), { kind: "human" });
   runGit(root, "add", "-A");
@@ -89,16 +89,26 @@ describe("an adapter's own test command", { timeout: 30_000 }, () => {
     expect(await poetics(root, "test")).toMatchObject({ code: 1, ran: ["main", "swift"] });
   });
 
-  it("needs no test.command where nothing else has tests, but says so when other code does", async () => {
+  it("needs no test.command where all the code in scope is its own", async () => {
     const { test: _test, ...config } = CONFIG;
-    const root = await repo(config);
+    const root = await repo(config, Object.fromEntries(Object.entries(FILES).filter(([path]) => !path.startsWith("src/"))));
     await write(root, "package.json", '{ "a": 1 }\n');
     await write(root, "scripts/x.ts", "export const x = 1;\n");
     expect(await poetics(root, "test")).toMatchObject({ code: 0, ran: ["swift"] });
-    await write(root, "src/a.ts", "export function a() {\n  return 2;\n}\n");
+  });
+
+  it("does not stand in for a missing test.command that other code needs", async () => {
+    const { test: _test, ...config } = CONFIG;
+    const root = await repo(config);
+    // The Swift tests alone would pass here, and say nothing of the TypeScript code.
+    await write(root, "package.json", '{ "a": 1 }\n');
     const missing = await poetics(root, "test");
     expect(missing).toMatchObject({ code: 2, ran: [] });
     expect(missing.err).toContain("Set the command that runs your tests");
+    // A change to Swift alone needs no other command.
+    runGit(root, "checkout", "-q", "package.json");
+    await write(root, "Sources/Draw.swift", DRAW.replace("return", "return 2"));
+    expect(await poetics(root, "test")).toMatchObject({ code: 0, ran: ["swift"] });
   });
 
   it("runs in evidence recheck and before a push, which does not run it again on the same files", async () => {
