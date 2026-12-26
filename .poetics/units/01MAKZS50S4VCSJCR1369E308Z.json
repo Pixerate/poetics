@@ -24,10 +24,28 @@
           "ref": "docs/decisions/0043-what-ci-re-checks.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:a2d027bf4270d9b59b2aadb87bf358c0737435b9cb28b8c0a906b6b0ba98c962",
+      "interfaceHash": "b3:b9bc935ac2d1d4597c0f7ba6f41d4edf33491d22b85aa909e3662aa1cdc99bbf",
+      "parent": "b3:bbdf7e662c32a8d81918ab3efddad33da88ed3f8f62694ed1afc621403689461",
+      "change": "behaviour",
+      "rationale": "Swift tests have no .test. in their name, so they were taken for ordinary code. The folder is checked as well as the name, because an app's own SpeedTest.swift is not a test, ADR 0053.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0053-swift-tests-are-linked-through-the-adapter.md"
+        }
+      ]
     }
   ],
-  "docs": "Whether a file is a test by its name.",
-  "docsAgainst": "b3:bbdf7e662c32a8d81918ab3efddad33da88ed3f8f62694ed1afc621403689461",
+  "docs": "Whether a file is a test by its name, and for Swift by its folder.",
+  "docsAgainst": "b3:a2d027bf4270d9b59b2aadb87bf358c0737435b9cb28b8c0a906b6b0ba98c962",
   "tests": [
     {
       "file": "packages/cli/src/tree.test.ts",

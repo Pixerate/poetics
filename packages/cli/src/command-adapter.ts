@@ -37,6 +37,19 @@ export function commandAdapter(root: string, entry: CommandAdapterConfig, all: r
   return {
     name: entry.name,
     reads: (file) => commandAdapterFor(file, all) === entry,
+    // Tests read with the code are units like any other, so their edges say what they use (ADR 0053).
+    usedBy(tests, files) {
+      const asked = new Set(tests);
+      const code = files.filter((file) => !asked.has(file));
+      const { response } = run([...code, ...asked].map((path) => ({ path })));
+      const keys = new Set(response.files.flatMap((file) => ("units" in file && !asked.has(file.path) ? file.units.map((unit) => unit.key) : [])));
+      const used = new Map(tests.map((test) => [test, new Set<string>()]));
+      for (const file of response.files) {
+        if (!("units" in file)) continue;
+        for (const { to } of file.units.flatMap((unit) => unit.edges)) if (keys.has(to)) used.get(file.path)?.add(to);
+      }
+      return used;
+    },
     index(files) {
       const { response, notRead } = run(files.map((path) => ({ path })));
       const units = response.files.flatMap((file) => {

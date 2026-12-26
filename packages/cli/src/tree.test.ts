@@ -12,6 +12,9 @@ const CONFIG: PoeticsConfig = { ...SCOPE, adapters: ["typescript"] };
 describe("isTestFile and affectsNoTest", () => {
   it("know a test by its name, and what no test can depend on", () => {
     expect(["a.test.ts", "a.spec.mjs", "a.ts", "test.ts"].map(isTestFile)).toEqual([true, true, false, false]);
+    expect(["Tests/CartTests.swift", "AppTests/Cart/CartSpec.swift", "Packages/A/Tests/ATests/CartTest.swift"].map(isTestFile)).toEqual([true, true, true]);
+    // An app's own code, and a helper that holds no tests.
+    expect(["App/SpeedTest.swift", "Tests/ATests/MockCart.swift", "Contests/Test.txt"].map(isTestFile)).toEqual([false, false, false]);
     const skip = affectsNoTest(CONFIG);
     expect(["README.md", ".poetics/units/x.json", ".poetics/config.json", "src/a.ts", "fixtures/a.json"].map(skip)).toEqual([true, true, false, false, false]);
     const custom = affectsNoTest({ ...CONFIG, test: { ignore: ["fixtures/**", "src/**"] } });

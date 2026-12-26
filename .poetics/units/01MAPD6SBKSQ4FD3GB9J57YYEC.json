@@ -31,6 +31,32 @@
           "ref": "docs/decisions/0048-tests-are-linked-by-what-they-use.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:ff6e54b43a80db434fbabf49398c0fa9e608b47771ae943ebb4fef36d8166c8f",
+      "interfaceHash": "b3:0977d9a24d84cc9c16b88400597b670c09c0aab0b8bb7cc61757efe2b979e3f4",
+      "parent": "b3:ee74a1320c07b74130fc0d16a49c027c79e8211ad912430d1110d40dfe36cb27",
+      "change": "behaviour",
+      "rationale": "Swift units got no test links. Tests are now paired only with units the same adapter reads, a Swift package ends at Package.swift, and the name search is skipped where code does not write a unit's name in full, ADR 0053.",
+      "deps": {
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:b9c4bda645625c6cfca8d35a071673e2840283473b5dab9c2913b6366922417d",
+        "01MAPD6SBKPD0D1AR9QW3DKD0R": "b3:c8a046d959bf2c97d39af12f0b5133306dd17c567c8eff350fa55a97e9c7e59d",
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:a2d027bf4270d9b59b2aadb87bf358c0737435b9cb28b8c0a906b6b0ba98c962",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NFPJZD8SQSR28Y2NJ8": "b3:a50623c392fe2033d26911146b4a8e6a15556a3e824b0e0f1a7799513f92f113",
+        "01M7MT84277KGDZ4M0N06WDX1N": "b3:14947ade3f0b379fcf3ee1c02705a400a36b00393ab02fd83b76752a74940189"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0053-swift-tests-are-linked-through-the-adapter.md"
+        }
+      ]
     }
   ],
   "docs": "The test files to link to each of `units`, by unit key, sorted. A unit with none has no entry.",
@@ -39,6 +65,10 @@
     {
       "file": "packages/cli/src/test-links.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/command-adapter.test.ts",
+      "via": "explicit"
     }
   ]
 }

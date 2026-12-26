@@ -2,7 +2,7 @@
 // its tests elsewhere, those of the same package that use it.
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { filesInScope } from "@poetics/store";
+import { filesInScope, typescriptReads } from "@poetics/store";
 import type { PoeticsConfig } from "@poetics/store";
 import type { CodeAdapter } from "./adapters.ts";
 import { isTestFile } from "./tree.ts";
@@ -36,13 +36,16 @@ export async function findTests(root: string, config: PoeticsConfig, adapters: r
     if (!texts.has(file)) texts.set(file, readFileSync(join(root, file), "utf8"));
     return texts.get(file)!;
   };
+  const adapterOf = (file: string) => adapters.find((adapter) => adapter.reads(file));
   // Resolving uses takes the checker, so only tests that could count are given to it. A default export goes by
-  // any name where it is imported.
+  // any name where it is imported, and other languages' unit names, such as `Cart.add(_:)`, are not how code writes them.
   const candidates = new Map<string, TestedUnit[]>();
   for (const unit of elsewhere) {
+    const adapter = adapterOf(unit.file);
     for (const test of tests) {
+      if (adapterOf(test) !== adapter) continue;
       if (packageOf(test) !== packageOf(unit.file) || !(unit.accepts?.(test) ?? true)) continue;
-      if (unit.exportedAs !== "default" && !text(test).includes(unit.exportedAs ?? unit.name)) continue;
+      if (typescriptReads(test, config.adapters) && unit.exportedAs !== "default" && !text(test).includes(unit.exportedAs ?? unit.name)) continue;
       candidates.set(test, [...(candidates.get(test) ?? []), unit]);
     }
   }
@@ -65,12 +68,13 @@ function siblingTest(root: string, file: string, name: string): string | undefin
   return readFileSync(join(root, test), "utf8").includes(name) ? test : undefined;
 }
 
-/** The directory of the nearest package.json above a file, or the root. */
+/** The directory of the nearest package.json above a file, or Package.swift for Swift, or the root. */
 function packageFinder(root: string): (file: string) => string {
   const known = new Map<string, string>();
-  const of = (dir: string): string => {
-    if (!known.has(dir)) known.set(dir, dir === "." || existsSync(join(root, dir, "package.json")) ? dir : of(posix.dirname(dir)));
-    return known.get(dir)!;
+  const of = (dir: string, manifest: string): string => {
+    const at = `${dir}/${manifest}`;
+    if (!known.has(at)) known.set(at, dir === "." || existsSync(join(root, at)) ? dir : of(posix.dirname(dir), manifest));
+    return known.get(at)!;
   };
-  return (file) => of(posix.dirname(file));
+  return (file) => of(posix.dirname(file), file.endsWith(".swift") ? "Package.swift" : "package.json");
 }

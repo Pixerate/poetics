@@ -275,7 +275,8 @@ function unverifiedMessage(unit: Unit, change: string, verification: Verificatio
   if (verification.state === "verified") return undefined;
   const tests = unit.tests ?? [];
   if (tests.length === 0) {
-    const beside = unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
+    // Swift's tests are a target of their own, whose name only the package knows.
+    const beside = unit.location.file.endsWith(".swift") ? "one in the package's Tests folder" : unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
     return (
       `${unit.name}: ${change} change but the unit has no linked tests; write a test that uses it, such as ${beside}, and run poetics index --write to link it, ` +
       `or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${requireEvidence ? `; then ${RECORD}` : ""}`

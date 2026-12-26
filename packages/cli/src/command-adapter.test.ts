@@ -6,9 +6,11 @@ import type { Unit } from "@poetics/core";
 import { filesInScope } from "@poetics/store";
 import type { AdapterEntry, CommandAdapterConfig, PoeticsConfig } from "@poetics/store";
 import { adaptersFor, indexReport, readTextsWith } from "./adapters.ts";
+import { checkChange } from "./change.ts";
 import { AdapterError, adapterRuns, commandAdapter, linesOf, spanOfLines } from "./command-adapter.ts";
 import { applyIndex, planIndex } from "./indexing.ts";
 import { run } from "./run.ts";
+import { findTests } from "./test-links.ts";
 import { runGit, write } from "./test-helpers.ts";
 
 const FAKE = join(import.meta.dirname, "fake-adapter.mjs");
@@ -206,5 +208,57 @@ describe("poetics index with a command adapter", () => {
       }))
       .sort((a, b) => (a.key < b.key ? -1 : 1));
     expect(summary).toEqual(JSON.parse(await readFile(join(FIXTURE, "units.json"), "utf8")));
+  });
+});
+
+describe("linking tests a command adapter reads (ADR 0053)", () => {
+  const PRICE = "func price() {\n  return\n}\n";
+  const uses = (name: string, called: string) => `func ${name}() {\n  ${called}()\n}\n`;
+  const files = {
+    "Package.swift": "",
+    "Sources/A/Draw.swift": CANVAS,
+    "Sources/A/Price.swift": PRICE,
+    "Tests/ATests/DrawTests.swift": uses("testDraw", "draw"),
+    "Tests/ATests/WordsTests.swift": "// price() is only a word here\n",
+    "Tests/ATests/Helper.swift": uses("help", "price"),
+    // Another package, whose tests use the unit on the way to their own.
+    "Packages/B/Package.swift": "",
+    "Packages/B/Tests/BTests/PriceTests.swift": uses("testPrice", "price"),
+  };
+
+  it("links a unit to its package's test files that use it, and stores no unit for them", async () => {
+    const { root, config } = await repo(files, [swift("echo")]);
+    await applyIndex(root, await planIndex(root, config, { rationale: "New code." }), human);
+    const found = Object.fromEntries((await units(root)).map((unit) => [unit.name, unit.tests?.map((test) => test.file) ?? []]));
+    expect(found).toEqual({ "draw()": ["Tests/ATests/DrawTests.swift"], "clamp()": [], "price()": [] });
+
+    // A test written later is linked to the unit already recorded.
+    runGit(root, "add", "-A");
+    runGit(root, "-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-qm", "one");
+    await write(root, "Tests/ATests/PriceTests.swift", uses("testPrice", "price"));
+    expect((await planIndex(root, config, { rationale: "Test it." })).linked.map(({ key, test }) => [key, test])).toEqual([["Sources/A/Price.swift#price()", "Tests/ATests/PriceTests.swift"]]);
+  });
+
+  it("tells a change to an untested Swift unit where its tests belong, not to write them in its own file", async () => {
+    const { root, config } = await repo(files, [swift("echo")]);
+    await applyIndex(root, await planIndex(root, config, { rationale: "New code." }), human);
+    runGit(root, "add", "-A");
+    runGit(root, "-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-qm", "one");
+    await write(root, "Sources/A/Price.swift", PRICE.replace("return", "return 2"));
+    await applyIndex(root, await planIndex(root, config, { rationale: "Prices are never empty." }), human);
+    const messages = (await checkChange(root, "HEAD", config)).findings.filter((finding) => finding.kind === "unverified").map((finding) => finding.message);
+    expect(messages).toEqual([expect.stringContaining("write a test that uses it, such as one in the package's Tests folder, and run")]);
+  });
+
+  it("does not run the adapter for another language's units", async () => {
+    const { root, config } = await repo({ ...files, "src/a.ts": "export function a() {}\n" }, ["typescript", swift("exit")]);
+    const unit = { key: "src/a.ts#a", file: "src/a.ts", name: "a" };
+    expect(await findTests(root, config, adaptersFor(root, config), ["src/a.ts", "Sources/A/Draw.swift"], [unit])).toEqual(new Map());
+  });
+
+  it("takes a test it cannot read as using nothing", async () => {
+    const { root } = await repo({ ...files, "Tests/ATests/DrawTests.swift": "#unreadable" }, []);
+    const tests = ["Tests/ATests/DrawTests.swift"];
+    expect(commandAdapter(root, swift("echo")).usedBy!(tests, ["Sources/A/Draw.swift"])).toEqual(new Map([[tests[0], new Set()]]));
   });
 });

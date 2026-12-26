@@ -59,5 +59,6 @@ new record here.
 | [0050](0050-the-swift-adapter-ships-through-npm.md) | The Swift adapter ships through npm, as one package of prebuilt programs | Accepted |
 | [0051](0051-swift-overloads-are-one-unit.md) | Swift overloads that differ only in types are one unit | Accepted |
 | [0052](0052-a-views-body-is-part-of-the-view.md) | The body of a SwiftUI view is part of the view, not a unit | Accepted |
+| [0053](0053-swift-tests-are-linked-through-the-adapter.md) | Swift tests are linked by reading them with the code | Accepted |
 
 New records copy [`template.md`](template.md).
