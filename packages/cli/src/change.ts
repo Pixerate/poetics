@@ -14,6 +14,7 @@ import type { Declaration } from "./declarations.ts";
 import { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";
 import { changesSince, showAt } from "./git.ts";
 import { addedUnreferencedTodos } from "./open-items.ts";
+import { testsChanged } from "./tree.ts";
 import { currentHashes, isStale, readEvidence, verificationOf } from "./verification.ts";
 import type { Verification } from "./verification.ts";
 
@@ -57,6 +58,15 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
   const inScope = createMatcher(scope.include, scope.exclude ?? []);
   const changedPaths = new Set(changes.flatMap((c) => (c.from ? [c.path, c.from] : [c.path])));
   const findings: ChangeFinding[] = [];
+
+  // A file can hold its own tests, so that it changed does not mean that they did.
+  const changedTests = new Set<string>();
+  for (const { status, path, from } of changes) {
+    const held = path.endsWith(".rs") && status !== "D" ? await readFile(join(root, path), "utf8").catch(() => undefined) : undefined;
+    if (held !== undefined && !testsChanged(path, showAt(root, base, from ?? path), held)) continue;
+    changedTests.add(path);
+    if (from) changedTests.add(from);
+  }
 
   // 1. Code that changed must match the store.
   const codeFiles = [...changedPaths].filter((path) => inScope(path) && isParseable(path, scope.adapters)).sort();
@@ -196,7 +206,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
     // Evidence is about the code as it is now, so a unit is asked for it once, and not after its code has gone.
     if ((version.change === "behaviour" || version.change === "interface") && !isRemoved(unit) && !testsChecked.has(unit.uid)) {
       testsChecked.add(unit.uid);
-      const message = unverifiedMessage(unit, version.change, verification(unit), changedPaths, scope.policy?.requireEvidence === true);
+      const message = unverifiedMessage(unit, version.change, verification(unit), changedTests, scope.policy?.requireEvidence === true);
       if (message !== undefined) findings.push({ severity: scope.policy?.requireEvidence ? "error" : "warning", kind: "unverified", file, message });
     }
     // Docs written before an interface change in the range may no longer hold (ADR 0035). Without docsAgainst they
@@ -271,12 +281,12 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
 const RECORD = "record a passing run (vitest run --reporter=default --reporter=@poetics/testlink)";
 
 /** Why a changed unit is unverified and what would clear it, or undefined when it is verified (ADR 0040, ADR 0041). */
-function unverifiedMessage(unit: Unit, change: string, verification: Verification, changedPaths: ReadonlySet<string>, requireEvidence: boolean): string | undefined {
+function unverifiedMessage(unit: Unit, change: string, verification: Verification, changedTests: ReadonlySet<string>, requireEvidence: boolean): string | undefined {
   if (verification.state === "verified") return undefined;
   const tests = unit.tests ?? [];
   if (tests.length === 0) {
     // Swift's tests are a target of their own, whose name only the package knows.
-    const beside = unit.location.file.endsWith(".swift") ? "one in the package's Tests folder" : unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
+    const beside = unit.location.file.endsWith(".swift") ? "one in the package's Tests folder" : unit.location.file.endsWith(".rs") ? "one in its file's tests module" : unit.location.file.replace(/\.(svelte|tsx?|mts|cts)$/, (ext) => (ext === ".svelte" ? ".test.ts" : `.test${ext}`));
     return (
       `${unit.name}: ${change} change but the unit has no linked tests; write a test that uses it, such as ${beside}, and run poetics index --write to link it, ` +
       `or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${requireEvidence ? `; then ${RECORD}` : ""}`
@@ -288,7 +298,7 @@ function unverifiedMessage(unit: Unit, change: string, verification: Verificatio
   }
   const stale = verification.state === "stale" ? `the last recorded run is out of date (${verification.changed.join(", ")} changed since)` : undefined;
   if (requireEvidence) return `${unit.name}: ${change} change but ${stale ?? "no recorded run covers it"}, and policy.requireEvidence is set; ${RECORD}`;
-  if (tests.some((test) => changedPaths.has(test.file))) return undefined;
+  if (tests.some((test) => changedTests.has(test.file))) return undefined;
   return (
     `${unit.name}: ${change} change but none of its linked tests changed (${tests.map((t) => t.file).join(", ")})${stale ? ` and ${stale}` : ""}; ` +
     `add a test for the change there, or link the test that covers it with poetics_link_test (by hand: the unit's tests, "via": "explicit")${stale ? `, or ${RECORD}` : ""}`

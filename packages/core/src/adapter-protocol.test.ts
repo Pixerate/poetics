@@ -84,6 +84,11 @@ describe("checkAdapterResponse", () => {
     ]);
   });
 
+  it("rejects a test's use of something that is not a unit in the batch", () => {
+    const response = respond([{ path: "a.swift", units: [unit("a.swift#f()")], testUses: ["a.swift#f()", "a.swift#g()"] }]);
+    expect(checkAdapterResponse(request, response).errors).toEqual(["a.swift: its tests use a.swift#g(), which is not a unit in the batch"]);
+  });
+
   it("does not count edges into a file the adapter could not read as resolved", () => {
     const response = respond([
       { path: "a.swift", units: [unit("a.swift#f()", { edges: [{ to: "b.swift#g()", kind: "calls", resolution: "name" }] })] },

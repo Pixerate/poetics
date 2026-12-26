@@ -1,0 +1,37 @@
+{
+  "uid": "01MATC7CKZKNHD9YGYPT74F8SJ",
+  "kind": "function",
+  "framework": "none",
+  "name": "testsChanged",
+  "location": {
+    "file": "packages/cli/src/tree.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:493739f8eb5a37c29ff0a7ac3c70e6d0043bae6377752ae2c27625bfc1224f4c",
+      "interfaceHash": "b3:afc079ec1fdb2014dfe02b007f3012f376d0c712d442a0f6bae084d064f1f42e",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Tell whether the tests in a file of code changed, which the file having changed does not say",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether the tests in a file changed between two texts of it. Only a Rust test module can be told from the code around it.",
+  "docsAgainst": "b3:493739f8eb5a37c29ff0a7ac3c70e6d0043bae6377752ae2c27625bfc1224f4c",
+  "tests": [
+    {
+      "file": "packages/cli/src/tree.test.ts",
+      "via": "static"
+    }
+  ]
+}

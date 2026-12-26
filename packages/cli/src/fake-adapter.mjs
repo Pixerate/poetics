@@ -47,5 +47,13 @@ else {
       delete unit.body;
     }
   }
+  // As the Rust adapter does, says what the code from the first `#[test]` on uses, when asked.
+  if (name === "rust" && request.tests) {
+    for (const file of files.filter((file) => file.units)) {
+      const source = request.files.find(({ path }) => path === file.path).text ?? readFileSync(join(request.root, file.path), "utf8");
+      const at = source.indexOf("#[test]");
+      file.testUses = at === -1 ? [] : [...source.slice(at).matchAll(/(\w+)\(\)/g)].flatMap(([, called]) => keyOf.get(called) ?? []);
+    }
+  }
   out({ protocol: 1, adapter: { name, version: "0.0.0", rules: 1 }, files });
 }

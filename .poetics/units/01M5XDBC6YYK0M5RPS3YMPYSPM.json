@@ -48,5 +48,10 @@
     }
   ],
   "docs": "`b3:<64 hex>` from the indexer, or `git:<40 hex>` — a provisional git blob\nhash of the unit's source text, written by hand before the indexer exists.",
-  "tests": []
+  "tests": [
+    {
+      "file": "packages/core/src/adapter-protocol.test.ts",
+      "via": "static"
+    }
+  ]
 }

@@ -83,6 +83,41 @@
           "ref": "docs/decisions/0053-swift-tests-are-linked-through-the-adapter.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b6636c5fddeb1d74324bcc647268a0c88a0bb87b578d47b0d8fb22edfd40c4a2",
+      "interfaceHash": "b3:1705f69177723f5e186cb84bf71b3d02304d76f4d7ce985e6e9648825d8af350",
+      "parent": "b3:1ebc8fc58042af3b0e1b8abaf63117ed69217a07879eb1dee7cd3c9e2ca0c372",
+      "change": "behaviour",
+      "rationale": "Ask the adapter what test code uses, and trust edges only in files that hold nothing but tests",
+      "deps": {
+        "01M7MRHZ80JM8HJC0A1SNB23AB": "b3:980af9eeb2406741fc52b16825982520b1f9f09a7e2bfdcf6d52737a4974f48e",
+        "01M7MRHZ80RNGSBJX617ERS8R6": "b3:b9c4bda645625c6cfca8d35a071673e2840283473b5dab9c2913b6366922417d",
+        "01M7MRHZ80FGFDYZAVPDTMHA9H": "b3:965d25d59a7dba5dfdd1b838616cd15e00362321f7601d115a22582243097fa2",
+        "01M7MT8426KDBFMGPNQRQZDS3V": "b3:9447a1f4e33232308345f900e8fcbcaed9b3a606aee997ea5c7cd0659b566b3e",
+        "01M7MT8426WVKVDMZ3B143BC4E": "b3:757ac6238ac70f228ac07904c4966b3f786f053373c2badbf45198b83649f12b",
+        "01M7MT84266Z8WEFB5ZZEM9RN3": "b3:346d6f7d6329e9317ebfe382fdda352de2a4d6cae9e7a6a56c74a03976303dd8",
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:a4b50958f892e185556068152f4882d4bd43e48f07742a39d5e0c70fdd197437",
+        "01M7MQ4DBE8DNGFJMWW9W6JPVN": "b3:74756ecf1cc81401db4e6b08f1d2dd588e8bf165c961a39de93d7b479e3bb82a",
+        "01M7MQ4DBE8YHTA9X1V29E3DTR": "b3:8740b8ac7930e632093ddaac6578a5576ad713aa7f58467041dde425d7f36fdc",
+        "01M7MQ4DBEG9QSH6VHH2V8NE5B": "b3:bdd2639bc9176053013d368fb6e891992858564c190f59f9d30ee079bca26013",
+        "01M7MT8427Z0B4WNFM438C6GXC": "b3:ca4e3255bfdaddb32a83ebe9ec33ae633e19e781c620fdd89b1a54482f3381bb",
+        "01M7MQ4DBECQGB6ZCACXYZGGKR": "b3:7cfa23e3e3c1dc6e22c24cc822f226f5501b703424b2f6944ef8cad70a3a2b2a",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24",
+        "01M7MT8427HFXV2GMS40TGFTG5": "b3:5099be0bbb4758cc0f068b3478c7d236a70b61d3e8a739a50faa077ed0c31d7c",
+        "01M7MT8427JKR45BEHSVX9XKEA": "b3:30ef345ddda10b7813ac8259d50c8a0f7c6410dea41d47100c06459b692d15d6"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
     }
   ],
   "docs": "The adapter for one command entry in the config. `all` decides which files it reads: those no earlier command adapter claims.",

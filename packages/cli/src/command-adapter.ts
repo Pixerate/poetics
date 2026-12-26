@@ -10,6 +10,7 @@ import type { AdapterRequest, AdapterResponse, AdapterUnit, Span } from "@poetic
 import { commandAdapterFor } from "@poetics/store";
 import type { AdapterEntry, CommandAdapterConfig } from "@poetics/store";
 import type { AdaptedUnit, CodeAdapter, TextUnit } from "./adapters.ts";
+import { isTestFile } from "./tree.ts";
 
 const DEFAULT_TIMEOUT_SECONDS = 120;
 // A large batch's response can be tens of megabytes; past this the adapter should be given smaller batches.
@@ -27,8 +28,8 @@ export class AdapterError extends Error {
 
 /** The adapter for one command entry in the config. `all` decides which files it reads: those no earlier command adapter claims. */
 export function commandAdapter(root: string, entry: CommandAdapterConfig, all: readonly AdapterEntry[] = [entry]): CodeAdapter {
-  const run = (files: AdapterRequest["files"]) => {
-    const request: AdapterRequest = { protocol: ADAPTER_PROTOCOL, root, files };
+  const run = (files: AdapterRequest["files"], tests = false) => {
+    const request: AdapterRequest = { protocol: ADAPTER_PROTOCOL, root, files, ...(tests ? { tests } : {}) };
     const response = runCommand(root, entry, request);
     const { errors, notRead } = checkAdapterResponse(request, response);
     if (errors.length > 0) throw new AdapterError(entry.name, `its response does not match the request: ${summarise(errors)}`);
@@ -37,16 +38,18 @@ export function commandAdapter(root: string, entry: CommandAdapterConfig, all: r
   return {
     name: entry.name,
     reads: (file) => commandAdapterFor(file, all) === entry,
-    // Tests read with the code are units like any other, so their edges say what they use (ADR 0053).
+    // An adapter that can tell test code from the rest says what it uses (ADR 0058). For another, tests read with the
+    // code are units like any other, so their edges say so (ADR 0053), but only in a file that holds nothing else.
     usedBy(tests, files) {
       const asked = new Set(tests);
       const code = files.filter((file) => !asked.has(file));
-      const { response } = run([...code, ...asked].map((path) => ({ path })));
+      const { response } = run([...code, ...asked].map((path) => ({ path })), true);
       const keys = new Set(response.files.flatMap((file) => ("units" in file && !asked.has(file.path) ? file.units.map((unit) => unit.key) : [])));
       const used = new Map(tests.map((test) => [test, new Set<string>()]));
       for (const file of response.files) {
         if (!("units" in file)) continue;
-        for (const { to } of file.units.flatMap((unit) => unit.edges)) if (keys.has(to)) used.get(file.path)?.add(to);
+        if (file.testUses) for (const to of file.testUses) used.get(file.path)?.add(to);
+        else if (isTestFile(file.path)) for (const { to } of file.units.flatMap((unit) => unit.edges)) if (keys.has(to)) used.get(file.path)?.add(to);
       }
       return used;
     },

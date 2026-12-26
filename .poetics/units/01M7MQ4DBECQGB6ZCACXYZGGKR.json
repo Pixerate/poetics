@@ -38,6 +38,29 @@
           "ref": "packages/core/src/adapter-protocol.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7cfa23e3e3c1dc6e22c24cc822f226f5501b703424b2f6944ef8cad70a3a2b2a",
+      "interfaceHash": "b3:8921c24a69eefa2d511e9588cd221ca427feb3d25aa51b77811c4fcdb2ed1375",
+      "parent": "b3:67d98cbd677d0dfb5aa206ed3be084be72aad767dcd210e952145f725997fb38",
+      "change": "behaviour",
+      "rationale": "Refuse a test's use of a key that is no unit in the batch, as an edge to one is refused",
+      "deps": {
+        "01M7MQ4DBE8DNGFJMWW9W6JPVN": "b3:74756ecf1cc81401db4e6b08f1d2dd588e8bf165c961a39de93d7b479e3bb82a",
+        "01M7MQ4DBE8YHTA9X1V29E3DTR": "b3:8740b8ac7930e632093ddaac6578a5576ad713aa7f58467041dde425d7f36fdc",
+        "01M7MQ4DBEWA0HJN05H1YYTSY6": "b3:ccbe23b2d05990eea2e71834c6ac8cd83170f9c5a4fc02406c0bae3420d71600"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
     }
   ],
   "docs": "Checks a schema-valid response against its request: paths, keys, owners and edge targets.",

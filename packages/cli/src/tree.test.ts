@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PoeticsConfig } from "@poetics/store";
 import { FN_A, SCOPE, makeGitRepo, runGit, write } from "./test-helpers.ts";
-import { affectsNoTest, isTestFile, treeHash } from "./tree.ts";
+import { affectsNoTest, isTestFile, mayHoldTests, testsChanged, treeHash } from "./tree.ts";
 
 const UID = "01JB8K0000000000000000000A";
 const CONFIG: PoeticsConfig = { ...SCOPE, adapters: ["typescript"] };
@@ -15,10 +15,31 @@ describe("isTestFile and affectsNoTest", () => {
     expect(["Tests/CartTests.swift", "AppTests/Cart/CartSpec.swift", "Packages/A/Tests/ATests/CartTest.swift"].map(isTestFile)).toEqual([true, true, true]);
     // An app's own code, and a helper that holds no tests.
     expect(["App/SpeedTest.swift", "Tests/ATests/MockCart.swift", "Contests/Test.txt"].map(isTestFile)).toEqual([false, false, false]);
+    expect(["tests/cart.rs", "crates/a/tests/cart/main.rs", "src/cart/tests.rs", "src/cart_test.rs"].map(isTestFile)).toEqual([true, true, true, true]);
+    // A module the tests share, and code that only sounds like a test.
+    expect(["tests/common/mod.rs", "src/contests.rs", "src/latest.rs"].map(isTestFile)).toEqual([false, false, false]);
     const skip = affectsNoTest(CONFIG);
     expect(["README.md", ".poetics/units/x.json", ".poetics/config.json", "src/a.ts", "fixtures/a.json"].map(skip)).toEqual([true, true, false, false, false]);
     const custom = affectsNoTest({ ...CONFIG, test: { ignore: ["fixtures/**", "src/**"] } });
     expect(["README.md", "fixtures/a.json", "src/a.ts", "src/a.test.ts"].map(custom)).toEqual([false, true, false, false]);
+  });
+});
+
+describe("tests in a file of code", () => {
+  it("may be in a Rust file that has a test attribute, and in no other language's", () => {
+    expect([["a.rs", "#[tokio::test]"], ["a.rs", "#[cfg(test)]"], ["a.rs", "fn test() {}"], ["a.ts", "#[test]"]].map(([path, text]) => mayHoldTests(path!, text!))).toEqual([true, true, false, false]);
+  });
+
+  it("changed only when their module did", () => {
+    const file = (code: string, test: string) => `${code}\n#[cfg(test)]\nmod tests {\n    ${test}\n}\n`;
+    expect(testsChanged("a.rs", file("fn a() {}", "x"), file("fn a() { b() }", "x"))).toBe(false);
+    expect(testsChanged("a.rs", file("fn a() {}", "x"), file("fn a() {}", "y"))).toBe(true);
+    expect(testsChanged("a.rs", "fn a() {}", file("fn a() {}", "x"))).toBe(true);
+    expect(testsChanged("a.rs", file("fn a() {}", "x").replace("mod", "#[allow(dead_code)]\npub(crate) mod"), file("", "x").replace("mod", "#[allow(dead_code)]\npub(crate) mod"))).toBe(false);
+    // Tests outside a module cannot be told apart, a new file has only new tests, and other languages' files hold nothing else.
+    expect(testsChanged("a.rs", "#[test]\nfn a() {}", "#[test]\nfn a() {}\n")).toBe(true);
+    expect(testsChanged("a.rs", undefined, "")).toBe(true);
+    expect(testsChanged("a.test.ts", "", "")).toBe(true);
   });
 });
 

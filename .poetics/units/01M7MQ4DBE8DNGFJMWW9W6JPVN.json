@@ -33,6 +33,24 @@
           "ref": "packages/core/src/adapter-protocol.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:74756ecf1cc81401db4e6b08f1d2dd588e8bf165c961a39de93d7b479e3bb82a",
+      "interfaceHash": "b3:86abc327333e4d972f3d1142a145c64af2d3199562bbc8a899130c420ceb76de",
+      "parent": "b3:eb9cadd814ab6d47e49991c8c11631faf1052efd86458b364fbfda07d6f689ed",
+      "change": "interface",
+      "rationale": "Let a run ask for testUses, so an adapter that knows the field never sends it to a Poetics that would refuse it",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
     }
   ],
   "docs": "One batch of files for an adapter to read as one program.",
