@@ -74,7 +74,7 @@ const LANGUAGES: readonly Language[] = [
     sources: "src",
     extension: "rs",
     // Files of tests say so in the file that names them (`#[cfg(test)] mod tests;`), which the adapter does not see.
-    // Not all of EXCLUDE: `build` and `dist` are ordinary names for a Rust module.
+    // Not all of EXCLUDE: `build` is an ordinary name for a Rust module.
     exclude: ["**/node_modules/**", "**/build.rs", "**/tests/**", "**/tests.rs", "**/*_test.rs", "**/*_tests.rs", "**/benches/**", "**/examples/**", "**/target/**", "**/vendor/**"],
   },
 ];

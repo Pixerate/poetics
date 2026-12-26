@@ -25,8 +25,9 @@ repository may not, and a program installed that way is not pinned by it.
   it does Swift, and a repository can have both.
 - **Rust's exclusions are its own.** Tests, benches, examples, build scripts,
   `target` and `vendor` are left out, and so are files named `tests.rs`: what says
-  that such a file is a test is in the file that declares it. `build` and `dist` are
-  not, as they are ordinary module names, unless the repository also has TypeScript.
+  that such a file is a test is in the file that declares it. `build` is
+  not, as it is an ordinary module name, unless the repository also has TypeScript.
+  A folder named `dist` is never read, in any language.
 
 ## Consequences
 

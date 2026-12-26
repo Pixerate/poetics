@@ -11,12 +11,30 @@ import type { PoeticsConfig } from "@poetics/store";
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 // The folder counts too: `SpeedTest.swift` may be an app's own code, and a test target holds helpers beside its tests.
 const SWIFT_TEST_FILE = /(^|\/)[^/]*Tests\/(.*\/)?[^/]*(Test|Spec)s?\.swift$/;
+// Cargo builds each file in a `tests` folder, or its `main.rs`, as a test. The rest are modules of tests by convention.
+const RUST_TEST_FILE = /(^|\/)(tests\/([^/]+\/main|[^/]+)|tests|[^/]+_tests?)\.rs$/;
+const RUST_TEST_MODULE = /^[ \t]*#\[cfg\((all\()?test\b.*\n([ \t]*#\[.*\n)*[ \t]*(pub\S* )?mod \w+ *\{/m;
 const DEFAULT_IGNORE = ["**/*.md"];
 const AT_ONCE = 64;
 
-/** Whether a file is a test by its name, and for Swift by its folder. */
+/** Whether a file is a test by its name, and for Swift and Rust by its folder. */
 export function isTestFile(path: string): boolean {
-  return TEST_FILE.test(path) || SWIFT_TEST_FILE.test(path);
+  return TEST_FILE.test(path) || SWIFT_TEST_FILE.test(path) || RUST_TEST_FILE.test(path);
+}
+
+/** Whether a file may hold tests beside its code, as Rust's do. Its adapter says whether it does (ADR 0058). */
+export function mayHoldTests(path: string, text: string): boolean {
+  return path.endsWith(".rs") && /#\[[^\]]*test/.test(text);
+}
+
+/** Whether the tests in a file changed between two texts of it. Only a Rust test module can be told from the code around it. */
+export function testsChanged(path: string, before: string | undefined, after: string | undefined): boolean {
+  if (!path.endsWith(".rs") || before === undefined || after === undefined) return true;
+  const [was, is] = [before, after].map((text) => {
+    const at = text.search(RUST_TEST_MODULE);
+    return at === -1 ? undefined : text.slice(at);
+  });
+  return was === undefined || was !== is;
 }
 
 /** Whether a file affects no test: what `test.ignore` names, and the store's own records, but not its config. */

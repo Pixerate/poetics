@@ -1,0 +1,37 @@
+{
+  "uid": "01MATC7CKYAFH0XBSE8CM03FB8",
+  "kind": "function",
+  "framework": "none",
+  "name": "mayHoldTests",
+  "location": {
+    "file": "packages/cli/src/tree.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:0bfe2d59f7a920aa3d2e6afa27b7d91922121a964caca2c08dc9b42a9352e3ab",
+      "interfaceHash": "b3:29931b23c4f65d902daf9421b05d6ac133b770d8ca9701b6865818facf950868",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Spare the adapter the Rust files with no test attribute when looking for tests",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether a file may hold tests beside its code, as Rust's do. Its adapter says whether it does (ADR 0058).",
+  "docsAgainst": "b3:0bfe2d59f7a920aa3d2e6afa27b7d91922121a964caca2c08dc9b42a9352e3ab",
+  "tests": [
+    {
+      "file": "packages/cli/src/tree.test.ts",
+      "via": "static"
+    }
+  ]
+}

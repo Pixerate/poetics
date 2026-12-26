@@ -241,12 +241,15 @@ stdout:
 
 - [`schemas/adapter-request.schema.json`](../schemas/adapter-request.schema.json):
   `protocol`, the repository `root`, and `files`, each a relative `path` with
-  an optional `text` (the file as it was at a commit).
+  an optional `text` (the file as it was at a commit). `tests` asks what each file's
+  tests use as well.
 - [`schemas/adapter-response.schema.json`](../schemas/adapter-response.schema.json):
   `protocol`, the `adapter`'s name, version and `rules`, and one entry per
   file with its `units` or an `error`. Each unit has a `key` (`path#name`),
   kind, framework, lines, hashes (`b3:` only), fingerprint, `signatureText`,
   `edges` (each with a `resolution`, `exact` or `name`) and `unresolved` uses.
+  A file can have `testUses`, the keys of the units its test code uses
+  ([ADR 0058](decisions/0058-rust-tests-are-linked-by-the-adapter.md)).
 
 The `kind` and `framework` of a unit come from the unit schema, so an adapter
 can only report what the store can hold. Swift brought `swiftui` as a
@@ -375,8 +378,10 @@ one beside it that names it (`a.ts` and `a.test.ts`, or `A.svelte` and
 `A.test.ts`) or, when there is none, every `*.test.*` or `*.spec.*` file of the
 same package that uses it, wherever the package keeps them. For Swift they are the
 test files of the same `Package.swift` with an edge to it, by the adapter's reading
-([ADR 0053](decisions/0053-swift-tests-are-linked-through-the-adapter.md)). They are linked
-when the unit is created, and when a test file is added or changed since
+([ADR 0053](decisions/0053-swift-tests-are-linked-through-the-adapter.md)). For Rust they
+are the unit's own file, when tests in it use the unit, or else the files with such tests
+under the same `Cargo.toml` ([ADR 0058](decisions/0058-rust-tests-are-linked-by-the-adapter.md)).
+They are linked when the unit is created, and when a test file is added or changed since
 `--since` and the unit has no link to it yet. The unit is looked for at its new place and by its
 new name, so a test rewritten beside a moved or renamed unit is found. If the
 unit links test files deleted since `--since`, the new file replaces them

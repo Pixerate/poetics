@@ -36,6 +36,29 @@
           "ref": "packages/core/src/adapter-protocol.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:5ef2d25d6ad54815747190e9e54002ad21fc7b2e7a169a3e5088cf3db5559b9b",
+      "interfaceHash": "b3:ad99f5fa85491cef849c5cceabfd4ea6279c3d12f5353e6a013f5677cb35f035",
+      "parent": "b3:3861bb0ac472532d5b0ce8b3dea3a4fed689f20b3ed2348185779f5eef82d1dd",
+      "change": "interface",
+      "rationale": "Carry testUses, since test code beside the code has no units whose edges could say it",
+      "deps": {
+        "01M7MQ4DBEG9QSH6VHH2V8NE5B": "b3:bdd2639bc9176053013d368fb6e891992858564c190f59f9d30ee079bca26013"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
     }
-  ]
+  ],
+  "docs": "`testUses` has the keys of the units that the test code in the file uses directly (ADR 0058).",
+  "docsAgainst": "b3:5ef2d25d6ad54815747190e9e54002ad21fc7b2e7a169a3e5088cf3db5559b9b"
 }

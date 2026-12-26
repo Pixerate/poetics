@@ -234,6 +234,7 @@ describe("adapter protocol schemas", () => {
 
   it("rejects another protocol version", () => {
     expect(validator.adapterRequest({ protocol: 2, root: "/r", files: [] }).valid).toBe(false);
+    expect([true, false].map((tests) => validator.adapterRequest({ protocol: 1, root: "/r", files: [], tests }).valid)).toEqual([true, false]);
     expect(validator.adapterResponse({ ...response([]), protocol: 2 }).valid).toBe(false);
   });
 
@@ -323,6 +324,10 @@ describe("adapterResponseProblems", () => {
       ["an unknown edge kind", withUnit({ edges: [{ to: "a.swift#g()", kind: "inherits", resolution: "name" }] })],
       ["an unresolved use with an empty reason", withUnit({ unresolved: [{ kind: "calls", line: 1, name: "g", reason: "" }] })],
       ["an empty name", withUnit({ name: "" })],
+      ["what a file's tests use", response([{ path: "a.rs", units: [], testUses: ["a.rs#f"] }])],
+      ["a test's use with no file", response([{ path: "a.rs", units: [], testUses: ["f"] }])],
+      ["tests' uses that are no list", response([{ path: "a.rs", units: [], testUses: "a.rs#f" }])],
+      ["tests' uses in a file not read", response([{ path: "a.rs", error: "x", testUses: [] }])],
     ];
     for (const [label, value] of cases) {
       const clean = JSON.parse(JSON.stringify(value)) as unknown;

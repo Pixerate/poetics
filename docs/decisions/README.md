@@ -64,5 +64,6 @@ new record here.
 | [0055](0055-rust-units-include-private-code.md) | Rust units are every function, type and trait, private ones too | Accepted |
 | [0056](0056-rust-methods-follow-their-type-and-trait.md) | A Rust method follows its type and its trait when either is renamed | Accepted |
 | [0057](0057-the-rust-adapter-ships-through-npm.md) | The Rust adapter ships through npm as the Swift one does, and init sets either up | Accepted |
+| [0058](0058-rust-tests-are-linked-by-the-adapter.md) | A Rust file can hold its own tests, so its adapter says what they use | Accepted |
 
 New records copy [`template.md`](template.md).

@@ -262,3 +262,59 @@ describe("linking tests a command adapter reads (ADR 0053)", () => {
     expect(commandAdapter(root, swift("echo")).usedBy!(tests, ["Sources/A/Draw.swift"])).toEqual(new Map([[tests[0], new Set()]]));
   });
 });
+
+describe("tests of Rust units", { timeout: 30_000 }, () => {
+  const RUST: CommandAdapterConfig = { ...swift("echo"), name: "rust", command: [process.execPath, FAKE, "echo", "rust"], include: ["**/*.rs"] };
+  const SCOPE = { adapters: [RUST], include: ["**/src/**/*.rs"] };
+  const code = (name: string, calls = "", test = "") => `func ${name}() {\n  ${calls}\n}\n${test ? `#[cfg(test)]\nmod tests {\n  #[test]\n  ${test}\n}\n` : ""}`;
+  const CART = "crates/shop/src/cart.rs";
+  const files = {
+    "Cargo.toml": "",
+    "crates/shop/Cargo.toml": "",
+    [CART]: `${code("add")}${code("total", "add()", "total()")}`,
+    "crates/shop/tests/cart.rs": "#[test]\nadd() total()",
+    "crates/shop/tests/common/mod.rs": "#[test]\nadd()",
+    "tests/whole.rs": "#[test]\nadd()",
+  };
+  const linked = (units: Iterable<Unit>) => Object.fromEntries([...units].map((unit) => [unit.name, (unit.tests ?? []).map((test) => test.file)]));
+
+  it("links the tests in a unit's own file, and those elsewhere in its package when there are none", async () => {
+    const { root, config } = await repo(files, [RUST]);
+    const plan = await planIndex(root, { ...config, ...SCOPE }, { rationale: "New code." });
+    expect(linked(plan.created)).toEqual({ "add()": ["crates/shop/tests/cart.rs", "crates/shop/tests/common/mod.rs"], "total()": [CART] });
+  });
+
+  it("does not add tests elsewhere to a unit linked to its own file, and links tests written there since", async () => {
+    const { root, config } = await repo(files, [RUST]);
+    const all = { ...config, ...SCOPE };
+    await applyIndex(root, await planIndex(root, all, { rationale: "New code." }), human);
+    runGit(root, "add", "-A");
+    runGit(root, "-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-qm", "one");
+    await write(root, "crates/shop/tests/cart.rs", "#[test]\nadd() total() // edited");
+    expect((await planIndex(root, all, { since: "HEAD" })).linked).toEqual([]);
+    await write(root, CART, `${code("add")}${code("total", "add()", "total() add()")}`);
+    expect((await planIndex(root, all, { since: "HEAD" })).linked).toMatchObject([{ key: `${CART}#add()`, test: CART }]);
+  });
+
+  it("warns of a changed unit whose tests did not change, though they are in the same file", async () => {
+    const { root, config } = await repo(files, [RUST]);
+    const all = { ...config, ...SCOPE };
+    await applyIndex(root, await planIndex(root, all, { rationale: "New code." }), human);
+    runGit(root, "add", "-A");
+    runGit(root, "-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-qm", "one");
+    const unverified = async (test: string) => {
+      await write(root, CART, `${code("add")}${code("total", "add() + 1", test)}`);
+      await applyIndex(root, await planIndex(root, all, { rationale: "Totals include the fee." }), human);
+      return (await checkChange(root, "HEAD", all)).findings.filter((finding) => finding.kind === "unverified").map((finding) => finding.message);
+    };
+    expect(await unverified("total()")).toEqual([expect.stringContaining(`none of its linked tests changed (${CART})`)]);
+    expect(await unverified("total() == 1")).toEqual([]);
+  });
+
+  it("takes nothing from a file of code when the adapter cannot tell its tests apart", async () => {
+    const { root } = await repo({ "src/a.rs": code("a", "b()", "b()"), "src/b.rs": code("b") }, []);
+    const old = { ...RUST, name: "swift", command: [process.execPath, FAKE, "echo"] };
+    expect(commandAdapter(root, old).usedBy!(["src/a.rs"], ["src/a.rs", "src/b.rs"])).toEqual(new Map([["src/a.rs", new Set()]]));
+    expect(commandAdapter(root, RUST).usedBy!(["src/a.rs"], ["src/a.rs", "src/b.rs"])).toEqual(new Map([["src/a.rs", new Set(["src/b.rs#b()"])]]));
+  });
+});

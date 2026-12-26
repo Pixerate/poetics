@@ -58,9 +58,9 @@ its last arguments:
 default. Add `"--reporter=default", "--reporter=@poetics/testlink"` to the command to
 record each run as evidence.
 
-### Swift tests
+### Swift and Rust tests
 
-`swift test` takes no file names, so give the Swift adapter a command of its own
+`swift test` and `cargo test` take no file names, so give the adapter a command of its own
 ([ADR 0054](decisions/0054-an-adapter-can-name-its-test-command.md)):
 
 ```json
@@ -70,9 +70,11 @@ record each run as evidence.
 ]
 ```
 
-It runs every Swift test when a change needs any of them, and not when the change is
-only to another language's code. A file that no adapter reads, such as
-`package.json`, may matter to both, so both run. For an app without a
+For Rust it is `["cargo", "test", "--workspace"]`.
+
+It runs every test of the language when a change needs any of them, and not when the
+change is only to another language's code. A file that no adapter reads, such as
+`package.json`, may matter to each, so all run. For an app without a
 `Package.swift`, use the `xcodebuild test` command you already run.
 
 ## Checking a push

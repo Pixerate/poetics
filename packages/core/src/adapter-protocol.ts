@@ -13,6 +13,8 @@ export interface AdapterRequest {
   root: string;
   /** `text` is the file as it was at a commit; without it the adapter reads the file from disk. */
   files: Array<{ path: string; text?: string }>;
+  /** Asks for each file's `testUses` too. An adapter that does not know it ignores it. */
+  tests?: true;
 }
 
 export interface AdapterResponse {
@@ -22,7 +24,8 @@ export interface AdapterResponse {
   files: AdapterFile[];
 }
 
-export type AdapterFile = { path: string; units: AdapterUnit[] } | { path: string; error: string };
+/** `testUses` has the keys of the units that the test code in the file uses directly (ADR 0058). */
+export type AdapterFile = { path: string; units: AdapterUnit[]; testUses?: string[] } | { path: string; error: string };
 
 export interface AdapterUnit {
   /** `path#name`, unique in the batch. */
@@ -70,6 +73,7 @@ export function checkAdapterResponse(request: AdapterRequest, response: AdapterR
   }
   for (const file of response.files) {
     if (!("units" in file)) continue;
+    for (const key of file.testUses ?? []) if (!keys.has(key)) errors.push(`${file.path}: its tests use ${key}, which is not a unit in the batch`);
     for (const unit of file.units) {
       if (unit.owner === unit.key) errors.push(`${unit.key}: owns itself`);
       else if (unit.owner !== undefined && !keys.has(unit.owner)) errors.push(`${unit.key}: owner ${unit.owner} is not a unit in the batch`);
@@ -141,10 +145,11 @@ export function adapterResponseProblems(value: unknown): string[] {
     if (!isObject(file)) return at(path, "must be an object");
     const hasUnits = "units" in file;
     if (hasUnits === "error" in file) return at(path, "must have exactly one of units and error");
-    only(path, file, ["path", hasUnits ? "units" : "error"]);
+    only(path, file, ["path", ...(hasUnits ? ["units", "testUses"] : ["error"])]);
     required(path, file, ["path"]);
     if ("path" in file) string(`${path}/path`, file["path"], PATH, true);
     if (!hasUnits) return string(`${path}/error`, file["error"], undefined, true);
+    if ("testUses" in file) array(`${path}/testUses`, file["testUses"], (path, key) => string(path, key, KEY));
     array(`${path}/units`, file["units"], (path, unit) => {
       if (!isObject(unit)) return at(path, "must be an object");
       const keys = ["key", "name", "kind", "framework", "startLine", "endLine", "contentHash", "interfaceHash", "fingerprint", "signatureText", "edges", "unresolved"];

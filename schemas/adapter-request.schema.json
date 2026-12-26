@@ -24,6 +24,10 @@
           }
         }
       }
+    },
+    "tests": {
+      "const": true,
+      "description": "Asks for each file's testUses too (ADR 0058). An adapter that does not know it ignores it."
     }
   },
   "$defs": {

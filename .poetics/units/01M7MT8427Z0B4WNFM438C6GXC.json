@@ -33,7 +33,31 @@
           "ref": "packages/store/src/schemas.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:ca4e3255bfdaddb32a83ebe9ec33ae633e19e781c620fdd89b1a54482f3381bb",
+      "interfaceHash": "b3:97bb9b0d27a85dbcf81ccfa76acc7692f6ace75c194d75d3a1b02dcd58f840e1",
+      "parent": "b3:ecb3e15d1af5987a26a287a16be355a666b11db48380c5d0f2aa1e34a3742e42",
+      "change": "behaviour",
+      "rationale": "Accept testUses on a file that was read, and refuse anything that is not a list of keys",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0058-rust-tests-are-linked-by-the-adapter.md"
+        }
+      ]
     }
   ],
-  "docs": "Where a parsed value breaks the shape of `schemas/adapter-response.schema.json`, so the core can refuse a malformed\nresponse without loading the schemas at runtime. Empty for a well-formed response. Kept in step with the schema by\na test that runs both over the same cases."
+  "docs": "Where a parsed value breaks the shape of `schemas/adapter-response.schema.json`, so the core can refuse a malformed\nresponse without loading the schemas at runtime. Empty for a well-formed response. Kept in step with the schema by\na test that runs both over the same cases.",
+  "tests": [
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "explicit"
+    }
+  ]
 }
