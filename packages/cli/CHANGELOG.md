@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.36.0
+
+### Minor Changes
+
+- [#199](https://github.com/Pixerate/poetics/pull/199) [`bc83b48`](https://github.com/Pixerate/poetics/commit/bc83b4873f49f4609498f7194e2840beffffffd5) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics init` finds Swift code and sets up its adapter, `@poetics/adapter-swift`, when it is installed. Without it, `init` leaves Swift out and says how to add it, or changes nothing when all the code is Swift. The exported `Adapter` type is gone: `InitConfig` lists adapters as the config does.
+
 ## 0.35.1
 
 ### Patch Changes
