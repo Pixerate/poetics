@@ -133,7 +133,10 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
   const rationaleCounts = new Map<string, number>();
   // Backfill infers one rationale for all that a commit added, and says so in the version (ADR 0011). Nobody wrote
   // it, so there is no one to ask for a better one or a link: adopting Poetics would warn about nearly every unit.
-  for (const { version } of newVersions) if (!version.inferred) rationaleCounts.set(version.rationale, (rationaleCounts.get(version.rationale) ?? 0) + 1);
+  // An edit to a member is an edit to its owner too, so an owner that gives its member's reason has said all there is to say.
+  const memberReasons = new Set(newVersions.flatMap(({ unit, version }) => (unit.owner ? [`${unit.owner} ${version.rationale}`] : [])));
+  const countsAsReason = ({ unit, version }: (typeof newVersions)[number]) => !version.inferred && !memberReasons.has(`${unit.uid} ${version.rationale}`);
+  for (const added of newVersions) if (countsAsReason(added)) rationaleCounts.set(added.version.rationale, (rationaleCounts.get(added.version.rationale) ?? 0) + 1);
   const dependents = (uid: string) => units.filter((u) => Object.hasOwn(u.versions.at(-1)?.deps ?? {}, uid));
   const versioned = new Set(newVersions.map(({ unit }) => unit.uid));
 
@@ -182,7 +185,7 @@ export async function checkChange(root: string, since: string, scope: Scope & Pi
       });
     }
     // Rehash rationale is the same for every unit by design.
-    if (version.change !== "rehash" && !version.inferred && (rationaleCounts.get(version.rationale) ?? 0) >= 3) {
+    if (version.change !== "rehash" && countsAsReason({ unit, file, version }) && (rationaleCounts.get(version.rationale) ?? 0) >= 3) {
       findings.push({
         severity: "warning",
         kind: "repeated-rationale",

@@ -375,6 +375,26 @@ describe("checkChange", () => {
     expect(report.findings[0]!.message).toBe("c: the same rationale is used for 3 units; say what changed for this one in its version's rationale (poetics_record_rationale)");
   });
 
+  it("does not count an owner that repeats its member's rationale", async () => {
+    const root = await makeGitRepo(UID);
+    const add = async (uid: string, name: string, extra: Partial<Unit> = {}) => {
+      const source = `export function ${name}() {}`;
+      await write(root, `src/${name}.ts`, `${source}\n`);
+      const unit = unitFor(uid, name, source, { location: { file: `src/${name}.ts` }, ...extra });
+      unit.versions[0]!.rationale = "Count taps";
+      await writeUnitFile(root, unit);
+    };
+    const owner = "01JB8K0000000000000000000C";
+    await add(owner, "c");
+    await add("01JB8K0000000000000000000D", "d", { owner });
+    await add("01JB8K0000000000000000000E", "e", { owner });
+    expect(kinds(await checkChange(root, "HEAD", SCOPE))).toEqual([]);
+    // Three units with a reason of their own are still too many for one, and the owner is not told off with them.
+    await add("01JB8K0000000000000000000F", "f");
+    const report = await checkChange(root, "HEAD", SCOPE);
+    expect(report.findings.map((finding) => finding.message.replace(/:.*?(\d) units.*/, " $1"))).toEqual(["d 3", "e 3", "f 3"]);
+  });
+
   describe("rehash versions", () => {
     const rehashOf = (unit: Unit, code: string, rationale = "Rehashed by the indexer.") => {
       const [decl] = declarationsIn("src/a.ts", code);
