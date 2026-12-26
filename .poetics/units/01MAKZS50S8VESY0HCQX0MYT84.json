@@ -27,6 +27,27 @@
           "ref": "docs/decisions/0043-what-ci-re-checks.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:a7b47ef0cadda8fd8205d3738e905db794e01e63a78662803eb54948e5f437c2",
+      "interfaceHash": "b3:99b147fcd008dcdc9ac81d5de31f1da5aba444302982a9cd7c247e6b87ff9d1a",
+      "parent": "b3:4d86dc7605be0aeafeee10d3dfd51ea8fcc8c69cb0395b9a76f56d5230f4c417",
+      "change": "behaviour",
+      "rationale": "Adapters' tests have no recorded runs to trust, so a plan with any of them always has something to run. ADR 0054.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
   "docs": "Whether the plan leaves anything to run.",
@@ -35,6 +56,10 @@
     {
       "file": "packages/cli/src/recheck.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
     }
   ]
 }

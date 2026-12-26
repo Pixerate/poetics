@@ -27,14 +27,39 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:218b2c7c5d792d4293fb51feeba88f605152c33871102977b711497a2f19568f",
+      "interfaceHash": "b3:4e4f6b1a0700d29f60bd7e1117ede8e7002b5bd603af8a92a89ccdee6820e8b5",
+      "parent": "b3:274f583ceb310ea227046657abb55e426fa9ffe6e413ecc9a13e661ad31c22c2",
+      "change": "interface",
+      "rationale": "A change can need only an adapter's tests, with nothing for test.command, and that must not read as nothing to run. ADR 0054.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
-  "docs": "Whether the plan leaves nothing to run.",
-  "docsAgainst": "b3:274f583ceb310ea227046657abb55e426fa9ffe6e413ecc9a13e661ad31c22c2",
+  "docs": "Whether the plan leaves anything to run.",
+  "docsAgainst": "b3:218b2c7c5d792d4293fb51feeba88f605152c33871102977b711497a2f19568f",
   "tests": [
     {
       "file": "packages/cli/src/testing.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
     }
   ]
 }

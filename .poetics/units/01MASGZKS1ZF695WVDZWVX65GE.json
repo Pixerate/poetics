@@ -1,0 +1,40 @@
+{
+  "uid": "01MASGZKS1ZF695WVDZWVX65GE",
+  "kind": "function",
+  "framework": "none",
+  "name": "formatAdapterTests",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8915e85f1a3883cb1a51376648c313b864f4f124af300e482668c71e50911ab3",
+      "interfaceHash": "b3:3596fd75876d818e606220db6a28bbc27185f3dbcf863550dfaecb30ddcda41b",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "The test and re-check reports list adapters' runs in the same words, so it is written once. ADR 0054.",
+      "deps": {
+        "01MASGZKS0NFZCZQ6XX03W83QJ": "b3:1a1d718b3db246b810afe771313db996b0cf1412a231fcd371949d735317acbd"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What each adapter's own command runs, and what for.",
+  "docsAgainst": "b3:8915e85f1a3883cb1a51376648c313b864f4f124af300e482668c71e50911ab3",
+  "tests": [
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
+    }
+  ]
+}

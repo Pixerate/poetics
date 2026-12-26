@@ -28,7 +28,7 @@ export { treeHash } from "./tree.ts";
 export type { PrunePlan } from "./prune.ts";
 export { applyPrune, formatPrune, planPrune } from "./prune.ts";
 export type { TestPlan } from "./testing.ts";
-export { formatTestPlan, hasTests, outsideUnits, planTests, runTests } from "./testing.ts";
+export { formatTestPlan, hasTests, outsideUnits, planTests, runPlan, runTests } from "./testing.ts";
 export { AdapterError } from "./command-adapter.ts";
 export type { Drift, DriftFinding, DriftKind } from "./drift.ts";
 export { DRIFT_SEVERITY, compareCodeWithStore } from "./drift.ts";

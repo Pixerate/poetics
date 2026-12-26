@@ -94,6 +94,12 @@ describe("config and lock schemas", () => {
     expect(validator.config(defaultConfig()).valid).toBe(true);
   });
 
+  it("accepts an adapter's own test command, and not an empty one", () => {
+    const config = (command: string[]) => ({ version: 1, adapters: [{ name: "swift", command: ["poetics-swift"], include: ["**/*.swift"], test: { command } }], include: ["Sources/**"] });
+    expect(validator.config(config(["swift", "test"])).valid).toBe(true);
+    expect(validator.config(config([])).valid).toBe(false);
+  });
+
   it("rejects a config with no adapters", () => {
     expect(validator.config({ version: 1, adapters: [], include: ["src"] }).valid).toBe(false);
   });

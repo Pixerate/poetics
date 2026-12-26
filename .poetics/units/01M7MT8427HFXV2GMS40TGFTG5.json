@@ -33,6 +33,24 @@
           "ref": "packages/cli/src/command-adapter.test.ts"
         }
       ]
+    },
+    {
+      "contentHash": "b3:5099be0bbb4758cc0f068b3478c7d236a70b61d3e8a739a50faa077ed0c31d7c",
+      "interfaceHash": "b3:e89730df26e9b94bffad1b4b091840d14f9baa451f7824338ae80fd0a6570710",
+      "parent": "b3:a52a2ed1d6f2aa76d9a11b26cfe4d7cd4dc564344da68f2f8bb0cbc64dfcba59",
+      "change": "interface",
+      "rationale": "Holds the command that runs the tests of the adapter's language, beside the files that say which language it is. ADR 0054.",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
   "docs": "An out-of-process adapter: a command run once per batch of the files its `include` matches (ADR 0025).",
@@ -40,6 +58,10 @@
     {
       "file": "packages/store/src/scope.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/store/src/schemas.test.ts",
+      "via": "explicit"
     }
   ]
 }

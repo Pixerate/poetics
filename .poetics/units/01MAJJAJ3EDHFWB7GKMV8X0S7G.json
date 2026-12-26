@@ -27,12 +27,38 @@
           "ref": "docs/decisions/0042-which-tests-a-change-needs.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:7ccc0c3d1f3db6f1b9ba9c188fc13eb42e92c31564a4466fb208a73c0ceab28e",
+      "interfaceHash": "b3:e9d5707aabf4e99fa831ef0265a57ab5e89005a12640bd535ae07a1078d7b875",
+      "parent": "b3:154a66dd9ab47a6bd5efad9cab84d37cb6771df1825bfdb229ba164cfa5178d6",
+      "change": "behaviour",
+      "rationale": "Says which adapter's tests will run and for which files, since that can be the slowest part of a run. ADR 0054.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
+        "01MASGZKS1ZF695WVDZWVX65GE": "b3:8915e85f1a3883cb1a51376648c313b864f4f124af300e482668c71e50911ab3"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
   "tests": [
     {
       "file": "packages/cli/src/testing.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
     }
   ]
 }

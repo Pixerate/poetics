@@ -60,15 +60,20 @@ record each run as evidence.
 
 ### Swift tests
 
-`swift test` takes no file names, so `test.command` needs a script that ignores
-them and runs every test:
+`swift test` takes no file names, so give the Swift adapter a command of its own
+([ADR 0054](decisions/0054-an-adapter-can-name-its-test-command.md)):
 
 ```json
-"test": { "command": ["sh", "-c", "swift test"] }
+"adapters": [
+  "typescript",
+  { "name": "swift", "command": ["poetics-swift"], "include": ["**/*.swift"], "test": { "command": ["swift", "test"] } }
+]
 ```
 
-With tests in Vitest too, the script must run both: Vitest does not run the Swift
-files it is given, and may pass without them.
+It runs every Swift test when a change needs any of them, and not when the change is
+only to another language's code. A file that no adapter reads, such as
+`package.json`, may matter to both, so both run. For an app without a
+`Package.swift`, use the `xcodebuild test` command you already run.
 
 ## Checking a push
 

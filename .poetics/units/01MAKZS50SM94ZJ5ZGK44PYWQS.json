@@ -27,12 +27,39 @@
           "ref": "docs/decisions/0043-what-ci-re-checks.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:b7b8bec10278fbaf48df0a5d4e401ea3907329f73ab3db4da9a86b6d4089a2f1",
+      "interfaceHash": "b3:f5af7d64bdb20533ef1b06644b3e29d76e3cb2d4384baf8701459754c47f325f",
+      "parent": "b3:e038c8a048d07ba518a4cd813ea3ac8cc6877495ada0b0c961798731f8e78582",
+      "change": "behaviour",
+      "rationale": "Lists adapters' tests, which run every time, beside those that a recorded run may spare. ADR 0054.",
+      "deps": {
+        "01MAKZS50R1TH06GD44N0W1NX3": "b3:78bb1178a15e3cd16d78eee71e4cdcad280aab9324a9a75cd7ecf1a3b293bc36",
+        "01MASGZKS1ZF695WVDZWVX65GE": "b3:8915e85f1a3883cb1a51376648c313b864f4f124af300e482668c71e50911ab3",
+        "01MAJJAJ3E83VRJH10NG47MAPV": "b3:218b2c7c5d792d4293fb51feeba88f605152c33871102977b711497a2f19568f"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
   "tests": [
     {
       "file": "packages/cli/src/recheck.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
     }
   ]
 }
