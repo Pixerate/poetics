@@ -58,5 +58,6 @@ new record here.
 | [0049](0049-unedited-skills-are-updated.md) | Installed skills nobody edited are updated, known by the hashes of shipped versions | Accepted |
 | [0050](0050-the-swift-adapter-ships-through-npm.md) | The Swift adapter ships through npm, as one package of prebuilt programs | Accepted |
 | [0051](0051-swift-overloads-are-one-unit.md) | Swift overloads that differ only in types are one unit | Accepted |
+| [0052](0052-a-views-body-is-part-of-the-view.md) | The body of a SwiftUI view is part of the view, not a unit | Accepted |
 
 New records copy [`template.md`](template.md).
