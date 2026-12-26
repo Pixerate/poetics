@@ -113,6 +113,7 @@ command adapter: a separate program that speaks the adapter protocol
 
 ```json
 {
+  "version": 1,
   "adapters": [
     "typescript",
     { "name": "swift", "command": ["poetics-swift"], "include": ["**/*.swift"], "timeoutSeconds": 120 }

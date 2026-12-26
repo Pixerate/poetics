@@ -57,5 +57,6 @@ new record here.
 | [0048](0048-tests-are-linked-by-what-they-use.md) | Tests kept away from the code are linked by what they use | Accepted |
 | [0049](0049-unedited-skills-are-updated.md) | Installed skills nobody edited are updated, known by the hashes of shipped versions | Accepted |
 | [0050](0050-the-swift-adapter-ships-through-npm.md) | The Swift adapter ships through npm, as one package of prebuilt programs | Accepted |
+| [0051](0051-swift-overloads-are-one-unit.md) | Swift overloads that differ only in types are one unit | Accepted |
 
 New records copy [`template.md`](template.md).
