@@ -121,6 +121,17 @@ command adapter: a separate program that speaks the adapter protocol
 }
 ```
 
+The Swift adapter is [`poetics-swift`](https://github.com/Pixerate/poetics-swift).
+Install it from npm, ready built for macOS and Linux
+([ADR 0050](decisions/0050-the-swift-adapter-ships-through-npm.md)):
+
+```bash
+npm install --save-dev @poetics/adapter-swift
+```
+
+Poetics looks for the command in the repository's `node_modules/.bin`, then on
+your `PATH`.
+
 Files in scope that match an adapter's `include` go to that adapter and to no
 other; when two command adapters match a file, the first listed reads it. The
 command runs from the repository root without a shell, once per batch of

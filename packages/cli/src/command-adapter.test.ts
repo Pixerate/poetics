@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, readdir } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { delimiter, join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import type { Unit } from "@poetics/core";
 import { filesInScope } from "@poetics/store";
 import type { AdapterEntry, CommandAdapterConfig, PoeticsConfig } from "@poetics/store";
@@ -110,8 +110,29 @@ describe("commandAdapter", () => {
     const { root } = await repo({ "Sources/A.swift": CANVAS }, []);
     expect(() => commandAdapter(root, swift("sleep", { timeoutSeconds: 0.5 })).index(["Sources/A.swift"])).toThrow("adapter swift: timed out after 0.5 s on 1 file(s)");
     expect(() => commandAdapter(root, { name: "swift", command: ["poetics-no-such-adapter"], include: ["**"] }).index(["Sources/A.swift"])).toThrow(
-      "adapter swift: could not start poetics-no-such-adapter: is it installed and on PATH?",
+      "adapter swift: could not start poetics-no-such-adapter: is it installed, in this repository's node_modules or on PATH?",
     );
+  });
+});
+
+describe("finding the command", () => {
+  it("runs an adapter installed in the repository, before one of the same name on PATH", async () => {
+    const { root } = await repo({ "Sources/A.swift": CANVAS }, []);
+    const elsewhere = await mkdtemp(join(tmpdir(), "poetics-path-"));
+    const add = async (dir: string, mode: string) => {
+      await write(dir, "poetics-fake-swift", `#!/bin/sh\nexec "${process.execPath}" "${FAKE}" ${mode}\n`);
+      await chmod(join(dir, "poetics-fake-swift"), 0o755);
+    };
+    await add(elsewhere, "exit");
+    const adapter = commandAdapter(root, { name: "swift", command: ["poetics-fake-swift"], include: ["**/*.swift"] });
+    vi.stubEnv("PATH", `${elsewhere}${delimiter}${process.env["PATH"]}`);
+    try {
+      expect(() => adapter.index(["Sources/A.swift"])).toThrow("exited with 3");
+      await add(join(root, "node_modules/.bin"), "echo");
+      expect(adapter.index(["Sources/A.swift"]).units.map((unit) => unit.name)).toEqual(["draw()", "clamp()"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

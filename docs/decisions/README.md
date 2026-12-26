@@ -56,5 +56,6 @@ new record here.
 | [0047](0047-package-imports-lead-to-source.md) | An import of another package in the repository leads to its source | Accepted |
 | [0048](0048-tests-are-linked-by-what-they-use.md) | Tests kept away from the code are linked by what they use | Accepted |
 | [0049](0049-unedited-skills-are-updated.md) | Installed skills nobody edited are updated, known by the hashes of shipped versions | Accepted |
+| [0050](0050-the-swift-adapter-ships-through-npm.md) | The Swift adapter ships through npm, as one package of prebuilt programs | Accepted |
 
 New records copy [`template.md`](template.md).
