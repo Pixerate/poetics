@@ -56,9 +56,33 @@
           "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:5a64196f9beaa70bdb65a5e19b5969f511e3b85217204fcd713a402e79c92bfa",
+      "interfaceHash": "b3:4b339089b79401db58d5368f3b25f617a14e9ba0a4c6184d8a3945a71afec316",
+      "parent": "b3:47a6f7a0c025c57ea707cc5bc618b0999298f0bdab590bdac846a6852ae5d2a1",
+      "change": "behaviour",
+      "rationale": "Refuse to write a config that covers no code, whichever language's adapter is missing",
+      "deps": {
+        "01M6KA0K778RFNVAQG8WWE4VGF": "b3:dd9a80a8d4bbf0862d3f7c5f567e0a2e3af02baf23a62857b471a9eff5606da5",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:67d90013286967671321dfc72d3341d0e43f6f7834eaffb2d06614acae841e98",
+        "01M6M2KNYN5EEBBE5QJ7E1RAEM": "b3:30c29c699fabe1bccc0ac5478b7b3165ce4b450949bf99f2d7bd217e98c8c27b",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0057-the-rust-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
-  "docs": "Writes the config, ignores the cache and runs the snapshot backfill. Refuses a repository that has a config, or whose only code is Swift that cannot be read yet.",
+  "docs": "Writes the config, ignores the cache and runs the snapshot backfill. Refuses a repository that has a config, or whose code cannot be read until an adapter is installed.",
   "tests": [
     {
       "file": "packages/cli/src/init.test.ts",
@@ -69,5 +93,5 @@
       "via": "static"
     }
   ],
-  "docsAgainst": "b3:47a6f7a0c025c57ea707cc5bc618b0999298f0bdab590bdac846a6852ae5d2a1"
+  "docsAgainst": "b3:5a64196f9beaa70bdb65a5e19b5969f511e3b85217204fcd713a402e79c92bfa"
 }

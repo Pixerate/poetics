@@ -74,6 +74,29 @@
           "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:30c29c699fabe1bccc0ac5478b7b3165ce4b450949bf99f2d7bd217e98c8c27b",
+      "interfaceHash": "b3:cd7db63c096d9173933e3b612d2c3f5de5162fdfb95491ed9bebccfd7f938c0c",
+      "parent": "b3:c8c3218705fca8b897539b920a1a9569f7c2d72fa453f9931559aeaa89a0a098",
+      "change": "behaviour",
+      "rationale": "Name every missing adapter and how to install it, not only Swift's",
+      "deps": {
+        "01MAPVSSAR5XWJ7B0XDZCCZABD": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890",
+        "01MASWG9DH47GTYFZGKK2GHNRF": "b3:139575040f0f7660e6604ad6a42e599482ac17a276fba594b8d4927f46973c6b",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:67d90013286967671321dfc72d3341d0e43f6f7834eaffb2d06614acae841e98"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0057-the-rust-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "The plan for people: what was detected, the config, and the backfill summary.",

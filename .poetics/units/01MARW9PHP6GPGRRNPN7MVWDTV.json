@@ -27,6 +27,24 @@
           "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
         }
       ]
+    },
+    {
+      "contentHash": "git:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "provisional": true,
+      "parent": "b3:51554391706fae8c9655ffa901547a261615c9bfad69d6d38ac7c1113a0090ed",
+      "change": "removed",
+      "rationale": "Replaced by InitPlan.needsAdapter, since more than one language's adapter can be missing",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0057-the-rust-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "Whether init has nothing to write until the Swift adapter is installed: a config without Swift would only stop init running again.",

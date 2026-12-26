@@ -129,7 +129,7 @@ describe("poetics init with Swift code", { timeout: SLOW_TIMEOUT_MS }, () => {
     expect(plan.config.adapters).toEqual(["typescript", { name: "swift", command: ["poetics-swift"], include: ["**/*.swift"] }]);
     expect(plan.config.include).toEqual(["src/**/*.ts", "App/**/*.swift", "Packages/*/Sources/**/*.swift"]);
     expect(plan.config.exclude).toEqual(expect.arrayContaining(["**/node_modules/**", "**/*Tests/**", "**/Package.swift"]));
-    expect(plan.swift).toMatchObject({ files: 3, installed: true, only: false });
+    expect(plan.languages).toMatchObject([{ name: "Swift", files: 3, installed: true }]);
     expect(plan.backfill!.created.map(({ unit }) => unit.name).sort()).toEqual(["a", "draw()", "paint()", "start()"]);
     expect(formatInitPlan(plan)).toMatch(/^Adapters: typescript, swift \(Swift from 3 file\(s\)\)\n/);
     expect(await applyInit(root, plan)).toBe(4);
@@ -167,6 +167,62 @@ describe("poetics init with Swift code", { timeout: SLOW_TIMEOUT_MS }, () => {
 
   it("does not look for the adapter when there is no Swift code", async () => {
     const root = await repo({ "package.json": "{}", "src/a.ts": FN, "Package.swift": SWIFT });
-    expect((await planInit(root)).swift).toBeUndefined();
+    expect((await planInit(root)).languages).toEqual([]);
+  });
+});
+
+describe("poetics init with Rust code", { timeout: SLOW_TIMEOUT_MS }, () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const rust = (name: string) => `func ${name}() {\n}\n`; // The fake adapter reads only this, whatever the file is called.
+  const install = async (root: string, program: string) => {
+    await write(root, `node_modules/.bin/${program}`, `#!/bin/sh\n[ "$1" = "--version" ] || exec "${process.execPath}" "${join(import.meta.dirname, "fake-adapter.mjs")}" echo ${program.replace("poetics-", "")}\n`);
+    await chmod(join(root, "node_modules/.bin", program), 0o755);
+  };
+  const RUST = { name: "rust", command: ["poetics-rust"], include: ["**/*.rs"] };
+
+  it("adds the adapter for a workspace's crates, but not their tests, benches, examples or build scripts", async () => {
+    vi.stubEnv("PATH", "/usr/bin:/bin");
+    const root = await repo({
+      "build.rs": rust("generate"),
+      "crates/net/src/lib.rs": rust("connect"),
+      "crates/net/src/build/mod.rs": rust("assemble"),
+      "crates/net/src/tests.rs": rust("helper"),
+      "crates/net/tests/it.rs": rust("checks"),
+      "crates/net/benches/speed.rs": rust("bench"),
+      "crates/ui/src/lib.rs": rust("draw"),
+      "crates/ui/examples/demo.rs": rust("demo"),
+      "target/debug/build/out.rs": rust("generated"),
+    });
+    await install(root, "poetics-rust");
+    const plan = await planInit(root);
+    expect(plan.config.adapters).toEqual([RUST]);
+    expect(plan.config.include).toEqual(["crates/*/src/**/*.rs"]);
+    // `build` is an ordinary module here, though JavaScript projects keep generated code in it.
+    expect(plan.config.exclude).not.toContain("**/build/**");
+    expect(plan.backfill!.created.map(({ unit }) => unit.name).sort()).toEqual(["assemble()", "connect()", "draw()"]);
+    expect(formatInitPlan(plan)).toMatch(/^Adapters: rust \(Rust from 3 file\(s\)\)\n/);
+  });
+
+  it("lists a folder once when some crates in it have no src", async () => {
+    vi.stubEnv("PATH", "/usr/bin:/bin");
+    const root = await repo({ "package.json": "{}", "src/a.ts": FN, "crates/core/main.rs": rust("main"), "crates/net/src/lib.rs": rust("connect") });
+    await install(root, "poetics-rust");
+    const plan = await planInit(root);
+    expect(plan.config.adapters).toEqual(["typescript", RUST]);
+    expect(plan.config.include).toEqual(["src/**/*.ts", "crates/**/*.rs"]);
+    expect(plan.config.exclude).toEqual(expect.arrayContaining(["**/build/**", "**/target/**"]));
+  });
+
+  it("names every adapter that is missing when no code can be read without one", async () => {
+    vi.stubEnv("PATH", "/usr/bin:/bin");
+    const root = await repo({ "src/lib.rs": rust("a"), "Sources/Kit/B.swift": rust("b") });
+    const text = formatInitPlan(await planInit(root));
+    expect(text).toContain("The code here is Swift (1 file(s)) and Rust (1 file(s)), and their adapters are not installed");
+    expect(text).toContain("@poetics/adapter-swift and npm install --save-optional @poetics/adapter-rust, then poetics init again");
+
+    await install(root, "poetics-rust");
+    const plan = await planInit(root);
+    expect(plan.config).toMatchObject({ adapters: [RUST], include: ["src/**/*.rs"] });
+    expect(formatInitPlan(plan)).toMatch(/\n! 1 Swift file\(s\) would be left out/);
   });
 });
