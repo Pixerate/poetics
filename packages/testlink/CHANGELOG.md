@@ -1,5 +1,12 @@
 # @poetics/testlink
 
+## 0.2.11
+
+### Patch Changes
+
+- Updated dependencies [[`aa78a35`](https://github.com/Pixerate/poetics/commit/aa78a35331c819555428465543b85802a8759c4c)]:
+  - @poetics/cli@0.35.1
+
 ## 0.2.10
 
 ### Patch Changes

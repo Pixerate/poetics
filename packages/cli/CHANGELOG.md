@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.35.1
+
+### Patch Changes
+
+- [#198](https://github.com/Pixerate/poetics/pull/198) [`aa78a35`](https://github.com/Pixerate/poetics/commit/aa78a35331c819555428465543b85802a8759c4c) Thanks [@surrealroad](https://github.com/surrealroad)! - Find a command adapter installed in the repository's `node_modules`, even when Poetics is run by the MCP server, a git hook or a global install.
+
 ## 0.35.0
 
 ### Minor Changes
