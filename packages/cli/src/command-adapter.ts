@@ -4,7 +4,7 @@
 // rather than letting units look deleted.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { ADAPTER_PROTOCOL, adapterResponseProblems, checkAdapterResponse } from "@poetics/core";
 import type { AdapterRequest, AdapterResponse, AdapterUnit, Span } from "@poetics/core";
 import { commandAdapterFor } from "@poetics/store";
@@ -66,16 +66,28 @@ export function commandAdapter(root: string, entry: CommandAdapterConfig, all: r
   };
 }
 
+/**
+ * The environment with the repository's own installed programs first on PATH, as npm scripts have. The MCP server, a git
+ * hook or a global poetics runs without them, and would miss an adapter installed as a dev dependency.
+ */
+function withLocalPrograms(root: string): NodeJS.ProcessEnv {
+  // On Windows the variable is usually spelled Path, and a second spelling would be ignored.
+  const name = Object.keys(process.env).find((key) => key.toUpperCase() === "PATH") ?? "PATH";
+  const path = process.env[name];
+  const local = join(root, "node_modules", ".bin");
+  return { ...process.env, [name]: path ? `${local}${delimiter}${path}` : local };
+}
+
 /** Runs the command on one request and returns its response, schema-checked, or throws an AdapterError saying why not. */
 function runCommand(root: string, entry: CommandAdapterConfig, request: AdapterRequest): AdapterResponse {
   const [command, ...args] = entry.command;
   const seconds = entry.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS;
-  const result = spawnSync(command!, args, { cwd: root, input: JSON.stringify(request), encoding: "utf8", timeout: seconds * 1000, maxBuffer: MAX_RESPONSE_BYTES });
+  const result = spawnSync(command!, args, { cwd: root, env: withLocalPrograms(root), input: JSON.stringify(request), encoding: "utf8", timeout: seconds * 1000, maxBuffer: MAX_RESPONSE_BYTES });
   const stderr = result.stderr?.trim() ? `\n${result.stderr.trim().split("\n").slice(-20).join("\n")}` : "";
   if (result.error) {
     const code = (result.error as NodeJS.ErrnoException).code;
     if (code === "ETIMEDOUT") throw new AdapterError(entry.name, `timed out after ${seconds} s on ${request.files.length} file(s)${stderr}`);
-    if (code === "ENOENT") throw new AdapterError(entry.name, `could not start ${command}: is it installed and on PATH?`);
+    if (code === "ENOENT") throw new AdapterError(entry.name, `could not start ${command}: is it installed, in this repository's node_modules or on PATH?`);
     throw new AdapterError(entry.name, `could not run ${command}: ${result.error.message}${stderr}`);
   }
   if (result.status !== 0) throw new AdapterError(entry.name, `${command} exited with ${result.status ?? result.signal}${stderr}`);
