@@ -121,6 +121,47 @@
           "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:4e6925557952773239933629b6231202938a192fc6daac3aabb0d849556b1d31",
+      "interfaceHash": "b3:5e41072de21ec124788f7709f150c3e343c4c13272cc0a57dc364dd781e1062a",
+      "parent": "b3:9c063ee9bce7c8fdfa9554e97c366c7bbca5de867ddd7a83c648ad7b6b428c47",
+      "change": "behaviour",
+      "rationale": "A repository with no test.command took a change to a shared file as covered once its Swift tests passed, and said nothing of its other code. The missing command now counts whenever code in scope needs it, ADR 0054.",
+      "deps": {
+        "01M6HYTZKTX24TBXKE6J35TE0Y": "b3:11189fb3d67365be8a387ee6d855d0237f70b284245db4264dba40a1150f221d",
+        "01M7MT8427DY0QEERXCQCV3YAM": "b3:40217d916d2a0d4b6e9d91823d17ffefecb3c0d9964acc63758aedec41e6d2e0",
+        "01M5Z1F6NSEZG78RH31S5GZANP": "b3:6f1bd4d062f93cf88e1b3e890edcadcbb79a8311e3f82efce3a6250f7308a575",
+        "01M5Z1F6NQR9T376HTSH2ZYP8C": "b3:85859a81a9f157d7de29c1cfe6fed88d978006bd3ed9ea8645bd87f785770203",
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
+        "01MAJJAJ3E7A2RY7RGGVYWQZDW": "b3:e105013815f8d9659c912985f923db3adec4d6e35fa33aa8847f4edcbd55e68b",
+        "01MAKZS50SYVV9F3293QD2Y92G": "b3:9a04bafea2e34588f07b7b5e604d3083347a9aa66e20e2a7c32403d4bd315de2",
+        "01MAKZS50S4VCSJCR1369E308Z": "b3:a2d027bf4270d9b59b2aadb87bf358c0737435b9cb28b8c0a906b6b0ba98c962",
+        "01M5XDBC6PPE2GXKT3R7QTKP9X": "b3:56e92538088eafd46d4a5ef5af2844806adc80f8deb39622aa68d7c5fbea705a",
+        "01M617V6SYQFWYR12XS2NY4D60": "b3:e8340536a2346a81250e814eef267fe71b968e81c7daefb5f2b4ba555e8ebe1e",
+        "01M5XDBC6X8QMJX479YKCJ7Z1C": "b3:eb4c67ba8849ebad3df37ffa4498b980d6d6b6a45af228ce7ef665fc04c4d0ce",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M5Z1F6NV9Q4BF2C1KBZD09MQ": "b3:73bb120c04ff81df07603ebd00c8a7b85a52b560589afe2ec8b7691c4be3c18a",
+        "01M5XDBC8732J5QJGW9EV89JBN": "b3:3cbdcd764a67a4481b2bd4be8daf1e3ff50e09be595e794ae06dde0897d73981",
+        "01M5XDBC8651F4PA8DEH7HP9JK": "b3:3728b4dda622cf126c17db1f1ba299fd27440a4ce501d8a111e71634633f9e88",
+        "01M5XDBC8HAP1P555V90DW4Q0E": "b3:119e44173468581f45cc94bd710804ac63d5d709b69dc49d2361cf3e9e8bac96",
+        "01M7MT8427HFXV2GMS40TGFTG5": "b3:5099be0bbb4758cc0f068b3478c7d236a70b61d3e8a739a50faa077ed0c31d7c",
+        "01M7MT8427JKR45BEHSVX9XKEA": "b3:30ef345ddda10b7813ac8259d50c8a0f7c6410dea41d47100c06459b692d15d6",
+        "01M7MT84277PJTJHM8AWYKGD97": "b3:229a68d781cfda9d19c9e8d7eab350058ebeef489348fb554383d304424a99ab",
+        "01M73SYHXD5TXVNXQN4ZXTNDGT": "b3:d4e7879f01ef61c2a8f11d61f12de418945e4f0168bdf6fd8ded0c74d0123c26",
+        "01M7MT84277KGDZ4M0N06WDX1N": "b3:14947ade3f0b379fcf3ee1c02705a400a36b00393ab02fd83b76752a74940189"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
   "docs": "The tests linked to every unit in a changed file and every unit that depends on one, plus the\ntest files that changed. A whole file counts, since an edit to its private code is in no unit's hash.",

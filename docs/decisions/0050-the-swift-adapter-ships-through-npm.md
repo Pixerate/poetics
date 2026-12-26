@@ -56,4 +56,7 @@ Options for distributing it:
   can move to one package for each platform behind the same name.
 - Each release needs a macOS runner and both kinds of Linux runner. GitHub
   sometimes has no macOS runner free, and the release waits.
+- Projects install it as an optional dependency. npm refuses to install a package
+  that does not support the platform, so as a dev dependency it would stop every
+  install on Windows, where only Poetics itself needs to be missing.
 - This settles only distribution. The rest of ADR 0008 stands.

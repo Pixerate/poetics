@@ -127,8 +127,11 @@ Install it from npm, ready built for macOS and Linux
 ([ADR 0050](decisions/0050-the-swift-adapter-ships-through-npm.md)):
 
 ```bash
-npm install --save-dev @poetics/adapter-swift
+npm install --save-optional @poetics/adapter-swift
 ```
+
+It is an optional dependency because it has no Windows build: as any other kind, it
+would make `npm install` fail there.
 
 Poetics looks for the command in the repository's `node_modules/.bin`, then on
 your `PATH`. Install it before `poetics init`, which then sets it up for the
