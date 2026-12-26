@@ -47,6 +47,6 @@ export { closingIssues, pullRequestsInSubject } from "./pull-requests.ts";
 export { DRAFT_INSTRUCTIONS, DRAFT_PROTOCOL, checkDraft, commandDrafter, draftRequest, draftVersions, formatDraftReport } from "./draft.ts";
 export type { Draft, DraftEvidence, DraftReport, DraftRequest, Drafter } from "./draft.ts";
 export type { TrackerUse } from "./pull-requests.ts";
-export type { Adapter, InitConfig, InitPlan } from "./init.ts";
+export type { InitConfig, InitPlan } from "./init.ts";
 export { applyInit, formatInitPlan, planInit } from "./init.ts";
 export { pluginsFor } from "./frameworks.ts";

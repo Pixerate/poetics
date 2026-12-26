@@ -1,8 +1,9 @@
-import { mkdtemp, readdir, readFile } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyInit, formatInitPlan, planInit } from "./init.ts";
+import { run } from "./run.ts";
 import { runGit, write } from "./test-helpers.ts";
 
 async function repo(files: Record<string, string>): Promise<string> {
@@ -96,5 +97,76 @@ describe("applyInit", () => {
     expect(await readFile(join(root, ".gitignore"), "utf8")).toBe("node_modules\n.poetics/cache/\n");
     expect(await readdir(join(root, ".poetics/units"))).toHaveLength(1);
     expect(formatInitPlan(plan, 1)).toMatch(/Wrote \.poetics\/config\.json and 1 unit\(s\) from a snapshot backfill/);
+  });
+});
+
+describe("poetics init with Swift code", { timeout: SLOW_TIMEOUT_MS }, () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const SWIFT = "func draw() {\n}\n";
+  // A real poetics-swift on this machine must not decide these tests.
+  const hideInstalled = () => vi.stubEnv("PATH", "/usr/bin:/bin");
+  const install = async (root: string) => {
+    const program = join(root, "node_modules/.bin/poetics-swift");
+    await write(root, "node_modules/.bin/poetics-swift", `#!/bin/sh\n[ "$1" = "--version" ] || exec "${process.execPath}" "${join(import.meta.dirname, "fake-adapter.mjs")}" echo\n`);
+    await chmod(program, 0o755);
+  };
+
+  it("adds the adapter, and scopes it to the folders with Swift code but not tests or manifests", async () => {
+    hideInstalled();
+    const root = await repo({
+      "package.json": "{}",
+      "src/a.ts": FN,
+      "Package.swift": SWIFT,
+      "Packages/Net/Sources/Net/A.swift": SWIFT,
+      "Packages/Net/Package.swift": SWIFT,
+      "Packages/UI/Sources/UI/B.swift": SWIFT.replace("draw", "paint"),
+      "Packages/UI/Tests/UITests/T.swift": SWIFT,
+      "App/Main/C.swift": SWIFT.replace("draw", "start"),
+      "AppTests/D.swift": SWIFT,
+    });
+    await install(root);
+    const plan = await planInit(root);
+    expect(plan.config.adapters).toEqual(["typescript", { name: "swift", command: ["poetics-swift"], include: ["**/*.swift"] }]);
+    expect(plan.config.include).toEqual(["src/**/*.ts", "App/**/*.swift", "Packages/*/Sources/**/*.swift"]);
+    expect(plan.config.exclude).toEqual(expect.arrayContaining(["**/node_modules/**", "**/*Tests/**", "**/Package.swift"]));
+    expect(plan.swift).toMatchObject({ files: 3, installed: true, only: false });
+    expect(plan.backfill!.created.map(({ unit }) => unit.name).sort()).toEqual(["a", "draw()", "paint()", "start()"]);
+    expect(formatInitPlan(plan)).toMatch(/^Adapters: typescript, swift \(Swift from 3 file\(s\)\)\n/);
+    expect(await applyInit(root, plan)).toBe(4);
+  });
+
+  it("leaves Swift out when the adapter is missing, and says how to add it", async () => {
+    hideInstalled();
+    const root = await repo({ "package.json": "{}", "src/a.ts": FN, "ios/Sources/App/A.swift": SWIFT });
+    const plan = await planInit(root);
+    expect(plan.config).toMatchObject({ adapters: ["typescript"], include: ["src/**/*.ts"] });
+    expect(plan.config.exclude).not.toContain("**/Package.swift");
+    expect(formatInitPlan(plan)).toMatch(/\n! 1 Swift file\(s\) would be left out.*npm install --save-dev @poetics\/adapter-swift, then poetics init again before you add --write\.$/);
+    const after = formatInitPlan(plan, await applyInit(root, plan));
+    expect(after).toContain('{"name":"swift","command":["poetics-swift"],"include":["**/*.swift"]}');
+    expect(after).toContain('"ios/Sources/**/*.swift" to "include"');
+  });
+
+  it("writes nothing for a repository that is all Swift until its adapter is installed", async () => {
+    hideInstalled();
+    const root = await repo({ "A.swift": SWIFT, "Sources/Kit/B.swift": SWIFT.replace("draw", "paint") });
+    const out: string[] = [];
+    const io = { out: (text: string) => void out.push(text), err: (text: string) => void out.push(text) };
+    expect(await run(["init", "--write"], io, root)).toBe(1);
+    expect(out.join("\n")).toContain("so init changes nothing. Run npm install --save-dev @poetics/adapter-swift");
+    expect(await readdir(root)).not.toContain(".poetics");
+    await expect(applyInit(root, await planInit(root))).rejects.toThrow("adapter is not installed");
+
+    await install(root);
+    expect(await run(["init", "--write"], io, root)).toBe(0);
+    const config = JSON.parse(await readFile(join(root, ".poetics/config.json"), "utf8")) as { adapters: unknown[]; include: string[] };
+    expect(config.adapters).toEqual([{ name: "swift", command: ["poetics-swift"], include: ["**/*.swift"] }]);
+    expect(config.include).toEqual(["*.swift", "Sources/**/*.swift"]);
+    expect(await readdir(join(root, ".poetics/units"))).toHaveLength(2);
+  });
+
+  it("does not look for the adapter when there is no Swift code", async () => {
+    const root = await repo({ "package.json": "{}", "src/a.ts": FN, "Package.swift": SWIFT });
+    expect((await planInit(root)).swift).toBeUndefined();
   });
 });

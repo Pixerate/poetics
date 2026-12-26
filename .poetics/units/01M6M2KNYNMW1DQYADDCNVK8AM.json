@@ -30,6 +30,28 @@
         "01M6KA0K7605CEA11BACFR4NG7": "b3:a4bdf86922ac2ce5656dc3f7ec898867dfd4be9db85a4e81cb51600d9fdce0ef",
         "01M6M2KNYNEBYKYNMJHPB59MVE": "b3:d56be5dd5f37d882b19aa8d35df710c53e98a925e339c2fd470e7f6a2d02f3a3"
       }
+    },
+    {
+      "contentHash": "b3:cc13bd7144e4124c9a424a9bbd41772e6bae9e9d28575f15861260305ccb5793",
+      "interfaceHash": "b3:d179546542b0a6a3fa98320150ed5c07ef836ecb7d2c2262ce0c9c536e8f3e60",
+      "parent": "b3:df3dc5d2621a0bee2f105dcb96fb465156602ceb466dbc4cea60edcd9040c2b0",
+      "change": "interface",
+      "rationale": "Says what Swift code there is and whether its adapter is installed, since the advice and the config both depend on it.",
+      "deps": {
+        "01M6KA0K7605CEA11BACFR4NG7": "b3:f639b12cca08bce3f63c84c4e82791430e194d6e5de68bccf0348bf9e0b79b10",
+        "01M6M2KNYNEBYKYNMJHPB59MVE": "b3:f60cecf1b7f718bca647cad17640315720dd3bf2450c9056ebb2800c90f7d17d"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "tests": [

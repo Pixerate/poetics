@@ -16,7 +16,7 @@ import { commandDrafter } from "./draft.ts";
 import { applyBackfill, applyPrehistory, formatBackfillPlan, formatPrehistoryPlan, planBackfill, planPrehistory } from "./backfill.ts";
 import { applyIndex, formatIndexPlan, needsRationale, planIndex } from "./indexing.ts";
 import { AGENT_SKILLS_DIR, applyAgents, formatAgentsPlan, mirrorDir, outdatedSkills, planAgents } from "./agents.ts";
-import { applyInit, formatInitPlan, planInit } from "./init.ts";
+import { applyInit, formatInitPlan, needsSwiftAdapter, planInit } from "./init.ts";
 import type { IndexPlan } from "./indexing.ts";
 import { applyRehash, planRehash, unitHashes } from "./rehash.ts";
 import { AdapterError } from "./command-adapter.ts";
@@ -525,12 +525,13 @@ async function init(args: readonly string[], io: Io, json: boolean, root: string
   // Planned before anything is written, so a problem reading the repository leaves it untouched.
   const adapters = plan.existing ? (await readConfig(root)).adapters : plan.config.adapters;
   const agents = wantsAgents ? await planAgents(root, { ...(adapters ? { adapters } : {}), ...(mirror ? { mirror } : {}) }) : undefined;
-  const written = write && !plan.existing ? await applyInit(root, plan) : undefined;
+  const cannot = plan.existing !== undefined || needsSwiftAdapter(plan);
+  const written = write && !cannot ? await applyInit(root, plan) : undefined;
   const agentsWritten = write && agents ? await applyAgents(root, agents) : undefined;
   if (json) io.out(JSON.stringify({ ...plan, written: written ?? 0, ...(agents ? { agents: { ...agents, written: agentsWritten ?? 0 } } : {}) }));
   // A repository that already uses Poetics can still ask for the agent files alone.
   else io.out([...(agents && plan.existing ? [] : [formatInitPlan(plan, written)]), ...(agents ? [formatAgentsPlan(agents, agentsWritten)] : [])].join("\n"));
-  return plan.existing && !agents ? 1 : 0;
+  return cannot && !agents ? 1 : 0;
 }
 
 async function backfill(args: readonly string[], io: Io, json: boolean, root: string): Promise<number> {

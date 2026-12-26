@@ -51,6 +51,29 @@
           "ref": "docs/decisions/0024-rehash-after-rule-changes.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:c8c3218705fca8b897539b920a1a9569f7c2d72fa453f9931559aeaa89a0a098",
+      "interfaceHash": "b3:cd7db63c096d9173933e3b612d2c3f5de5162fdfb95491ed9bebccfd7f938c0c",
+      "parent": "b3:5e444042f44906120dc024b1d67e7c2379732cd79e524c39ca817e36383aad09",
+      "change": "behaviour",
+      "rationale": "Leaving code out silently would look like full coverage, so it says how much Swift was left out and how to add it, which after writing has to be done by hand.",
+      "deps": {
+        "01MAPVSSAR5XWJ7B0XDZCCZABD": "b3:b75cd7775a4a3d82cacf445608b7380cd3d13723db741c40f367866375adc890",
+        "01M6M2KNYNMW1DQYADDCNVK8AM": "b3:cc13bd7144e4124c9a424a9bbd41772e6bae9e9d28575f15861260305ccb5793",
+        "01MARW9PHP6GPGRRNPN7MVWDTV": "b3:51554391706fae8c9655ffa901547a261615c9bfad69d6d38ac7c1113a0090ed"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "The plan for people: what was detected, the config, and the backfill summary.",

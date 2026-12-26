@@ -31,6 +31,29 @@
         "01M5Z1F6N42D94MR75JZ15KF7K": "b3:d295d2a951e88c108030e57fbd4b7642daf0e7ec96d4604ea38b8d8bdc84366f",
         "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:7fa6f7e9a68d3bcff563fe389ae879b1cc5be75dcb1946fd3f1dddab03baa1e1"
       }
+    },
+    {
+      "contentHash": "b3:f60cecf1b7f718bca647cad17640315720dd3bf2450c9056ebb2800c90f7d17d",
+      "interfaceHash": "b3:f64ccc1a818874fb6d4f9817c95a372215143cd2b9df187cc8527778bb82f8b8",
+      "parent": "b3:d56be5dd5f37d882b19aa8d35df710c53e98a925e339c2fd470e7f6a2d02f3a3",
+      "change": "interface",
+      "rationale": "The adapter list takes command adapters, as the config schema does, so init can write the Swift one.",
+      "deps": {
+        "01M5Z1F6N42D94MR75JZ15KF7K": "b3:d295d2a951e88c108030e57fbd4b7642daf0e7ec96d4604ea38b8d8bdc84366f",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0",
+        "01M7MT8427XW2XTS0VT50WP50T": "b3:03c57651f4b1a8cb5564a07504fccf5629eddc4a28ff88599360c4c954f27f24"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0050-the-swift-adapter-ships-through-npm.md"
+        }
+      ]
     }
   ],
   "docs": "The config `poetics init` writes, in the shape of `schemas/config.schema.json`.",
