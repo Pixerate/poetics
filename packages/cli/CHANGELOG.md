@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.39.0
+
+### Minor Changes
+
+- [#209](https://github.com/Pixerate/poetics/pull/209) [`e58c1a0`](https://github.com/Pixerate/poetics/commit/e58c1a06a015043ce2560e920a7d36c3076a9792) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics init` finds Rust code and sets up `@poetics/adapter-rust` for it, as it does for Swift. `InitPlan.swift` is now `InitPlan.languages`
+
 ## 0.38.2
 
 ### Patch Changes
