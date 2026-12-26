@@ -288,6 +288,40 @@ describe("matchIdentities", () => {
       expect([result.created, result.removed, result.queued]).toEqual([[], [], []]);
     });
 
+    it("keeps the implementations of a trait's renamed method, though they are all alike", () => {
+      const method = (type: string, name: string, body: string, shape = ["m"]) => code(`a.rs#<${type} as Flag>::${name}`, body, shape);
+      const result = matchIdentities(
+        [
+          ...["A", "B", "C"].map((type) => tracked(`${type}1`, method(type, "short", "None"))),
+          tracked("A2", method("A", "long", "Some(1)")),
+          tracked("D1", method("D", "short", "self.0.short()", ["m", "n", "o"])),
+        ],
+        [
+          ...["C", "B", "A"].map((type) => method(type, "brief", "None")),
+          method("A", "full", "Some(1)"),
+          method("D", "brief", "self.0.brief()", ["m", "n", "p"]),
+        ],
+      );
+      expect(result.matched.map((m) => [m.uid, m.key]).sort()).toEqual([
+        ["A1", "a.rs#<A as Flag>::brief"],
+        ["A2", "a.rs#<A as Flag>::full"],
+        ["B1", "a.rs#<B as Flag>::brief"],
+        ["C1", "a.rs#<C as Flag>::brief"],
+        ["D1", "a.rs#<D as Flag>::brief"],
+      ]);
+      expect([result.created, result.removed, result.queued]).toEqual([[], [], []]);
+    });
+
+    it("does not pair one implementation's methods when their code or their number leaves a choice", () => {
+      const result = matchIdentities(
+        [tracked("1", code("a.rs#<A as Flag>::a", "None", ["x"])), tracked("2", code("a.rs#<A as Flag>::b", "None", ["x"])), tracked("3", code("b.rs#<B as Flag>::a", "1", ["y"]))],
+        [code("a.rs#<A as Flag>::c", "None", ["x"]), code("a.rs#<A as Flag>::d", "None", ["x"]), code("b.rs#<B as Flag>::c", "2", ["z"])],
+      );
+      expect(result.matched).toEqual([]);
+      expect(result.queued.map((entry) => entry.uids)).toEqual([["1", "2"]]);
+      expect(result.removed.map((unit) => unit.uid)).toEqual(["3"]);
+    });
+
     it("does not pair methods of another trait, or under a name the trait's rename does not give", () => {
       const result = matchIdentities(
         [tracked("T", type("shape.rs#Shape", "trait")), tracked("M1", code("a.rs#<Canvas as Shapes>::draw", "1", ["a"])), tracked("M2", code("a.rs#<Path as Shape>::draw", "2", ["b"]))],

@@ -21,6 +21,11 @@ for similarity, or alike:
 - **5 implement a trait that was renamed.** Its name is in theirs, but it is not
   their owner, and their own type had not changed.
 
+Renaming a trait's own method is worse. It renames that method in every
+implementation at once, and those are often alike: ripgrep's `Flag` has over a
+hundred, most of whose `doc_variable` returns `None`. Renaming each trait's methods
+one at a time queued 263 of the 750 units it renamed in ripgrep.
+
 ## Decision
 
 - **The name within an owner is worked out for Rust too.** It is `draw` for
@@ -31,12 +36,19 @@ for similarity, or alike:
   still open whose name says `as` pairs with the one in the same file whose name
   is the same but for that rename. It is recorded with `via: "owner"`.
 
-Both need the whole of the rest of the name to be the same, so neither guesses.
+- **A renamed method is matched within its implementation.** One `impl` of a trait,
+  in one file, is a small place with little to confuse a method with. Methods with
+  the same content on both sides pair, when each side has one. Then a lone pair
+  does, at the similarity [ADR 0028](0028-lone-pair-in-a-file.md) asks of a file's.
+
+The first two need the rest of the name to be the same, and the third needs the
+same implementation, so none has two answers to choose from.
 
 ## Consequences
 
 - In the same test, with every eligible type in ripgrep and axum and a sample of
-  Helix's, no unit is lost, queued or misplaced.
+  Helix's, no unit is lost, queued or misplaced. The same holds for every method of
+  a trait that all three declare.
 - A method whose trait was renamed and whose file moved in the same change is
   matched by content or similarity, or not at all.
 - Names in other languages have no `::`, so their matching does not change.

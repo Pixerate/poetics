@@ -110,9 +110,13 @@ the kind of unit each refactor picked.
 
 ## Rust findings (2026-12-26)
 
-- **Every uid is kept on both Rust corpora**, also with seed 7. On axum that
-  held with seeds 1 and 2 too.
-- **The gate alone missed a gap.** Its rounds pick few types, and most of those
+- **Every uid is kept on both Rust corpora.** At first ripgrep kept 597 of 735:
+  two rounds renamed a method of its trait `Flag`, and so in over a hundred
+  implementations, which are too alike to match by content. All 138 were
+  queued. A renamed method is now matched within its implementation. Renaming
+  every method of every trait in ripgrep, axum and Helix, one at a time, loses
+  or queues none.
+- **The gate alone missed another gap.** Its rounds pick few types, and most of those
   have methods large enough to match by themselves. Renaming types and traits
   one at a time, in ripgrep, axum and Helix, lost or queued 18 of the 1,002
   units whose names changed. All were small methods, such as

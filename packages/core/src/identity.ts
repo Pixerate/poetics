@@ -339,6 +339,27 @@ export function matchIdentities(
     }
   }
 
+  // Renaming a trait's method renames it in every implementation at once, and those are often alike: a hundred types
+  // that each return `None`. Within one implementation there is little to confuse it with (ADR 0056).
+  {
+    const byImplementation = new Map<string, { from: TrackedUnit[]; to: CodeUnit[] }>();
+    const slot = (unit: CodeUnit) => {
+      const key = `${unit.file}\0${unit.name.slice(0, unit.name.lastIndexOf("::"))}`;
+      return byImplementation.get(key) ?? byImplementation.set(key, { from: [], to: [] }).get(key)!;
+    };
+    for (const unit of before) if (openBefore.has(unit.uid) && IMPLEMENTS.test(unit.name)) slot(unit).from.push(unit);
+    for (const unit of after) if (openAfter.has(unit.key) && IMPLEMENTS.test(unit.name)) slot(unit).to.push(unit);
+    for (const { from, to } of byImplementation.values()) {
+      for (const unit of from) {
+        const same = to.filter((other) => other.contentHash === unit.contentHash);
+        if (same.length === 1 && from.filter((other) => other.contentHash === unit.contentHash).length === 1) match(unit, same[0]!, "owner");
+      }
+      const [left, right] = [from.filter((unit) => openBefore.has(unit.uid)), to.filter((unit) => openAfter.has(unit.key))];
+      if (left.length !== 1 || right.length !== 1) continue;
+      if (similarity(left[0]!.fingerprint, right[0]!.fingerprint) >= (options.loneThreshold ?? DEFAULT_LONE_THRESHOLD)) match(left[0]!, right[0]!, "owner");
+    }
+  }
+
   // What the held groups still have open is decided as content and similarity would have: one pair left matches,
   // more are queued.
   for (const group of held) {

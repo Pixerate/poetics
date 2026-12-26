@@ -343,7 +343,8 @@ stages and never revisits a decision:
    types bring their members. In Rust, the name within
    `<Canvas as From<Size>>::from` is `<_ as From<Size>>::from`, and when a trait
    was renamed, the methods that implement it pair with those whose names
-   differ in the trait's name alone
+   differ in the trait's name alone, and a renamed method of a trait pairs
+   within its implementation, by content or as the one left
    ([ADR 0056](decisions/0056-rust-methods-follow-their-type-and-trait.md)).
    Then what the held groups still have open is
    decided as before: one pair left matches, and the rest is queued.
