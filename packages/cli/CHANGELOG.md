@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.37.0
+
+### Minor Changes
+
+- [#204](https://github.com/Pixerate/poetics/pull/204) [`ca59e0b`](https://github.com/Pixerate/poetics/commit/ca59e0b35a3d82ccbb65c1510ba23cc17a103445) Thanks [@surrealroad](https://github.com/surrealroad)! - Swift units are linked to the test files that use them, as TypeScript units are. `poetics test` now selects those files, so a project with Swift tests needs a `test.command` that runs them.
+
 ## 0.36.1
 
 ### Patch Changes
