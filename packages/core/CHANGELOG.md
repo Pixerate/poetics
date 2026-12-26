@@ -1,5 +1,11 @@
 # @poetics/core
 
+## 0.17.2
+
+### Patch Changes
+
+- [#208](https://github.com/Pixerate/poetics/pull/208) [`9a68302`](https://github.com/Pixerate/poetics/commit/9a68302450cf98d2df7577214b1a266fa0d48a85) Thanks [@surrealroad](https://github.com/surrealroad)! - Keep the history of a Rust method when it, its type or the trait it implements is renamed
+
 ## 0.17.1
 
 ### Patch Changes
