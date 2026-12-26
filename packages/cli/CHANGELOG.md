@@ -1,5 +1,11 @@
 # @poetics/cli
 
+## 0.36.1
+
+### Patch Changes
+
+- [#201](https://github.com/Pixerate/poetics/pull/201) [`941d5fc`](https://github.com/Pixerate/poetics/commit/941d5fc82c324e59393b2274f37214843faa358d) Thanks [@surrealroad](https://github.com/surrealroad)! - `poetics verify` no longer warns about a repeated rationale because a type or component gives the same one as its own member.
+
 ## 0.36.0
 
 ### Minor Changes
