@@ -58,6 +58,18 @@ its last arguments:
 default. Add `"--reporter=default", "--reporter=@poetics/testlink"` to the command to
 record each run as evidence.
 
+### Swift tests
+
+`swift test` takes no file names, so `test.command` needs a script that ignores
+them and runs every test:
+
+```json
+"test": { "command": ["sh", "-c", "swift test"] }
+```
+
+With tests in Vitest too, the script must run both: Vitest does not run the Swift
+files it is given, and may pass without them.
+
 ## Checking a push
 
 A pre-push hook runs `poetics verify` and the affected tests before anything leaves

@@ -365,7 +365,9 @@ A unit's test files are linked with `"via": "static"`
 ([ADR 0048](decisions/0048-tests-are-linked-by-what-they-use.md)). They are the
 one beside it that names it (`a.ts` and `a.test.ts`, or `A.svelte` and
 `A.test.ts`) or, when there is none, every `*.test.*` or `*.spec.*` file of the
-same package that uses it, wherever the package keeps them. They are linked
+same package that uses it, wherever the package keeps them. For Swift they are the
+test files of the same `Package.swift` with an edge to it, by the adapter's reading
+([ADR 0053](decisions/0053-swift-tests-are-linked-through-the-adapter.md)). They are linked
 when the unit is created, and when a test file is added or changed since
 `--since` and the unit has no link to it yet. The unit is looked for at its new place and by its
 new name, so a test rewritten beside a moved or renamed unit is found. If the

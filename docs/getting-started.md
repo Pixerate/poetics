@@ -135,6 +135,13 @@ your `PATH`. Install it before `poetics init`, which then sets it up for the
 Swift code it finds. Without it, `init` leaves Swift out and says how to add it,
 or changes nothing when all the code is Swift.
 
+Swift tests are linked to the code they use, as TypeScript ones are
+([ADR 0053](decisions/0053-swift-tests-are-linked-through-the-adapter.md)), when
+they are in a folder such as `Tests/` or `AppTests/` and named like
+`CartTests.swift`. Keep them out of the config's `include`, but inside the
+adapter's. To run them with `poetics test`, see
+[Swift tests](testing.md#swift-tests).
+
 Files in scope that match an adapter's `include` go to that adapter and to no
 other; when two command adapters match a file, the first listed reads it. The
 command runs from the repository root without a shell, once per batch of

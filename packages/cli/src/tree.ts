@@ -9,12 +9,14 @@ import { createMatcher } from "@poetics/store";
 import type { PoeticsConfig } from "@poetics/store";
 
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
+// The folder counts too: `SpeedTest.swift` may be an app's own code, and a test target holds helpers beside its tests.
+const SWIFT_TEST_FILE = /(^|\/)[^/]*Tests\/(.*\/)?[^/]*(Test|Spec)s?\.swift$/;
 const DEFAULT_IGNORE = ["**/*.md"];
 const AT_ONCE = 64;
 
-/** Whether a file is a test by its name. */
+/** Whether a file is a test by its name, and for Swift by its folder. */
 export function isTestFile(path: string): boolean {
-  return TEST_FILE.test(path);
+  return TEST_FILE.test(path) || SWIFT_TEST_FILE.test(path);
 }
 
 /** Whether a file affects no test: what `test.ignore` names, and the store's own records, but not its config. */
