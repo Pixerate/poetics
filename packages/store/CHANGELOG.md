@@ -1,5 +1,11 @@
 # @poetics/store
 
+## 0.18.0
+
+### Minor Changes
+
+- [#205](https://github.com/Pixerate/poetics/pull/205) [`6272710`](https://github.com/Pixerate/poetics/commit/6272710d750d1d35cff0e6e2caa57ff18bab318f) Thanks [@surrealroad](https://github.com/surrealroad)! - An adapter can name the command that runs its language's tests: `"test": { "command": ["swift", "test"] }` in its config entry. `poetics test`, `poetics evidence recheck` and the pre-push hook run it when a change needs any of those tests, and leave it alone for a change to another language's code.
+
 ## 0.17.0
 
 ### Minor Changes
