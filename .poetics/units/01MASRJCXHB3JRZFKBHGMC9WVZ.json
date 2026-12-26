@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXHB3JRZFKBHGMC9WVZ",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustForeign",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:e240e7345d78b792a2b6a32875c28b6f46e58304da7289f063e94f40bb53c235",
+      "interfaceHash": "b3:0dabae50fb00869cb7934c12b5317082d1915c759f932c08ca0bbd28725e4345",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Keep names imported from other crates out of renames, since an editor could not rename them",
+      "deps": {
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Names used on something the source does not own: `.len()` on another type, or `std::mem::take`.",
+  "docsAgainst": "b3:e240e7345d78b792a2b6a32875c28b6f46e58304da7289f063e94f40bb53c235",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

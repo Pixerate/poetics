@@ -8,7 +8,9 @@ utilities. Phase 2's gate asks the same of a React app with the React adapter
 on, so components and hooks are recorded as such, and phase 3's asks it of
 `.svelte` components with the Svelte adapter on. [ADR 0026](../../docs/decisions/0026-swift-units.md)
 asks it of an open-source Swift app and package, read by the out-of-process
-`poetics-swift` adapter, before that adapter is recommended for real use.
+`poetics-swift` adapter, before that adapter is recommended for real use, and
+[ADR 0055](../../docs/decisions/0055-rust-units-include-private-code.md) the same
+of an open-source Rust app and library, read by `poetics-rust`.
 [`results.md`](results.md) has the latest measurements.
 
 ## Corpus
@@ -23,10 +25,14 @@ its source files:
 | [TanStack/query](https://github.com/TanStack/query) | Mixed | `query-core`, shared by `react-query` and `svelte-query` |
 | [Dimillian/IceCubesApp](https://github.com/Dimillian/IceCubesApp) | Swift | A SwiftUI app with local SwiftPM packages, `#if` platform code and many extensions |
 | [Alamofire/Alamofire](https://github.com/Alamofire/Alamofire) | Swift | A package: classes, protocols with default implementations, and extensions across files |
+| [BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep) | Rust | An app of several crates, with a trait that 100 private types implement |
+| [tokio-rs/axum](https://github.com/tokio-rs/axum) | Rust | A library of generic code and traits, written partly inside macros |
 
 The Swift corpora run the adapter as the command `poetics-swift`, so its
 binary must be on `PATH` (build it from the poetics-swift repository with
-`swift build -c release` and add `.build/release`).
+`swift build -c release` and add `.build/release`). The Rust corpora likewise
+need `poetics-rust` (`cargo build --release` in its repository, and add
+`target/release`).
 
 `pnpm gate --fetch` downloads each one at its pinned commit, shallow and
 source only, into `.cache/` (gitignored). Nothing from them is installed or
@@ -89,11 +95,31 @@ along. Types are refactored like functions, since in Swift they are most of
 what is declared at the top level. Declarations inside `#if` are only renamed
 or moved with their file. `wrap` and `rename-file` do not apply.
 
+Rust is edited as text too. A name says what it is declared in, so renaming a
+type or a trait renames the methods of every `impl` that names it, in any file.
+A trait's method is renamed in the trait and every implementation at once, and
+those methods are never split or merged, since the trait decides which there
+are. `move-unit` takes a type's `impl` blocks in the same file along with it.
+Declarations with a `#[cfg]` are only renamed or moved with their file.
+
 Each corpus lists its adapters in [`corpus.json`](corpus.json): taxonomy runs
 with `typescript, react`, shadcn-svelte with `typescript, svelte`, and TanStack
 Query with all three. `--adapters typescript` reruns phase 1's
 configuration. The report counts the seeded units by kind and the uids kept by
 the kind of unit each refactor picked.
+
+## Rust findings (2026-12-26)
+
+- **Every uid is kept on both Rust corpora**, also with seed 7. On axum that
+  held with seeds 1 and 2 too.
+- **The gate alone missed a gap.** Its rounds pick few types, and most of those
+  have methods large enough to match by themselves. Renaming types and traits
+  one at a time, in ripgrep, axum and Helix, lost or queued 18 of the 1,002
+  units whose names changed. All were small methods, such as
+  `<ErrorCode as From<i64>>::from`, which name their type or trait in their name
+  and body alike. Methods now follow both
+  ([ADR 0056](../../docs/decisions/0056-rust-methods-follow-their-type-and-trait.md)),
+  and none is lost.
 
 ## Lone-pair findings (2026-11-25)
 

@@ -74,6 +74,10 @@
     {
       "file": "packages/adapter-typescript/src/units.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/core/src/identity.test.ts",
+      "via": "static"
     }
   ]
 }

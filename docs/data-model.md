@@ -28,7 +28,9 @@ content hash covers its whole source. So one edit records two versions: one of
 the function and one of the component, and the component's version lists each
 of its children in `deps` with the content hash it had, whether the markup
 calls it or not. That is how a component's version names the child versions it
-contains. A child moved out of its component (into a `.ts` file, say) keeps its
+contains. A Rust method is the exception: it is written in an `impl` block, outside
+its type, so an edit to it is not an edit to its owner
+([ADR 0055](decisions/0055-rust-units-include-private-code.md)). A child moved out of its component (into a `.ts` file, say) keeps its
 uid and loses its `owner`; one moved into a component gains it.
 
 ### Docs
@@ -338,7 +340,12 @@ stages and never revisits a decision:
    was matched, the unit pairs with the one unit owned by that match with the
    same name within it: `default` in both `JSONEncoding.default` and
    `JSONEncodingGate.default`. Repeated until nothing new is found, so nested
-   types bring their members. Then what the held groups still have open is
+   types bring their members. In Rust, the name within
+   `<Canvas as From<Size>>::from` is `<_ as From<Size>>::from`, and when a trait
+   was renamed, the methods that implement it pair with those whose names
+   differ in the trait's name alone
+   ([ADR 0056](decisions/0056-rust-methods-follow-their-type-and-trait.md)).
+   Then what the held groups still have open is
    decided as before: one pair left matches, and the rest is queued.
 6. **Lone pair** ([ADR 0028](decisions/0028-lone-pair-in-a-file.md)). When a
    file has exactly one tracked unit and one code unit of a namespace still

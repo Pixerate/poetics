@@ -289,7 +289,6 @@ export function matchIdentities(
   // owner's match that has the same name within it. Repeated, so nested types bring their own members.
   {
     const afterByKey = new Map(after.map((unit) => [unit.key, unit]));
-    const within = (name: string, owner: string) => (name.startsWith(`${owner}.`) ? name.slice(owner.length + 1) : name);
     for (let found = true; found; ) {
       found = false;
       const matchedTo = new Map(result.matched.map((m) => [m.uid, m.key]));
@@ -301,11 +300,11 @@ export function matchIdentities(
         const ownerTo = matchedTo.get(unit.ownerUid);
         // Only an owner this matching moved or renamed leads; one that stayed put is not among `before`.
         if (!owner || ownerTo === undefined) continue;
-        slot(ownerTo).from.push({ ...unit, name: `${space(unit.kind)}\0${within(unit.name, owner.name)}` });
+        slot(ownerTo).from.push({ ...unit, name: `${space(unit.kind)}\0${nameWithin(unit.name, owner.name)}` });
       }
       for (const unit of after) {
         if (!openAfter.has(unit.key) || unit.owner === undefined || !byOwner.has(unit.owner)) continue;
-        slot(unit.owner).to.push({ ...unit, name: `${space(unit.kind)}\0${within(unit.name, afterByKey.get(unit.owner)!.name)}` });
+        slot(unit.owner).to.push({ ...unit, name: `${space(unit.kind)}\0${nameWithin(unit.name, afterByKey.get(unit.owner)!.name)}` });
       }
       for (const { from, to } of byOwner.values()) {
         const right = new Map(once(to).map((unit) => [unit.name, unit]));
@@ -316,6 +315,27 @@ export function matchIdentities(
           found = true;
         }
       }
+    }
+  }
+
+  // In Rust a method's name also says the trait it implements, which is not its owner (ADR 0056): when that trait was
+  // renamed, the method that stayed in its file pairs with the one whose name differs in that alone.
+  {
+    const afterByKey = new Map(after.map((unit) => [unit.key, unit]));
+    const renamed = result.matched.flatMap(({ uid, key }) => {
+      const [from, to] = [byUid.get(uid)!, afterByKey.get(key)!];
+      return from.kind === "type" && lastName(from.name) !== lastName(to.name) ? [[lastName(from.name), lastName(to.name)] as const] : [];
+    });
+    for (const unit of renamed.length > 0 ? before : []) {
+      if (!openBefore.has(unit.uid) || !IMPLEMENTS.test(unit.name)) continue;
+      const targets = new Set(
+        renamed.flatMap(([from, to]) => {
+          const name = replaceWord(unit.name, from, to);
+          const target = name === unit.name ? undefined : afterByRef.get(refKey({ ...unit, name }));
+          return target && openAfter.has(target.key) ? [target] : [];
+        }),
+      );
+      if (targets.size === 1) match(unit, [...targets][0]!, "owner");
     }
   }
 
@@ -399,6 +419,36 @@ function lineageBetween(from: CodeUnit, to: CodeUnit): LineageEntry[] {
   if (from.file !== to.file) entries.push({ kind: "move", from: from.file });
   if (from.name !== to.name) entries.push({ kind: "rename", from: from.name });
   return entries;
+}
+
+/**
+ * A member's name relative to its owner's: `draw(_:)` for `Canvas.draw(_:)`, and for Rust (ADR 0055) `draw` for
+ * `Canvas::draw` and `<_ as From<Size>>::from` for `<Canvas as From<Size>>::from`. The whole name when it does not
+ * say its owner's.
+ */
+function nameWithin(name: string, owner: string): string {
+  for (const separator of [".", "::"]) if (name.startsWith(owner + separator)) return name.slice(owner.length + separator.length);
+  if (!IMPLEMENTS.test(name)) return name;
+  const own = lastName(owner);
+  const module = owner.slice(0, owner.length - own.length);
+  // In every place, as a trait's arguments can name the type too: `<Canvas as PartialEq<Canvas>>::eq`.
+  return replaceWord(name.startsWith(module) ? name.slice(module.length) : name, own, "_");
+}
+
+/** A Rust trait's method, as in `<Canvas as From<Size>>::from`. */
+const IMPLEMENTS = /(^|::)<.* as .*>::/;
+
+/** A name without the Rust modules it is in: `Canvas` for `imp::Canvas`. */
+function lastName(name: string): string {
+  return name.split("::").at(-1)!;
+}
+
+/** `text` with each identifier that is `word` replaced, and longer ones that contain it left alone. */
+function replaceWord(text: string, word: string, by: string): string {
+  return text
+    .split(/(\w+)/)
+    .map((part) => (part === word ? by : part))
+    .join("");
 }
 
 /** The units whose name no other unit in `units` has. */

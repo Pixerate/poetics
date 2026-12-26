@@ -1,0 +1,37 @@
+{
+  "uid": "01MASRJCXHX2C6C5D7QM4P74RP",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustBaseName",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2316f42f490c2f26caf49ee5d54332f0e349d3c27492bb4176d3c7be9c24fd50",
+      "interfaceHash": "b3:ac632d9854d0fd1d8da530063d63accf0751c4e359be73138226174fbf278eeb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "A rename changes only the last part of a Rust name",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The name before its container: `draw` for `<Canvas as Shape>::draw`.",
+  "docsAgainst": "b3:2316f42f490c2f26caf49ee5d54332f0e349d3c27492bb4176d3c7be9c24fd50",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

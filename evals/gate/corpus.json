@@ -1,5 +1,5 @@
 {
-  "$comment": "Gate corpus (#26, phase 2's React gate and phase 3's Svelte gate, #66, and the Swift gate, ADR 0026): real repositories at pinned commits. Fetched by `pnpm gate --fetch` into the gitignored .cache/; never installed or run.",
+  "$comment": "Gate corpus (#26, phase 2's React gate and phase 3's Svelte gate, #66, the Swift gate, ADR 0026, and the Rust gate, ADR 0055): real repositories at pinned commits. Fetched by `pnpm gate --fetch` into the gitignored .cache/; never installed or run.",
   "repos": [
     {
       "name": "taxonomy",
@@ -45,6 +45,24 @@
       "adapters": [{"name": "swift", "command": ["poetics-swift"], "include": ["**/*.swift"]}],
       "include": ["Source/**/*.swift"],
       "exclude": []
+    },
+    {
+      "name": "ripgrep",
+      "kind": "rust",
+      "repo": "BurntSushi/ripgrep",
+      "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
+      "adapters": [{"name": "rust", "command": ["poetics-rust"], "include": ["**/*.rs"]}],
+      "include": ["crates/**/*.rs"],
+      "exclude": ["**/tests/**", "**/examples/**", "**/benches/**"]
+    },
+    {
+      "name": "axum",
+      "kind": "rust",
+      "repo": "tokio-rs/axum",
+      "commit": "de3d9b5265bcf389a9e3a2763fec1b3768c56bc1",
+      "adapters": [{"name": "rust", "command": ["poetics-rust"], "include": ["**/*.rs"]}],
+      "include": ["*/src/**/*.rs"],
+      "exclude": ["examples/**", "**/tests/**"]
     }
   ]
 }

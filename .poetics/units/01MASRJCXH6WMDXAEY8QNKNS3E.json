@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXH6WMDXAEY8QNKNS3E",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustContainer",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8609fabfe743f5e178fe737c3591b66813264f6b5c1d47711a3cd418cda2d7a8",
+      "interfaceHash": "b3:ac632d9854d0fd1d8da530063d63accf0751c4e359be73138226174fbf278eeb",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Split and merge keep to one scope, which is the part of a Rust name before its last",
+      "deps": {
+        "01MASRJCXHX2C6C5D7QM4P74RP": "b3:2316f42f490c2f26caf49ee5d54332f0e349d3c27492bb4176d3c7be9c24fd50"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "What a name is declared in, with its trailing colons: `Canvas::` for `Canvas::draw`, `` for `clamp`.",
+  "docsAgainst": "b3:8609fabfe743f5e178fe737c3591b66813264f6b5c1d47711a3cd418cda2d7a8",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

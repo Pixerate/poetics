@@ -1,0 +1,37 @@
+{
+  "uid": "01MASRJCXHB91ABWEN5MK5NVKR",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustTrait",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:c3de9c3a4d6b10a8a0c8bc6fc7c9f87cc965d08ddb78b8760f3655c059839e0e",
+      "interfaceHash": "b3:1c2d75980556ce440db86336a5a9ca914869e3cd67f01f2704e50bcec5deaa90",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Tell a trait's method from a type's own, since a trait's cannot be renamed, split or merged alone",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The trait whose method this is, by its name alone: `Shape` for `<Canvas as imp::Shape<u8>>::draw`.",
+  "docsAgainst": "b3:c3de9c3a4d6b10a8a0c8bc6fc7c9f87cc965d08ddb78b8760f3655c059839e0e",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}

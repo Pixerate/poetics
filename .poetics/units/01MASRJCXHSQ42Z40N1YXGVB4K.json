@@ -1,0 +1,40 @@
+{
+  "uid": "01MASRJCXHSQ42Z40N1YXGVB4K",
+  "kind": "function",
+  "framework": "none",
+  "name": "rustDeclarations",
+  "location": {
+    "file": "scripts/lib/gate-rust.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:2694f1c47eb1ed915874e96189a8c833f1242f8b5926c89adf5f18439d861d1f",
+      "interfaceHash": "b3:9cf9d16e6697f4b4931ac5559fcb28ed326e024aaf06a55738576ba4d97f0dfe",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Rename only names declared once, counting fields, bindings and variants too, so a rename by text is an editor's",
+      "deps": {
+        "01MASRJCXHKRSP7SA3307CC4QP": "b3:0a1b2025fb29c17af2be4aa56bbad65da5bc0578de1be9aa38317cf84bb4813d"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0055-rust-units-include-private-code.md"
+        }
+      ]
+    }
+  ],
+  "docs": "How often each name is declared, units or not: also fields, variants, parameters, bindings, constants, modules,\nmacros, generic parameters and imports from elsewhere. A rename by text is an editor's rename only when what it\nchanges is the one thing of that name.",
+  "docsAgainst": "b3:2694f1c47eb1ed915874e96189a8c833f1242f8b5926c89adf5f18439d861d1f",
+  "tests": [
+    {
+      "file": "scripts/lib/gate-rust.test.ts",
+      "via": "static"
+    }
+  ]
+}
