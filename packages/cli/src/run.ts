@@ -26,7 +26,7 @@ import type { PushTests } from "./prepush.ts";
 import { treeHash } from "./tree.ts";
 import { formatRecheckPlan, formatRecheckResult, needsRun, planRecheck, recheck } from "./recheck.ts";
 import type { RecheckPlan, RecheckResult } from "./recheck.ts";
-import { formatTestPlan, hasTests, planTests, runTests } from "./testing.ts";
+import { formatTestPlan, hasTests, lacksCommand, planTests, runPlan } from "./testing.ts";
 import type { TestPlan } from "./testing.ts";
 import { applyDocsSync, formatDocsSync, planDocsSync } from "./docs.ts";
 
@@ -216,10 +216,9 @@ async function test(args: readonly string[], io: Io, json: boolean, root: string
   const since = parsed.values.get("--since") ?? "HEAD";
   const list = parsed.flags.has("--list");
   let plan: TestPlan;
-  let command: readonly string[] | undefined;
+  let config: PoeticsConfig;
   try {
-    const config = await readConfig(root);
-    command = config.test?.command;
+    config = await readConfig(root);
     plan = await planTests(root, since, config);
   } catch (error) {
     if (error instanceof AdapterError) throw error;
@@ -231,13 +230,13 @@ async function test(args: readonly string[], io: Io, json: boolean, root: string
     if (json) io.out(JSON.stringify(plan));
     return 0;
   }
-  if (!command?.length) {
+  if (lacksCommand(plan, config)) {
     report(io, json, { error: "no-test-command", command: "test", message: NO_TEST_COMMAND });
     return 2;
   }
   let exitCode: number;
   try {
-    exitCode = await runTests(root, command, plan, { quiet: json });
+    exitCode = await runPlan(root, config, plan, { quiet: json });
   } catch (error) {
     report(io, json, { error: "test-command-failed", command: "test", message: (error as Error).message });
     return 2;
@@ -330,14 +329,13 @@ async function recheckEvidence(args: readonly string[], io: Io, json: boolean, r
     if (json) io.out(JSON.stringify(plan));
     return 0;
   }
-  const command = config.test?.command;
-  if (!command?.length) return fail("no-test-command", NO_TEST_COMMAND);
+  if (lacksCommand(plan.tests, config)) return fail("no-test-command", NO_TEST_COMMAND);
   let result: RecheckResult;
   try {
     const onSample = (files: string[]) => {
       if (!json && files.length > 0) io.out(["Chosen to run again:", ...files.map((file) => `  ${file}`)].join("\n"));
     };
-    result = await recheck(root, command, plan, config, { quiet: json, onSample });
+    result = await recheck(root, plan, config, { quiet: json, onSample });
   } catch (error) {
     return fail("test-command-failed", (error as Error).message);
   }
@@ -405,15 +403,17 @@ async function prePush(remote: string, since: string | undefined, io: Io, json: 
     else say(`${message}.`);
   };
   const runNeeded = async (needed: PushTests) => {
-    const command = config.test?.command;
-    if (!command?.length) {
+    const { plan, files } = needed;
+    if (lacksCommand({ files, whole: plan.whole }, config)) {
       ranTests = "no-command";
       say(`tests not run. ${NO_TEST_COMMAND.replace(/ Or use --list\.$/, "")}`);
       return;
     }
-    say(needed.plan.whole.length > 0 ? `running the whole suite: ${needed.plan.whole[0]}${needed.plan.whole.length > 1 ? `, and ${needed.plan.whole.length - 1} more reason(s)` : ""}.` : `running ${needed.files.length} test file(s).`);
+    if (plan.whole.length > 0) say(`running the whole suite: ${plan.whole[0]}${plan.whole.length > 1 ? `, and ${plan.whole.length - 1} more reason(s)` : ""}.`);
+    else if (files.length > 0) say(`running ${files.length} test file(s).`);
+    for (const { adapter, command } of plan.adapters) say(`running every ${adapter} test (${command.join(" ")}).`);
     const before = await treeHash(root, config);
-    const exitCode = await runTests(root, command, needed, { quiet: json });
+    const exitCode = await runPlan(root, config, { files, whole: plan.whole, adapters: plan.adapters }, { quiet: json });
     ranTests = exitCode === 0 ? "passed" : "failed";
     if (exitCode !== 0) problems.push(`the tests failed (exit code ${exitCode})`);
     else if (before !== undefined && before === (await treeHash(root, config))) await rememberPass(root, needed.plan.base, before);

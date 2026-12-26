@@ -7,7 +7,7 @@ import { join } from "node:path";
 import type { Evidence, EvidenceTestFile, TestOutcome } from "@poetics/core";
 import { createMatcher } from "@poetics/store";
 import type { PoeticsConfig } from "@poetics/store";
-import { planTests, runTests } from "./testing.ts";
+import { formatAdapterTests, hasTests, planTests, runPlan } from "./testing.ts";
 import type { TestPlan } from "./testing.ts";
 import { treeHash } from "./tree.ts";
 import { readEvidenceRuns } from "./verification.ts";
@@ -42,6 +42,7 @@ export interface RecheckResult {
 /** Sorts the tests a change since `since` needs by whether they must run. */
 export async function planRecheck(root: string, since: string, config: PoeticsConfig): Promise<RecheckPlan> {
   const tests = await planTests(root, since, config);
+  // Nothing records runs of an adapter's own command, so those tests always run.
   if (tests.files.length === 0) return { tests, unrecorded: [], always: [], recorded: [], sample: 0 };
   const passes = await recordedPasses(root, config);
   const sensitive = createMatcher(config.policy?.recheck?.always ?? []);
@@ -81,10 +82,10 @@ export function pickRandom(items: readonly string[], count: number, random: (max
 }
 
 /**
- * Runs what the plan needs and a random sample of the rest, with `command`, and compares each test that
+ * Runs what the plan needs and a random sample of the rest, and compares each test that
  * had a recorded pass. The run's own evidence goes to a temporary folder, not into the store.
  */
-export async function recheck(root: string, command: readonly string[], plan: RecheckPlan, config: PoeticsConfig, options: { quiet?: boolean; onSample?: (files: string[]) => void } = {}): Promise<RecheckResult> {
+export async function recheck(root: string, plan: RecheckPlan, config: PoeticsConfig, options: { quiet?: boolean; onSample?: (files: string[]) => void } = {}): Promise<RecheckResult> {
   const sampled = pickRandom(plan.recorded, plan.sample);
   options.onSample?.(sampled);
   const rechecked = [...plan.always, ...sampled].sort();
@@ -93,7 +94,7 @@ export async function recheck(root: string, command: readonly string[], plan: Re
   const dir = await mkdtemp(join(tmpdir(), "poetics-recheck-"));
   try {
     const files = plan.tests.whole.length > 0 ? [] : [...plan.unrecorded, ...rechecked].sort();
-    const exitCode = await runTests(root, command, { files }, { quiet: options.quiet ?? false, env: { POETICS_EVIDENCE_DIR: dir } });
+    const exitCode = await runPlan(root, config, { files, whole: plan.tests.whole, adapters: plan.tests.adapters }, { quiet: options.quiet ?? false, env: { POETICS_EVIDENCE_DIR: dir } });
     const reports = rechecked.length > 0 ? (await readEvidenceRuns(root, dir)).runs.map((run) => run.evidence) : [];
     return {
       rechecked,
@@ -126,14 +127,16 @@ export function differencesIn(recorded: EvidenceTestFile, reports: readonly Evid
 
 /** Whether the plan leaves anything to run. */
 export function needsRun(plan: RecheckPlan): boolean {
-  return plan.tests.whole.length > 0 || plan.unrecorded.length + plan.always.length + plan.sample > 0;
+  return plan.tests.whole.length + plan.tests.adapters.length + plan.unrecorded.length + plan.always.length + plan.sample > 0;
 }
 
 export function formatRecheckPlan(plan: RecheckPlan, since: string): string {
   const { tests, unrecorded, always, recorded, sample } = plan;
   const head = `Poetics evidence recheck since ${since} (${tests.base.slice(0, 7)})`;
-  if (tests.whole.length > 0) return [`${head}. The whole suite is needed:`, ...tests.whole.map((reason) => `  ${reason}`)].join("\n");
-  if (tests.files.length === 0) return `${head}. No tests to run.`;
+  const adapters = formatAdapterTests(tests.adapters);
+  if (tests.whole.length > 0) return [`${head}. The whole suite is needed:`, ...tests.whole.map((reason) => `  ${reason}`), ...adapters].join("\n");
+  if (!hasTests(tests)) return `${head}. No tests to run.`;
+  if (tests.files.length === 0) return [`${head}.`, ...adapters].join("\n");
   const list = (title: string, files: readonly string[]) => (files.length > 0 ? [title, ...files.map((file) => `  ${file}`)] : []);
   return [
     `${head}: the change needs ${tests.files.length} test file(s).`,
@@ -141,6 +144,7 @@ export function formatRecheckPlan(plan: RecheckPlan, since: string): string {
     ...list(`${always.length} recorded as passing that policy.recheck.always names, to run again:`, always),
     ...list(`${recorded.length} recorded as passing, ${sample} of them to run again, chosen at random:`, recorded),
     ...(tests.unresolvedElsewhere > 0 ? [`${tests.unresolvedElsewhere} other unit(s) have uses the indexer could not resolve; any that call this code are not covered.`] : []),
+    ...adapters,
   ].join("\n");
 }
 

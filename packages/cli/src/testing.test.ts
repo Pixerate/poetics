@@ -159,7 +159,7 @@ describe("outsideUnits", () => {
 });
 
 describe("runTests", () => {
-  const base: TestPlan = { base: "abc", changedCode: [], reached: 0, files: ["src/a b.test.ts"], whole: [], via: {}, unresolvedElsewhere: 0 };
+  const base: TestPlan = { base: "abc", changedCode: [], reached: 0, files: ["src/a b.test.ts"], whole: [], adapters: [], via: {}, unresolvedElsewhere: 0 };
   const node = (script: string) => [process.execPath, "-e", script, "--"];
 
   it("adds the files as arguments, without a shell, from the root, and gives the exit code", async () => {

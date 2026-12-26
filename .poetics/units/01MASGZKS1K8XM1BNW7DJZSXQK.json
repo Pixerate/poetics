@@ -1,0 +1,42 @@
+{
+  "uid": "01MASGZKS1K8XM1BNW7DJZSXQK",
+  "kind": "function",
+  "framework": "none",
+  "name": "runPlan",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:509aa21afff12fac1ccf169f1dca784f7ee55a0a4d8d797d479bceb41311951b",
+      "interfaceHash": "b3:19d1569ab2d349f5514079de16c330aeb30b8b8ad07f07aa9a60a051384cd943",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Runs every command a plan needs and not test.command when it has no files left, which would run its whole suite. It goes on after a failure so one run shows them all. ADR 0054.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
+        "01MAJJAJ3EFVBXHPS2GX9T14Y0": "b3:09142a631a2dec5de6d93ee01c7a73580dfd0e982ac0b67f58dbb910bf49cd99",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Runs what a plan needs: `test.command` when it has anything for it, then each adapter's own command, all of them\neven when one fails. Returns the first exit code that is not 0. `env` is only for `test.command`.",
+  "docsAgainst": "b3:509aa21afff12fac1ccf169f1dca784f7ee55a0a4d8d797d479bceb41311951b",
+  "tests": [
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
+    }
+  ]
+}

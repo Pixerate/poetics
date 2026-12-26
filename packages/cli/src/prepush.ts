@@ -100,7 +100,7 @@ export function uncommittedEvidence(root: string): string[] {
 /** Leaves out tests that a recorded run, or the last push from here, shows passing on exactly these files. */
 export async function testsForPush(root: string, since: string, config: PoeticsConfig): Promise<PushTests> {
   const { tests: plan, unrecorded } = await planRecheck(root, since, config);
-  const needed = plan.whole.length > 0 || unrecorded.length > 0;
+  const needed = plan.whole.length + unrecorded.length + plan.adapters.length > 0;
   if (!needed) return { plan, files: [], passed: true };
   const last = await readFile(passFile(root), "utf8").then((text) => JSON.parse(text) as { tree?: Hash; base?: string }, () => undefined).catch(() => undefined);
   const passed = last?.tree !== undefined && last.base === plan.base && last.tree === (await treeHash(root, config));

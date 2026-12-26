@@ -1,0 +1,37 @@
+{
+  "uid": "01MASGZKS0NFZCZQ6XX03W83QJ",
+  "kind": "type",
+  "framework": "none",
+  "name": "AdapterTests",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:1a1d718b3db246b810afe771313db996b0cf1412a231fcd371949d735317acbd",
+      "interfaceHash": "b3:6a71b7c4db8ab991195fed4c0111e6b99bda33e82b0bfbc436c8bb05b9563dc0",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "One adapter's test run. It keeps the files and reasons only to say why it runs, as the command is given no file names. ADR 0054.",
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
+    }
+  ],
+  "docs": "The tests of one adapter that has a test command of its own (ADR 0054). They all run, for the files or reasons here.",
+  "docsAgainst": "b3:1a1d718b3db246b810afe771313db996b0cf1412a231fcd371949d735317acbd",
+  "tests": [
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
+    }
+  ]
+}

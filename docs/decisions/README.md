@@ -60,5 +60,6 @@ new record here.
 | [0051](0051-swift-overloads-are-one-unit.md) | Swift overloads that differ only in types are one unit | Accepted |
 | [0052](0052-a-views-body-is-part-of-the-view.md) | The body of a SwiftUI view is part of the view, not a unit | Accepted |
 | [0053](0053-swift-tests-are-linked-through-the-adapter.md) | Swift tests are linked by reading them with the code | Accepted |
+| [0054](0054-an-adapter-can-name-its-test-command.md) | An adapter can name the command that runs its language's tests | Accepted |
 
 New records copy [`template.md`](template.md).

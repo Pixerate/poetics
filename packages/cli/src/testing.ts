@@ -5,15 +5,28 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { impactOf, isRemoved } from "@poetics/core";
 import type { Uid } from "@poetics/core";
-import { createMatcher, isParseable, parseUnit, readUnitFiles, storePaths, typescriptReads } from "@poetics/store";
-import type { PoeticsConfig } from "@poetics/store";
+import { commandAdapterFor, commandAdapters, createMatcher, isParseable, parseUnit, readUnitFiles, storePaths, typescriptReads } from "@poetics/store";
+import type { CommandAdapterConfig, PoeticsConfig } from "@poetics/store";
 import { codeView } from "./code.ts";
 import { declarationsOf } from "./declarations.ts";
 import { changesSince, showAt } from "./git.ts";
 import { hasModuleScript, restOf } from "./rest.ts";
 import { affectsNoTest, isTestFile } from "./tree.ts";
 
-/** The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty. */
+/** The tests of one adapter that has a test command of its own (ADR 0054). They all run, for the files or reasons here. */
+export interface AdapterTests {
+  adapter: string;
+  command: readonly string[];
+  /** The test files the change needs, sorted. */
+  files: string[];
+  /** Why the affected tests cannot be told apart from the rest. */
+  whole: string[];
+}
+
+/**
+ * The tests a change needs. `files` and `whole` are for `test.command`: with any reason in `whole`, that is
+ * every test it runs, and `files` is empty. `adapters` is for the adapters with a command of their own.
+ */
 export interface TestPlan {
   base: string;
   /** Code files in scope that changed. */
@@ -26,6 +39,8 @@ export interface TestPlan {
   via: Record<string, string[]>;
   /** Why the affected tests cannot be told apart from the rest. */
   whole: string[];
+  /** The adapters whose own tests the change needs; none is listed that has nothing to run. */
+  adapters: AdapterTests[];
   /** Units not reached that have uses the indexer could not resolve, so may be callers it missed. */
   unresolvedElsewhere: number;
 }
@@ -44,14 +59,25 @@ export async function planTests(root: string, since: string, config: PoeticsConf
 
   const files = new Map<string, Set<string>>();
   const add = (test: string, via: string) => files.set(test, (files.get(test) ?? new Set()).add(via));
-  const whole: string[] = [];
+  // Reasons and tests are kept apart by the command that runs them, so that a change to one language does not run
+  // another's. A file no adapter reads, such as a fixture, may matter to them all.
+  const own = commandAdapters(config.adapters).filter((entry) => entry.test);
+  const whole = new Map<CommandAdapterConfig | undefined, string[]>([undefined, ...own].map((suite) => [suite, []]));
+  const suiteOf = (path: string) => own.find((entry) => entry === commandAdapterFor(path, config.adapters));
+  const needAll = (path: string, reason: string) => whole.get(suiteOf(path))!.push(reason);
+  const hasMain = Boolean(config.test?.command?.length) || own.length === 0;
+  const everywhere = hasMain ? [undefined, ...own] : own;
   const code = new Set<string>();
   for (const { status, path, from } of changes) {
     for (const side of from === undefined ? [path] : [path, from]) {
       if (isCode(side)) code.add(side);
       else if (linked.has(side) || isTestFile(side)) add(side, side);
       // The store's own records change with every change; its config decides what is indexed.
-      else if (!ignored(side)) whole.push(`${side} changed, and nothing says which tests use it`);
+      else if (!ignored(side)) {
+        const reason = `${side} changed, and nothing says which tests use it`;
+        if (isParseable(side, config.adapters) && (suiteOf(side) || hasMain)) needAll(side, reason);
+        else for (const suite of everywhere) whole.get(suite)!.push(reason);
+      }
     }
     // A new or deleted file can only matter through code that changed to use it, or to stop.
     if (status === "A" || status === "D" || !isCode(path) || !typescriptReads(path, config.adapters)) continue;
@@ -61,7 +87,7 @@ export async function planTests(root: string, since: string, config: PoeticsConf
     // As the adapters read each text, not as the store records it, so a new or renamed unit still counts as one.
     const names = [before, after].flatMap((text) => declarationsOf(root, config, [{ path, text }]).flatMap((unit) => [unit.name, unit.exportedAs ?? unit.name]));
     const reason = outsideUnits(path, before, after, new Set(names));
-    if (reason) whole.push(`${path}: ${reason}`);
+    if (reason) needAll(path, `${path}: ${reason}`);
   }
 
   const reached = new Set<Uid>();
@@ -71,29 +97,38 @@ export async function planTests(root: string, since: string, config: PoeticsConf
     const byUid = new Map(units.map((unit) => [unit.uid, unit]));
     const testsOf = (uid: Uid) => (byUid.get(uid)?.tests ?? []).map((test) => test.file);
     for (const file of code) {
-      const own = units.filter((unit) => unit.location.file === file);
+      const inFile = units.filter((unit) => unit.location.file === file);
       // The live graph has no edges to code that has gone, so its callers come from what was recorded.
-      const gone = new Set(own.filter((unit) => !view.byUid.has(unit.uid)).map((unit) => unit.uid));
+      const gone = new Set(inFile.filter((unit) => !view.byUid.has(unit.uid)).map((unit) => unit.uid));
       const callers = gone.size === 0 ? [] : units.filter((unit) => !isRemoved(unit) && Object.keys(unit.versions.at(-1)?.deps ?? {}).some((uid) => gone.has(uid)));
-      const hit = impactOf(view.graph, [...own, ...callers].map((unit) => unit.uid)).map((entry) => entry.uid);
+      const hit = impactOf(view.graph, [...inFile, ...callers].map((unit) => unit.uid)).map((entry) => entry.uid);
       const tests = hit.flatMap(testsOf);
-      if (own.some((unit) => !isRemoved(unit)) && tests.length === 0) whole.push(`${file}: no linked test reaches it`);
+      if (inFile.some((unit) => !isRemoved(unit)) && tests.length === 0) needAll(file, `${file}: no linked test reaches it`);
       for (const uid of hit) reached.add(uid);
       for (const test of tests) add(test, file);
     }
     const unresolved = new Set(view.graph.unresolved.map((use) => use.from));
     const reachedUnresolved = [...unresolved].filter((uid) => reached.has(uid));
-    if (reachedUnresolved.length > 0) whole.push(`${nameList(reachedUnresolved.map((uid) => byUid.get(uid)!.name))} may depend on code the indexer could not resolve`);
+    for (const [suite, reasons] of whole) {
+      const names = reachedUnresolved.map((uid) => byUid.get(uid)!).filter((unit) => suiteOf(unit.location.file) === suite).map((unit) => unit.name);
+      if (names.length > 0) reasons.push(`${nameList(names)} may depend on code the indexer could not resolve`);
+    }
     unresolvedElsewhere = unresolved.size - reachedUnresolved.length;
   }
-  const found = whole.length > 0 ? [] : [...files.keys()].filter((file) => existsSync(join(root, file))).sort();
+  const reasonsFor = (suite: CommandAdapterConfig | undefined) => [...new Set(whole.get(suite)!)].sort();
+  const filesFor = (suite: CommandAdapterConfig | undefined) => [...files.keys()].filter((file) => suiteOf(file) === suite && existsSync(join(root, file))).sort();
+  const reasons = reasonsFor(undefined);
+  const found = reasons.length > 0 ? [] : filesFor(undefined);
   return {
     base,
     changedCode: [...code].sort(),
     reached: reached.size,
     files: found,
     via: Object.fromEntries(found.map((file) => [file, [...files.get(file)!].sort()])),
-    whole: [...new Set(whole)].sort(),
+    whole: reasons,
+    adapters: own
+      .map((entry) => ({ adapter: entry.name, command: entry.test!.command, files: filesFor(entry), whole: reasonsFor(entry) }))
+      .filter((tests) => tests.files.length + tests.whole.length > 0),
     unresolvedElsewhere,
   };
 }
@@ -117,20 +152,52 @@ function nameList(names: readonly string[]): string {
   return names.length > 3 ? `${shown} and ${names.length - 3} more` : shown;
 }
 
-/** Whether the plan leaves nothing to run. */
-export function hasTests(plan: TestPlan): boolean {
+/** Whether the plan leaves anything to run. */
+export function hasTests(plan: Pick<TestPlan, "files" | "whole" | "adapters">): boolean {
+  return needsMain(plan) || plan.adapters.length > 0;
+}
+
+/** Whether anything is left for `test.command` itself. */
+function needsMain(plan: Pick<TestPlan, "files" | "whole">): boolean {
   return plan.whole.length > 0 || plan.files.length > 0;
+}
+
+/** Whether the plan needs `test.command` and the config has none. */
+export function lacksCommand(plan: Pick<TestPlan, "files" | "whole">, config: PoeticsConfig): boolean {
+  return needsMain(plan) && !config.test?.command?.length;
 }
 
 export function formatTestPlan(plan: TestPlan, since: string): string {
   const head = `Poetics test since ${since} (${plan.base.slice(0, 7)}): ${plan.changedCode.length} code file(s) changed, reaching ${plan.reached} unit(s)`;
-  if (plan.whole.length > 0) return [`${head}. The whole suite is needed:`, ...plan.whole.map((reason) => `  ${reason}`)].join("\n");
-  if (plan.files.length === 0) return `${head}. No tests to run.`;
+  const adapters = formatAdapterTests(plan.adapters);
+  if (plan.whole.length > 0) return [`${head}. The whole suite is needed:`, ...plan.whole.map((reason) => `  ${reason}`), ...adapters].join("\n");
+  if (plan.files.length === 0) return adapters.length > 0 ? [`${head}.`, ...adapters].join("\n") : `${head}. No tests to run.`;
   return [
     `${head}; ${plan.files.length} test file(s):`,
     ...plan.files.map((file) => `  ${file}`),
     ...(plan.unresolvedElsewhere > 0 ? [`${plan.unresolvedElsewhere} other unit(s) have uses the indexer could not resolve; any that call this code are not covered.`] : []),
+    ...adapters,
   ].join("\n");
+}
+
+/** What each adapter's own command runs, and what for. */
+export function formatAdapterTests(adapters: readonly AdapterTests[]): string[] {
+  return adapters.flatMap(({ adapter, command, files, whole }) => [`Every ${adapter} test is needed (${command.join(" ")}), for:`, ...[...whole, ...files].map((line) => `  ${line}`)]);
+}
+
+/**
+ * Runs what a plan needs: `test.command` when it has anything for it, then each adapter's own command, all of them
+ * even when one fails. Returns the first exit code that is not 0. `env` is only for `test.command`.
+ */
+export async function runPlan(root: string, config: PoeticsConfig, plan: Pick<TestPlan, "files" | "whole" | "adapters">, options: { quiet?: boolean; env?: Record<string, string> } = {}): Promise<number> {
+  const { env, ...shared } = options;
+  let failed = 0;
+  if (needsMain(plan)) failed = await runTests(root, config.test!.command!, plan, options);
+  for (const { command } of plan.adapters) {
+    const code = await runTests(root, command, { files: [] }, shared);
+    failed ||= code;
+  }
+  return failed;
 }
 
 /**

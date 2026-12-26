@@ -1,0 +1,41 @@
+{
+  "uid": "01MASGZKS14EC9DPPWZF8CWRZE",
+  "kind": "function",
+  "framework": "none",
+  "name": "lacksCommand",
+  "location": {
+    "file": "packages/cli/src/testing.ts"
+  },
+  "versions": [
+    {
+      "contentHash": "b3:8d6d7242821f6c46cb07429b34f4e19c9122e1ce95146db4fbbbf3bf2e0f1597",
+      "interfaceHash": "b3:b30a58abcad769cb2bc6ca238a376761eff29d10be2acfbf19e22a3902d94388",
+      "parent": null,
+      "change": "created",
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "rationale": "Shared by poetics test, the re-check and the hook, so that a repository with only Swift is not told to set a test.command it does not need. ADR 0054.",
+      "deps": {
+        "01MAJJAJ3ESSVFGEN1KXRQG8QW": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
+        "01M5Z1F6N5NDMXHCMABBEBS2J7": "b3:9c000ae15df6c8dd0ecf87bcba1dcaf8b5ed68d6e377198aa90fb0d796021cc0"
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
+    }
+  ],
+  "docs": "Whether the plan needs `test.command` and the config has none.",
+  "docsAgainst": "b3:8d6d7242821f6c46cb07429b34f4e19c9122e1ce95146db4fbbbf3bf2e0f1597",
+  "tests": [
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
+    }
+  ]
+}

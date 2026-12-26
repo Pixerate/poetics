@@ -160,7 +160,7 @@ describe("recheck", () => {
     const root = await repo();
     await record(root, BOTH);
     let chosen: string[] = [];
-    const result = await recheck(root, config.test!.command!, await planRecheck(root, "HEAD", config), config, { quiet: true, onSample: (files) => (chosen = files) });
+    const result = await recheck(root, await planRecheck(root, "HEAD", config), config, { quiet: true, onSample: (files) => (chosen = files) });
     expect(result).toMatchObject({ rechecked: chosen, differences: [], reported: true, exitCode: 0 });
     expect(await ran(root)).toEqual(chosen);
     expect([...chosen, ...result.trusted].sort()).toEqual([A_TEST, B_TEST]);
@@ -173,7 +173,7 @@ describe("recheck", () => {
     const root = await repo();
     await record(root, BOTH);
     await write(root, "outcomes.json", JSON.stringify({ [A_TEST]: "failed", [B_TEST]: "missing" }));
-    const result = await recheck(root, config.test!.command!, await planRecheck(root, "HEAD", config), config, { quiet: true });
+    const result = await recheck(root, await planRecheck(root, "HEAD", config), config, { quiet: true });
     expect(result.exitCode).toBe(0);
     expect(formatRecheckResult(result)).toBe(
       `Results that are not as recorded:\n  ${A_TEST}: test 1: recorded as passed, but failed here\n  ${B_TEST}: test 1: recorded as passed, but did not run`,

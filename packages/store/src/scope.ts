@@ -18,6 +18,8 @@ export interface CommandAdapterConfig {
   include: readonly string[];
   /** How long one batch may take. Default 120. */
   timeoutSeconds?: number;
+  /** `command` runs every test of this adapter's language, and is given no file names (ADR 0054). */
+  test?: { command: readonly string[] };
 }
 
 /** A built-in adapter by name, or a command adapter. */

@@ -42,14 +42,39 @@
           "ref": "docs/decisions/0043-what-ci-re-checks.md"
         }
       ]
+    },
+    {
+      "contentHash": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
+      "interfaceHash": "b3:faa6b5d4ab086471059c8f0a4adfa996ec66690ac27384f2dedb9234eef39e3d",
+      "parent": "b3:ec7fadfb6bd512762d31daa975ca36c0d17a7cb0437375aa022a596830e7ddd9",
+      "change": "interface",
+      "rationale": "Lists adapters' own test runs beside files and whole, which keep meaning what test.command runs, so callers of the JSON see no change without an adapter command. ADR 0054.",
+      "deps": {
+        "01MASGZKS0NFZCZQ6XX03W83QJ": "b3:1a1d718b3db246b810afe771313db996b0cf1412a231fcd371949d735317acbd"
+      },
+      "actor": {
+        "kind": "agent",
+        "tool": "claude-code",
+        "reviewed": false
+      },
+      "links": [
+        {
+          "kind": "decision",
+          "ref": "docs/decisions/0054-an-adapter-can-name-its-test-command.md"
+        }
+      ]
     }
   ],
-  "docs": "The tests a change needs. With any reason in `whole`, that is every test, and `files` is empty.",
-  "docsAgainst": "b3:7c0e210fe1988f6c6ea5750673a469657136d3f9b4d5b0593ce027de04a8ce20",
+  "docs": "The tests a change needs. `files` and `whole` are for `test.command`: with any reason in `whole`, that is\nevery test it runs, and `files` is empty. `adapters` is for the adapters with a command of their own.",
+  "docsAgainst": "b3:1523710b53a9fdc261475e4d9dc259530aba80fc8b66569a3a1f1fd12ea2c678",
   "tests": [
     {
       "file": "packages/cli/src/testing.test.ts",
       "via": "static"
+    },
+    {
+      "file": "packages/cli/src/adapter-tests.test.ts",
+      "via": "explicit"
     }
   ]
 }
