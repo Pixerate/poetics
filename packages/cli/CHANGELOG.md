@@ -1,5 +1,20 @@
 # @poetics/cli
 
+## 0.40.0
+
+### Minor Changes
+
+- [#210](https://github.com/Pixerate/poetics/pull/210) [`85d6dbb`](https://github.com/Pixerate/poetics/commit/85d6dbbcce580f06311fbaf36abbc1fbb90863ed) Thanks [@surrealroad](https://github.com/surrealroad)! - Rust units are linked to the tests that use them, including tests in the same file, with `@poetics/adapter-rust` 0.2.0. The adapter protocol gains an optional `tests` on a request and `testUses` on a file
+
+### Patch Changes
+
+- Updated dependencies [[`85d6dbb`](https://github.com/Pixerate/poetics/commit/85d6dbbcce580f06311fbaf36abbc1fbb90863ed)]:
+  - @poetics/core@0.18.0
+  - @poetics/store@0.18.2
+  - @poetics/adapter-react@0.3.28
+  - @poetics/adapter-typescript@0.10.2
+  - @poetics/adapter-svelte@0.7.20
+
 ## 0.39.0
 
 ### Minor Changes
